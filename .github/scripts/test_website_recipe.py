@@ -120,8 +120,7 @@ class IntakeTest(unittest.TestCase):
     def test_intake_tree_does_not_copy_repository_recipes(self):
         self.assertEqual(list((self.root / "docs/recipes").rglob("*.md")), [])
 
-    def vacate(self, title):
-        """Refresh the baseline before a fixture reuses a generated title."""
+    def reset_baseline(self):
         self.before = snapshot(self.root)
 
     def run_intake(self, the_issue, model_output=None):
@@ -177,17 +176,21 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("### Sauce\nStir well.", fields["Recipe"])
 
     def test_issue_form_recipe_author_keeps_ampersand_and_by_tag(self):
-        submitted = issue_form()
-        submitted["body"] = submitted["body"].replace("Alice Cook", "River & Vale")
-        submitted["body"] = submitted["body"].replace("Sam Tester", "_No response_")
-        submitted["body"] = submitted["body"].replace("Sauces & Condiments", "Sides & Soups")
-        result = self.run_intake(submitted, output(
-            title="Orange Cranberry Sauce", category="Sides & Soups",
-            steps=["Simmer until the cranberries burst."]))
-        page = self.page(result)
-        self.assertIn('author: "River & Vale"', page)
-        self.assertIn('  - "By River & Vale"', page)
-        self.assertIn("  - sides\n  - soups", page)
+        for author in ("River & Vale", "River"):
+            with self.subTest(author=author):
+                self.setUp()
+                submitted = issue_form()
+                submitted["body"] = submitted["body"].replace("Alice Cook", author)
+                submitted["body"] = submitted["body"].replace("Sam Tester", "_No response_")
+                submitted["body"] = submitted["body"].replace("Sauces & Condiments", "Sides & Soups")
+                result = self.run_intake(submitted, output(
+                    title="Orange Cranberry Sauce", category="Sides & Soups",
+                    steps=["Simmer until the cranberries burst."]))
+                page = self.page(result)
+                self.assertIn(f'author: "{author}"', page)
+                self.assertIn(f'  - "By {author}"', page)
+                self.assertIn("  - sides\n  - soups", page)
+                self.assertIn(f'"By {author}"', (self.root / "docs/authors.md").read_text(encoding="utf-8"))
 
     def test_main_reads_manual_retry_issue_from_nonreserved_event_path(self):
         submitted = issue_form()
@@ -211,7 +214,8 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual((out_dir / "pr-body.md").read_text(encoding="utf-8"), "Closes #999")
 
     def test_main_marks_only_trusted_issue_authors_for_auto_publish(self):
-        result = {"title": "Add Recipe", "body": "Closes #501", "path": "docs/recipes/example.md"}
+        result = {"title": "Add Recipe", "body": "Recipe draft\n\nCloses #501\n",
+                  "path": "docs/recipes/example.md"}
         for login, expected in (("masonrecipes", "true"), ("mpbeihl", "true"),
                                 ("another-user", "false")):
             with self.subTest(login=login):
@@ -231,6 +235,9 @@ class IntakeTest(unittest.TestCase):
                 with mock.patch.dict(os.environ, env), mock.patch.object(wr, "process", return_value=result):
                     wr.main()
                 self.assertEqual((out_dir / "auto-publish").read_text(encoding="utf-8"), expected)
+                self.assertEqual((out_dir / "recipe-path").read_text(encoding="utf-8"), result["path"])
+                body = (out_dir / "pr-body.md").read_text(encoding="utf-8")
+                self.assertEqual("Closes #501" in body, expected == "false")
 
     def test_issue_form_submission_creates_correct_category_draft_and_closes_issue(self):
         submitted = issue_form()
@@ -543,7 +550,7 @@ Potato Topping:
             with self.subTest(issue=number):
                 the_issue = json.loads((FIXTURES / f"issue_{number}.json").read_text(encoding="utf-8"))
                 fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-                self.vacate(fields["Recipe Name"])
+                self.reset_baseline()
                 model = output(title=fields["Recipe Name"], category="Main Courses",
                                steps=fields["Recipe"].splitlines())
                 page = self.page(self.run_intake(the_issue, model))
@@ -559,7 +566,7 @@ Potato Topping:
         steps = [re.sub(r"\s*\(see note \d+[^)]*\)|\s*- see note \d+", "", step)
                  for step in fields["Recipe"].splitlines()]
         self.assertNotIn("note", "\n".join(steps))
-        self.vacate(fields["Recipe Name"])
+        self.reset_baseline()
         self.run_intake(the_issue, output(title=fields["Recipe Name"], category="Desserts", steps=steps))
 
     def test_changed_quantity_beside_a_note_reference_is_rejected(self):

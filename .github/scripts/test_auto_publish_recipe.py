@@ -70,6 +70,15 @@ esac
         self.assertFalse(any("workflow run build.yml" in c for c in commands))
         self.assertFalse(any("issue close" in c for c in commands))
 
+    def test_retry_after_merge_only_restarts_pages_publish(self):
+        result = self.run_publish(ALREADY_MERGED="true")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.log.read_text(encoding="utf-8").splitlines()
+        self.assertFalse(any("workflow run tests.yml" in c for c in commands))
+        self.assertFalse(any("pr merge" in c for c in commands))
+        self.assertTrue(any("workflow run build.yml" in c for c in commands))
+        self.assertTrue(any("issue close" in c for c in commands))
+
 
 if __name__ == "__main__":
     unittest.main()

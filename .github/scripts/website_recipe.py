@@ -25,6 +25,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_import  # noqa: E402
 import recipe_style  # noqa: E402
+from recipe_publishing import trusted_issue_author  # noqa: E402
 from create_recipe import sanitize_filename  # noqa: E402
 from update_mkdocs import add_recipe_to_nav  # noqa: E402
 
@@ -185,19 +186,17 @@ def import_link(fields, fetch):
 
 # --- Deterministic checks of optional fields -----------------------------------
 
-NAME_RE = re.compile(r"[^\W\d_]+(?:[ .'\-]{1,2}[^\W\d_]+)*\.?")
+NAME_RE = re.compile(r"[^\W\d_]+(?:(?:[ .'-]{1,2}|\s*&\s*)[^\W\d_]+)*\.?")
 
 
-def clean_submitter(raw, warnings):
+def clean_contributor(raw, warnings):
     """Return a publishable contributor name, or None when absent or unsafe."""
     name = " ".join((raw or "").split())
     if not name or name.lower() == "not provided":
         return None
-    # ponytail: conservative charset keeps the name safe in YAML, tags and the
-    # Authors include list; widen it only if real names get rejected.
     if len(name) > MAX_LENGTHS["Submitted By"] or not NAME_RE.fullmatch(name):
         warnings.append(
-            "The submitted name contains characters the site cannot publish safely, "
+            "The submitted contributor name contains characters the site cannot publish safely, "
             "so attribution was left out. Check the issue and credit by hand if wanted."
         )
         return None
@@ -450,9 +449,9 @@ def render_recipe(recipe, submitter, source, recipe_author=None, prep_time=None,
     _, category_tags = CATEGORIES[recipe["category"]]
     lines = ["---", "tags:"]
     lines += [f"  - {tag}" for tag in category_tags]
-    if submitter:
-        lines.append(f"  - {yaml_str('By ' + submitter)}")
     author = recipe_author or submitter
+    if author:
+        lines.append(f"  - {yaml_str('By ' + author)}")
     lines.append(f"author: {yaml_str(author)}" if author else "author:")
     lines.append(f"source: {yaml_str(source)}" if source else "source:")
     if prep_time:
@@ -565,8 +564,8 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
     root = Path(root)
     fields = parse_issue(issue.get("title"), issue.get("body"))
     warnings, review_notes = [], []
-    submitter = clean_submitter(fields.get("Submitted By"), warnings)
-    recipe_author = clean_submitter(fields.get("Recipe Author"), warnings)
+    submitter = clean_contributor(fields.get("Submitted By"), warnings)
+    recipe_author = clean_contributor(fields.get("Recipe Author"), warnings)
     source = check_source(fields.get("Source link"), warnings, review_notes)
     imported = None
     if not (fields["Ingredients"] and fields["Recipe"]):
@@ -595,12 +594,13 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         fields.get("Prep Time"), fields.get("Cook Time")), encoding="utf-8")
 
     add_recipe_to_nav(str(root / "mkdocs.yml"), filename, nav_title(title), recipe["category"], folder)
-    author_is_new = bool(submitter) and add_author(root / "docs/authors.md", submitter)
+    author = recipe_author or submitter
+    author_is_new = bool(author) and add_author(root / "docs/authors.md", author)
 
     return {
         "title": title,
         "path": relative,
-        "body": pr_body(issue["number"], recipe, relative, submitter,
+        "body": pr_body(issue["number"], recipe, relative, author,
                         author_is_new, source, warnings, review_notes, imported),
     }
 
@@ -615,14 +615,20 @@ def main():
         draft_url = os.environ["RECIPE_DRAFT_URL"]
         token = os.environ["RECIPE_DRAFT_TOKEN"]
         result = process(issue, lambda fields: call_model(fields, draft_url, token))
+        auto_publish = trusted_issue_author(issue)
     except IntakeError as error:
         (out_dir / "failure-reason").write_text(str(error), encoding="utf-8")
         (out_dir / "failure-site").write_text(error.site, encoding="utf-8")
         print(f"Intake failed: {error}", file=sys.stderr)
         sys.exit(1)
-    # Untrusted-derived text goes to files, never to GITHUB_OUTPUT or the shell.
+    # Store generated title and body text as files; only the policy boolean reaches workflow output.
     (out_dir / "pr-title").write_text(f"Add recipe: {result['title']}", encoding="utf-8")
-    (out_dir / "pr-body.md").write_text(result["body"], encoding="utf-8")
+    body = result["body"]
+    if auto_publish:
+        body = body.replace(f"\nCloses #{issue['number']}\n", "\n")
+    (out_dir / "pr-body.md").write_text(body, encoding="utf-8")
+    (out_dir / "auto-publish").write_text("true" if auto_publish else "false", encoding="utf-8")
+    (out_dir / "recipe-path").write_text(result["path"], encoding="utf-8")
     print(f"Created {result['path']}")
 
 

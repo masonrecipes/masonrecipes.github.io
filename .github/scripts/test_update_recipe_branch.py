@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Tests for updating an existing generated recipe branch."""
 
-import subprocess
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -68,10 +68,22 @@ class RecipeBranchUpdateTest(unittest.TestCase):
         staged = self.run_git("diff", "--cached", "--name-status", cwd=self.branch).stdout.splitlines()
         self.assertEqual(staged, [
             "M\tdocs/authors.md",
-            "D\tdocs/recipes/sauces/previous_sauce.md",
             "A\tdocs/recipes/sauces/new_sauce.md",
+            "D\tdocs/recipes/sauces/previous_sauce.md",
             "M\tmkdocs.yml",
         ])
+
+    def test_reprocessing_refuses_to_replace_unrelated_branch_changes(self):
+        self.write(self.branch, "README.md", "Unrelated work\n")
+        self.commit(self.branch, "unrelated branch change")
+        with self.assertRaisesRegex(RuntimeError, "outside generated recipe files"):
+            prepare_recipe_branch(
+                branch_dir=self.branch,
+                source_dir=self.source,
+                base_ref="origin/main",
+                recipe_path="docs/recipes/sauces/new_sauce.md",
+            )
+        self.assertEqual((self.branch / "README.md").read_text(), "Unrelated work\n")
 
 
 if __name__ == "__main__":
