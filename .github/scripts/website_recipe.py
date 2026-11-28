@@ -30,7 +30,6 @@ from update_mkdocs import add_recipe_to_nav  # noqa: E402
 
 MARKER = "## Website recipe submission"
 TITLE_PREFIX = "[Website submission]"
-ISSUE_FORM_PREFIX = "[RECIPE]:"
 
 # Category name -> (folder, tags). Mirrors create_recipe.py, update_mkdocs.py and
 # CATEGORIES in submit-worker/src/index.js (the model's schema enum).
@@ -81,7 +80,9 @@ def parse_issue(title, body):
     title = title or ""
     body = (body or "").replace("\r\n", "\n")
     fields = {}
-    issue_form = title.startswith(ISSUE_FORM_PREFIX)
+    issue_form = not body.startswith(MARKER + "\n") and all(
+        re.search(rf"^### {heading}\s*$", body, re.MULTILINE)
+        for heading in ("Recipe Name", "Recipe Category", "Ingredients", "Instructions"))
     if issue_form:
         aliases = {
             "Recipe Name": "Recipe Name",
