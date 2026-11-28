@@ -184,6 +184,38 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("## Notes\n\n- Can be made ahead.", page)
         self.assertIn("Closes #999", result["body"])
 
+    def test_issue_form_preserves_servings_in_model_notes(self):
+        submitted = issue_form()
+        submitted["body"] = submitted["body"].replace(
+            "Simmer until the cranberries burst.", "Makes 8 servings. Bake 30 minutes.")
+        result = self.run_intake(submitted, output(
+            title="Orange Cranberry Sauce", steps=["Bake 30 minutes."],
+            notes=["Makes 8 servings."]))
+        page = self.page(result)
+        self.assertIn("1. Bake 30 minutes.", page)
+        self.assertIn("- Makes 8 servings.", page)
+        self.assertIn("- Can be made ahead.", page)
+
+    def test_issue_form_numeric_notes_are_published_once(self):
+        for title, model_notes in (("Notes Omitted", []),
+                                   ("Notes Preserved", ["Refrigerate for 2 days."])):
+            with self.subTest(model_notes=model_notes):
+                submitted = issue_form(name=title)
+                submitted["body"] = submitted["body"].replace(
+                    "Can be made ahead.", "Refrigerate for 2 days.")
+                result = self.run_intake(submitted, output(
+                    title=title, steps=["Simmer until the cranberries burst."],
+                    notes=model_notes))
+                self.assertEqual(self.page(result).count("Refrigerate for 2 days."), 1)
+
+    def test_issue_form_rejects_quantities_duplicated_when_assembling_notes(self):
+        submitted = issue_form()
+        submitted["body"] = submitted["body"].replace(
+            "Can be made ahead.", "Refrigerate for 2 days.")
+        self.assertRejected("model-changed-quantities", submitted, output(
+            title="Orange Cranberry Sauce",
+            steps=["Simmer until the cranberries burst. Refrigerate for 2 days."]))
+
     def test_navigation_label_matches_page_heading_with_and_or(self):
         title = "Chili with Beef and/or Lamb"
         result = self.run_intake(issue(name=title), output(title=title))

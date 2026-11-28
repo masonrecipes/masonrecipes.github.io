@@ -16,7 +16,7 @@ on:
         type: number
 
 concurrency:
-  group: recipe-submission-${{ inputs.issue_number || github.event.issue.number }}
+  group: website-recipe-${{ inputs.issue_number || github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
@@ -36,7 +36,7 @@ jobs:
       pull-requests: write
 
     env:
-      BRANCH: recipe-submission-${{ inputs.issue_number || github.event.issue.number }}
+      BRANCH: website-recipe-${{ inputs.issue_number || github.event.issue.number }}
       ISSUE_NUMBER: ${{ inputs.issue_number || github.event.issue.number }}
 
     steps:

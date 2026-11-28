@@ -390,6 +390,10 @@ def validate_output(output, fields):
     groups, first_person = ingredient_groups(ingredients)
     steps = [recipe_style.normalize_text(step) for step in text_list(output["steps"])]
     notes = [recipe_style.normalize_text(note) for note in text_list(output["notes"])]
+    for line in fields.get("Notes", "").splitlines():
+        note = recipe_style.normalize_text(" ".join(line.split()))
+        if note and note not in notes:
+            notes.append(note)
     warnings = text_list(output["warnings"]) + first_person
     if not groups or not steps:
         raise IntakeError("model-empty-recipe")
@@ -580,8 +584,6 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         if str(error) == "model-empty-recipe" and fields.get("Page text"):
             raise IntakeError("link-no-recipe") from None
         raise
-    if fields.get("Notes") and fields.get("Recipe Category"):
-        recipe["notes"] = [recipe_style.normalize_text(line) for line in fields["Notes"].splitlines() if line.strip()]
     warnings += recipe["warnings"]
 
     folder, _ = CATEGORIES[recipe["category"]]
