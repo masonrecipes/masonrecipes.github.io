@@ -1,26 +1,31 @@
-name: Draft Website Recipe Submission
+name: Draft Recipe Submission
 
-# Turns a website-created recipe-submission issue into a review-only PR.
+# Turns a recipe-submission issue into a review-only PR.
 # The model runs on Cloudflare Workers AI behind the submission Worker's /draft
 # endpoint, which accepts only this repository's GitHub OIDC token, so no key is
-# stored. See "AI drafting for website submissions" in README.md.
+# stored. See "AI drafting for recipe submissions" in README.md.
 
 on:
   issues:
     types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Recipe submission issue number to process
+        required: true
+        type: number
 
 concurrency:
-  group: website-recipe-${{ github.event.issue.number }}
+  group: recipe-submission-${{ inputs.issue_number || github.event.issue.number }}
   cancel-in-progress: false
 
 jobs:
   draft-recipe:
     if: >-
-      github.event.issue.state == 'open' &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.issue.state == 'open' &&
       contains(github.event.issue.labels.*.name, 'recipe-submission') &&
-      startsWith(github.event.issue.title, '[Website submission]') &&
-      startsWith(github.event.issue.body, '## Website recipe submission') &&
-      (github.event.action == 'opened' || github.event.label.name == 'recipe-submission')
+      (github.event.action == 'opened' || github.event.label.name == 'recipe-submission'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -31,8 +36,8 @@ jobs:
       pull-requests: write
 
     env:
-      BRANCH: website-recipe-${{ github.event.issue.number }}
-      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      BRANCH: recipe-submission-${{ inputs.issue_number || github.event.issue.number }}
+      ISSUE_NUMBER: ${{ inputs.issue_number || github.event.issue.number }}
 
     steps:
       - name: Checkout repository
@@ -40,8 +45,17 @@ jobs:
         with:
           persist-credentials: false
 
-      # Creating an issue with a label fires both opened and labeled; the second run
-      # (serialized by the concurrency group) finds the branch and stops here.
+      - name: Load submission issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
+        run: |
+          issue_path="${RUNNER_TEMP}/submission-issue.json"
+          gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" > "$issue_path"
+          jq --exit-status '(.state == "open") and any(.labels[]; .name == "recipe-submission")' "$issue_path" > /dev/null
+          jq -c '{issue: .}' "$issue_path" > "$ISSUE_EVENT_PATH"
+
+      # Issue creation can fire opened and labeled; the second run finds this branch.
       - name: Skip if already drafted
         id: existing
         env:
@@ -65,6 +79,7 @@ jobs:
         if: steps.existing.outputs.skip != 'true'
         env:
           RECIPE_DRAFT_URL: https://mason-recipe-submissions.david-beihl.workers.dev/draft
+          GITHUB_EVENT_PATH: ${{ runner.temp }}/issue-event.json
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
         run: |
           set -o pipefail

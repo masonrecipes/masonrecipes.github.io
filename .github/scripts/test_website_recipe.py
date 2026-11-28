@@ -55,12 +55,12 @@ def issue_form(name="Orange Cranberry Sauce"):
             "### Recipe Category", "Sauces & Condiments",
             "### Ingredients", "2 cups cranberries\n1 cup orange juice",
             "### Instructions", "Simmer until the cranberries burst.",
-            "### Prep Time (optional)", "_No response_",
-            "### Cook Time (optional)", "_No response_",
-            "### Notes (optional)", "_No response_",
-            "### Recipe Author (optional)", "_No response_",
-            "### Recipe Source (optional)", "_No response_",
-            "### Your Name/Contact (optional)", "_No response_",
+            "### Prep Time (optional)", "10 minutes",
+            "### Cook Time (optional)", "20 minutes",
+            "### Notes (optional)", "Can be made ahead.",
+            "### Recipe Author (optional)", "Alice Cook",
+            "### Recipe Source (optional)", "https://example.com/sauce",
+            "### Your Name/Contact (optional)", "Sam Tester",
         ]),
     }
 
@@ -159,7 +159,30 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(fields["Recipe Name"], "Orange Cranberry Sauce")
         self.assertEqual(fields["Recipe Category"], "Sauces & Condiments")
         self.assertEqual(fields["Ingredients"], "2 cups cranberries\n1 cup orange juice")
-        self.assertEqual(fields["Recipe"], "Simmer until the cranberries burst.")
+        self.assertEqual(fields["Recipe"], "Simmer until the cranberries burst.\n\nNotes from submitter:\nCan be made ahead.")
+        self.assertEqual(fields["Prep Time"], "10 minutes")
+        self.assertEqual(fields["Cook Time"], "20 minutes")
+        self.assertEqual(fields["Notes"], "Can be made ahead.")
+        self.assertEqual(fields["Recipe Author"], "Alice Cook")
+        self.assertEqual(fields["Submitted By"], "Sam Tester")
+        submitted["body"] = submitted["body"].replace(
+            "Simmer until the cranberries burst.", "Simmer until the cranberries burst.\n\n### Sauce\nStir well.")
+        fields = wr.parse_issue(submitted["title"], submitted["body"])
+        self.assertIn("### Sauce\nStir well.", fields["Recipe"])
+
+    def test_issue_form_submission_creates_correct_category_draft_and_closes_issue(self):
+        submitted = issue_form()
+        result = self.run_intake(submitted, output(title="Orange Cranberry Sauce", category="Main Courses",
+                                                   steps=["Simmer until the cranberries burst."]))
+        page = self.page(result)
+        self.assertEqual(result["path"], "docs/recipes/sauces_and_condiments/orange_cranberry_sauce.md")
+        self.assertIn('author: "Alice Cook"', page)
+        self.assertIn('prep_time: "10 minutes"', page)
+        self.assertIn('cook_time: "20 minutes"', page)
+        self.assertIn('source: "https://example.com/sauce"', page)
+        self.assertIn('*Submitted by: Sam Tester*', page)
+        self.assertIn("## Notes\n\n- Can be made ahead.", page)
+        self.assertIn("Closes #999", result["body"])
 
     def test_navigation_label_matches_page_heading_with_and_or(self):
         title = "Chili with Beef and/or Lamb"
@@ -423,7 +446,7 @@ Potato Topping:
         forged = issue()
         forged["body"] = forged["body"].replace("## Website recipe submission", "### Recipe Name\n\nx", 1)
         self.assertRejected("not-website-issue", forged)
-        self.assertRejected("not-website-issue", dict(issue(), title="[RECIPE]: Chili"))
+        self.assertRejected("unexpected-issue-format", dict(issue(), title="[RECIPE]: Chili"))
 
     def test_field_too_long(self):
         self.assertRejected("field-too-long", issue(ingredients="x" * 12_001))

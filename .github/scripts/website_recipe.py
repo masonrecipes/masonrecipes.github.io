@@ -30,6 +30,7 @@ from update_mkdocs import add_recipe_to_nav  # noqa: E402
 
 MARKER = "## Website recipe submission"
 TITLE_PREFIX = "[Website submission]"
+ISSUE_FORM_PREFIX = "[RECIPE]:"
 
 # Category name -> (folder, tags). Mirrors create_recipe.py, update_mkdocs.py and
 # CATEGORIES in submit-worker/src/index.js (the model's schema enum).
@@ -76,14 +77,55 @@ class IntakeError(Exception):
 
 
 def parse_issue(title, body):
-    """Return the submitted fields from a website issue, or raise IntakeError."""
-    if not (title or "").startswith(TITLE_PREFIX):
-        raise IntakeError("not-website-issue")
+    """Return recipe fields from either recipe submission issue format."""
+    title = title or ""
     body = (body or "").replace("\r\n", "\n")
-    if not body.startswith(MARKER + "\n"):
-        raise IntakeError("not-website-issue")
-
     fields = {}
+    issue_form = title.startswith(ISSUE_FORM_PREFIX)
+    if issue_form:
+        aliases = {
+            "Recipe Name": "Recipe Name",
+            "Recipe Category": "Recipe Category",
+            "Ingredients": "Ingredients",
+            "Instructions": "Recipe",
+            "Prep Time (optional)": "Prep Time",
+            "Cook Time (optional)": "Cook Time",
+            "Notes (optional)": "Notes",
+            "Recipe Author (optional)": "Recipe Author",
+            "Recipe Source (optional)": "Source link",
+            "Your Name/Contact (optional)": "Submitted By",
+        }
+        headings = "|".join(re.escape(heading) for heading in aliases)
+        matches = list(re.finditer(rf"^### ({headings})\s*\n(.*?)(?=^### (?:{headings})\s*$|\Z)",
+                                   body, re.MULTILINE | re.DOTALL))
+        seen = set()
+        for match in matches:
+            heading = match.group(1).strip()
+            if heading in seen:
+                raise IntakeError("unexpected-issue-format")
+            seen.add(heading)
+            value = match.group(2).strip()
+            if value and value != "_No response_":
+                fields[aliases[heading]] = value
+        if "Recipe Name" not in fields or "Recipe Category" not in fields:
+            raise IntakeError("unexpected-issue-format")
+        fields["Recipe Name"] = fields["Recipe Name"].removeprefix("[RECIPE]:").strip()
+        if not fields["Recipe Name"] or not fields.get("Ingredients") or not fields.get("Recipe"):
+            raise IntakeError("missing-required-field")
+        limits = {"Recipe Name": 120, "Recipe Category": 40, "Ingredients": 12_000,
+                  "Recipe": 12_000, "Prep Time": 80, "Cook Time": 80, "Notes": 4_000,
+                  "Recipe Author": 80, "Source link": 2_048, "Submitted By": 80}
+        if any(len(value) > limits[key] for key, value in fields.items() if key in limits):
+            raise IntakeError("field-too-long")
+        if fields["Recipe Category"] not in CATEGORIES:
+            raise IntakeError("unexpected-issue-format")
+        fields["Submitted By"] = fields.get("Submitted By", "")
+        if fields.get("Notes"):
+            fields["Recipe"] += "\n\nNotes from submitter:\n" + fields["Notes"]
+        return fields
+
+    if not title.startswith(TITLE_PREFIX) or not body.startswith(MARKER + "\n"):
+        raise IntakeError("not-website-issue")
     # Each field is "### Heading", a blank line, then a text fence longer than any
     # backtick run in the value (see fenced() in submit-worker/src/index.js).
     pattern = re.compile(
@@ -323,6 +365,9 @@ def validate_output(output, fields):
         raise IntakeError("model-invalid-output")
     if output["category"] not in CATEGORIES:
         raise IntakeError("model-invalid-output")
+    category = fields.get("Recipe Category", output["category"])
+    if category not in CATEGORIES:
+        raise IntakeError("model-invalid-output")
 
     def text_list(value):
         if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
@@ -369,7 +414,7 @@ def validate_output(output, fields):
 
     return {
         "title": title,
-        "category": output["category"],
+        "category": category,
         "groups": groups,
         "steps": steps,
         "notes": notes,
@@ -399,15 +444,20 @@ def nav_title(title):
     return label or "Untitled Recipe"
 
 
-def render_recipe(recipe, submitter, source):
+def render_recipe(recipe, submitter, source, recipe_author=None, prep_time=None, cook_time=None):
     """Render the recipe page from validated data."""
     _, category_tags = CATEGORIES[recipe["category"]]
     lines = ["---", "tags:"]
     lines += [f"  - {tag}" for tag in category_tags]
     if submitter:
         lines.append(f"  - {yaml_str('By ' + submitter)}")
-    lines.append(f"author: {yaml_str(submitter)}" if submitter else "author:")
+    author = recipe_author or submitter
+    lines.append(f"author: {yaml_str(author)}" if author else "author:")
     lines.append(f"source: {yaml_str(source)}" if source else "source:")
+    if prep_time:
+        lines.append(f"prep_time: {yaml_str(prep_time)}")
+    if cook_time:
+        lines.append(f"cook_time: {yaml_str(cook_time)}")
     lines += ["---", "", f"# {md_text(recipe['title'])}", "", "## Ingredients", ""]
 
     for group in recipe["groups"]:
@@ -464,11 +514,11 @@ def pr_body(issue_number, recipe, path, submitter, author_is_new, source,
         status = "new author, added to the Authors page" if author_is_new else "existing author"
         attribution = f"By {submitter} ({status})"
     lines = [
-        "## Website recipe submission",
+        "## Recipe submission",
         "",
-        f"Drafted from website submission #{issue_number} by `{MODEL_NAME}` on Cloudflare "
-        "Workers AI. The model rewrote the text in house style and picked the category; "
-        "quantities remain unchanged. This workflow rendered the page, navigation and "
+        f"Drafted from recipe submission #{issue_number} by `{MODEL_NAME}` on Cloudflare "
+        "Workers AI. The model rewrote the text in house style; it picked the category "
+        "when the issue form did not supply one. Quantities remain unchanged. This workflow rendered the page, navigation and "
         "attribution.",
         "",
         f"- **Page:** `{path}`",
@@ -515,6 +565,7 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
     fields = parse_issue(issue.get("title"), issue.get("body"))
     warnings, review_notes = [], []
     submitter = clean_submitter(fields.get("Submitted By"), warnings)
+    recipe_author = clean_submitter(fields.get("Recipe Author"), warnings)
     source = check_source(fields.get("Source link"), warnings, review_notes)
     imported = None
     if not (fields["Ingredients"] and fields["Recipe"]):
@@ -529,6 +580,8 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         if str(error) == "model-empty-recipe" and fields.get("Page text"):
             raise IntakeError("link-no-recipe") from None
         raise
+    if fields.get("Notes") and fields.get("Recipe Category"):
+        recipe["notes"] = [recipe_style.normalize_text(line) for line in fields["Notes"].splitlines() if line.strip()]
     warnings += recipe["warnings"]
 
     folder, _ = CATEGORIES[recipe["category"]]
@@ -538,7 +591,9 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         raise IntakeError("duplicate-recipe")
     relative = f"docs/recipes/{folder}/{filename}"
     (root / "docs/recipes" / folder).mkdir(parents=True, exist_ok=True)
-    (root / relative).write_text(render_recipe(recipe, submitter, source), encoding="utf-8")
+    (root / relative).write_text(render_recipe(
+        recipe, submitter, source, recipe_author,
+        fields.get("Prep Time"), fields.get("Cook Time")), encoding="utf-8")
 
     add_recipe_to_nav(str(root / "mkdocs.yml"), filename, nav_title(title), recipe["category"], folder)
     author_is_new = bool(submitter) and add_author(root / "docs/authors.md", submitter)
