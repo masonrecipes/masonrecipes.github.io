@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Turn a website recipe-submission issue into a recipe page for captain review.
+Turn a website or GitHub issue-form submission into a recipe page for review.
 
-The model only normalizes text and picks one of the existing categories through a
-strict JSON schema. It runs behind the submission Worker's /draft endpoint
+The model returns recipe text and a category through a strict JSON schema. It runs
+behind the submission Worker's /draft endpoint
 (submit-worker/src/index.js), which holds the instructions and schema and accepts
 only this workflow's GitHub OIDC token. The model gets no tools, no repository token
 and no secrets. This code
