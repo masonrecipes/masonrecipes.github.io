@@ -159,7 +159,7 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(fields["Recipe Name"], "Orange Cranberry Sauce")
         self.assertEqual(fields["Recipe Category"], "Sauces & Condiments")
         self.assertEqual(fields["Ingredients"], "2 cups cranberries\n1 cup orange juice")
-        self.assertEqual(fields["Recipe"], "Simmer until the cranberries burst.\n\nNotes from submitter:\nCan be made ahead.")
+        self.assertEqual(fields["Recipe"], "Simmer until the cranberries burst.")
         self.assertEqual(fields["Prep Time"], "10 minutes")
         self.assertEqual(fields["Cook Time"], "20 minutes")
         self.assertEqual(fields["Notes"], "Can be made ahead.")
@@ -197,16 +197,57 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("- Can be made ahead.", page)
 
     def test_issue_form_numeric_notes_are_published_once(self):
-        for title, model_notes in (("Notes Omitted", []),
-                                   ("Notes Preserved", ["Refrigerate for 2 days."])):
-            with self.subTest(model_notes=model_notes):
+        submitted = issue_form()
+        submitted["body"] = submitted["body"].replace(
+            "Can be made ahead.", "Refrigerate for 2 days.")
+        result = self.run_intake(submitted, output(
+            title="Orange Cranberry Sauce", steps=["Simmer until the cranberries burst."]))
+        self.assertEqual(self.page(result).count("Refrigerate for 2 days."), 1)
+
+    def test_issue_form_explicit_notes_stay_out_of_drafting_request(self):
+        for original, rewrite, title in (
+                ("Refrigerate for 2 days.", "Keep refrigerated for 2 days.", "Numeric Notes"),
+                ("Can be made ahead.", "Prepare ahead of time.", "Nonnumeric Notes"),
+                ("_No response_", "", "No Explicit Notes")):
+            with self.subTest(original=original):
                 submitted = issue_form(name=title)
                 submitted["body"] = submitted["body"].replace(
-                    "Can be made ahead.", "Refrigerate for 2 days.")
-                result = self.run_intake(submitted, output(
-                    title=title, steps=["Simmer until the cranberries burst."],
-                    notes=model_notes))
-                self.assertEqual(self.page(result).count("Refrigerate for 2 days."), 1)
+                    "Simmer until the cranberries burst.", "Makes 8 servings. Bake 30 minutes.")
+                submitted["body"] = submitted["body"].replace("Can be made ahead.", original)
+                requests = []
+
+                def draft(request, timeout):
+                    payload = json.loads(request.data)
+                    requests.append(payload)
+                    notes = ["Makes 8 servings."]
+                    if original in payload["recipe"] and rewrite:
+                        notes.append(rewrite)
+                    return io.BytesIO(json.dumps(output(
+                        title=title, steps=["Bake 30 minutes."], notes=notes)).encode())
+
+                with mock.patch.object(wr.urllib.request, "urlopen", side_effect=draft):
+                    result = wr.process(submitted, lambda fields: wr.call_model(
+                        fields, "https://draft.example/draft", "synthetic-token"), root=self.root)
+                self.assertEqual(requests, [{
+                    "recipe_name": title,
+                    "ingredients": "2 cups cranberries\n1 cup orange juice",
+                    "recipe": "Makes 8 servings. Bake 30 minutes.",
+                }])
+                page = self.page(result)
+                self.assertEqual(page.count("- Makes 8 servings."), 1)
+                if original != "_No response_":
+                    self.assertEqual(page.count("- " + original), 1)
+                    self.assertNotIn(rewrite, page)
+                else:
+                    self.assertNotIn("_No response_", page)
+
+    def test_issue_form_preserves_repeated_explicit_note_quantities(self):
+        submitted = issue_form()
+        submitted["body"] = submitted["body"].replace(
+            "Can be made ahead.", "Chill for 2 hours.\nChill for 2 hours.")
+        result = self.run_intake(submitted, output(
+            title="Orange Cranberry Sauce", steps=["Simmer until the cranberries burst."]))
+        self.assertEqual(self.page(result).count("- Chill for 2 hours."), 2)
 
     def test_issue_form_rejects_quantities_duplicated_when_assembling_notes(self):
         submitted = issue_form()

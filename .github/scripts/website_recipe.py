@@ -120,8 +120,6 @@ def parse_issue(title, body):
         if fields["Recipe Category"] not in CATEGORIES:
             raise IntakeError("unexpected-issue-format")
         fields["Submitted By"] = fields.get("Submitted By", "")
-        if fields.get("Notes"):
-            fields["Recipe"] += "\n\nNotes from submitter:\n" + fields["Notes"]
         return fields
 
     if not title.startswith(TITLE_PREFIX) or not body.startswith(MARKER + "\n"):
@@ -390,10 +388,8 @@ def validate_output(output, fields):
     groups, first_person = ingredient_groups(ingredients)
     steps = [recipe_style.normalize_text(step) for step in text_list(output["steps"])]
     notes = [recipe_style.normalize_text(note) for note in text_list(output["notes"])]
-    for line in fields.get("Notes", "").splitlines():
-        note = recipe_style.normalize_text(" ".join(line.split()))
-        if note and note not in notes:
-            notes.append(note)
+    notes += [recipe_style.normalize_text(note)
+              for note in text_list(fields.get("Notes", "").splitlines())]
     warnings = text_list(output["warnings"]) + first_person
     if not groups or not steps:
         raise IntakeError("model-empty-recipe")
@@ -405,7 +401,7 @@ def validate_output(output, fields):
         raise IntakeError("model-unsafe-markup")
 
     model_text = "\n".join(steps + notes)
-    submitted = fields["Recipe"]
+    submitted = fields["Recipe"] + "\n" + fields.get("Notes", "")
     if fields.get("Page text"):
         if numbers(title) - numbers(fields["Recipe Name"] + "\n" + fields["Page text"]):
             raise IntakeError("model-changed-quantities")
