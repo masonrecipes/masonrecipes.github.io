@@ -130,7 +130,7 @@ The workflow always calls the fixed endpoint `https://mason-recipe-submissions.d
 
 The existing `mason-recipe-submissions` Worker deploys automatically through Cloudflare Workers Builds when `submit-worker/` changes reach `main`. Follow the one-time setup and dashboard connection steps in `submit-worker/README.md`. A GitHub Actions workflow smoke-tests the live Worker after those pushes. The `AI` binding in `wrangler.jsonc` uses Workers AI on the same Cloudflare account, so there is nothing else to configure.
 
-To retry a submission after a failure, remove and re-add the `recipe-submission` label, or run **Draft Recipe Submission** from the Actions tab on `main` with the issue number. If a draft branch `recipe-submission-<issue number>` already exists, delete it before retrying.
+To retry a submission after a failure, remove and re-add the `recipe-submission` label, or run **Draft Recipe Submission** from the Actions tab on `main` with the issue number. If a draft branch `website-recipe-<issue number>` already exists, delete it before retrying.
 
 ### Tests
 
