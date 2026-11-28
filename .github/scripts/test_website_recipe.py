@@ -176,6 +176,18 @@ class IntakeTest(unittest.TestCase):
         fields = wr.parse_issue(submitted["title"], submitted["body"])
         self.assertIn("### Sauce\nStir well.", fields["Recipe"])
 
+    def test_issue_form_recipe_author_keeps_ampersand_and_by_tag(self):
+        submitted = issue_form()
+        submitted["body"] = submitted["body"].replace("Alice Cook", "River & Vale")
+        submitted["body"] = submitted["body"].replace("Sam Tester", "_No response_")
+        result = self.run_intake(submitted, output(
+            title="Orange Cranberry Sauce", category="Sides & Soups",
+            steps=["Simmer until the cranberries burst."]))
+        page = self.page(result)
+        self.assertIn('author: "River & Vale"', page)
+        self.assertIn('  - "By River & Vale"', page)
+        self.assertIn("  - sides\n  - soups", page)
+
     def test_main_reads_manual_retry_issue_from_nonreserved_event_path(self):
         submitted = issue_form()
         dispatch_path = self.root / "workflow-dispatch.json"
