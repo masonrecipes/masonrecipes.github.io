@@ -112,6 +112,9 @@ class IntakeTest(unittest.TestCase):
         shutil.copy(REPO / "docs/authors.md", self.root / "docs/authors.md")
         self.before = snapshot(self.root)
 
+    def test_intake_tree_does_not_copy_repository_recipes(self):
+        self.assertEqual(list((self.root / "docs/recipes").rglob("*.md")), [])
+
     def vacate(self, title):
         """Drop a title the real site may already publish, so the submission fixtures never collide with merged recipes."""
         for page in self.root.glob(f"docs/recipes/*/{wr.sanitize_filename(title)}"):
@@ -169,6 +172,27 @@ class IntakeTest(unittest.TestCase):
             "Simmer until the cranberries burst.", "Simmer until the cranberries burst.\n\n### Sauce\nStir well.")
         fields = wr.parse_issue(submitted["title"], submitted["body"])
         self.assertIn("### Sauce\nStir well.", fields["Recipe"])
+
+    def test_main_reads_manual_retry_issue_from_nonreserved_event_path(self):
+        submitted = issue_form()
+        dispatch_path = self.root / "workflow-dispatch.json"
+        dispatch_path.write_text(json.dumps({"inputs": {"issue_number": "999"}}), encoding="utf-8")
+        issue_path = self.root / "submission-issue.json"
+        issue_path.write_text(json.dumps({"issue": submitted}), encoding="utf-8")
+        out_dir = self.root / "intake"
+        result = {"title": "Add Orange Cranberry Sauce", "body": "Closes #999", "path": "docs/recipes/sauces_and_condiments/orange_cranberry_sauce.md"}
+        env = {
+            "GITHUB_EVENT_PATH": str(dispatch_path),
+            "ISSUE_EVENT_PATH": str(issue_path),
+            "INTAKE_OUT_DIR": str(out_dir),
+            "RECIPE_DRAFT_URL": "https://example.test/draft",
+            "RECIPE_DRAFT_TOKEN": "synthetic-token",
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(wr, "process", return_value=result) as process:
+            wr.main()
+        self.assertEqual(process.call_args.args[0], submitted)
+        self.assertEqual((out_dir / "pr-title").read_text(encoding="utf-8"), "Add recipe: Add Orange Cranberry Sauce")
+        self.assertEqual((out_dir / "pr-body.md").read_text(encoding="utf-8"), "Closes #999")
 
     def test_issue_form_submission_creates_correct_category_draft_and_closes_issue(self):
         submitted = issue_form()
