@@ -46,6 +46,25 @@ def issue(name="Grandma's Chili", ingredients="- 2 lb ground beef\n- 1 can beans
     return {"number": number, "title": f"[Website submission] {name}", "body": "\n".join(parts)}
 
 
+def issue_form(name="Orange Cranberry Sauce"):
+    return {
+        "number": 999,
+        "title": f"[RECIPE]: {name}",
+        "body": "\n".join([
+            "### Recipe Name", name,
+            "### Recipe Category", "Sauces & Condiments",
+            "### Ingredients", "2 cups cranberries\n1 cup orange juice",
+            "### Instructions", "Simmer until the cranberries burst.",
+            "### Prep Time (optional)", "_No response_",
+            "### Cook Time (optional)", "_No response_",
+            "### Notes (optional)", "_No response_",
+            "### Recipe Author (optional)", "_No response_",
+            "### Recipe Source (optional)", "_No response_",
+            "### Your Name/Contact (optional)", "_No response_",
+        ]),
+    }
+
+
 def output(**overrides):
     value = {
         "title": "Grandma's Chili",
@@ -133,6 +152,14 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("Closes #42", result["body"])
         self.assertIn("**Category:** Main Courses", result["body"])
         self.assertEqual(result["title"], "Grandma's Chili")
+
+    def test_issue_form_submission_uses_recipe_drafting_intake(self):
+        submitted = issue_form()
+        fields = wr.parse_issue(submitted["title"], submitted["body"])
+        self.assertEqual(fields["Recipe Name"], "Orange Cranberry Sauce")
+        self.assertEqual(fields["Recipe Category"], "Sauces & Condiments")
+        self.assertEqual(fields["Ingredients"], "2 cups cranberries\n1 cup orange juice")
+        self.assertEqual(fields["Recipe"], "Simmer until the cranberries burst.")
 
     def test_navigation_label_matches_page_heading_with_and_or(self):
         title = "Chili with Beef and/or Lamb"
