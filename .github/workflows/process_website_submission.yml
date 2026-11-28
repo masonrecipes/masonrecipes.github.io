@@ -72,14 +72,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      # No GitHub token in this step. The issue is read from $GITHUB_EVENT_PATH in code.
+      # No GitHub token in this step. The normalized issue is read from $ISSUE_EVENT_PATH.
       # The OIDC token proves to the Worker that this is the recipes repository's main
       # branch; it is short-lived and minted only for the Worker's audience.
       - name: Draft recipe with the model
         if: steps.existing.outputs.skip != 'true'
         env:
           RECIPE_DRAFT_URL: https://mason-recipe-submissions.david-beihl.workers.dev/draft
-          GITHUB_EVENT_PATH: ${{ runner.temp }}/issue-event.json
+          ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
         run: |
           set -o pipefail

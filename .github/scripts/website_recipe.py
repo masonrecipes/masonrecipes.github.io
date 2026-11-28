@@ -609,7 +609,8 @@ def main():
     out_dir = Path(os.environ["INTAKE_OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+        event_path = os.environ.get("ISSUE_EVENT_PATH") or os.environ["GITHUB_EVENT_PATH"]
+        with open(event_path, encoding="utf-8") as f:
             issue = json.load(f)["issue"]
         draft_url = os.environ["RECIPE_DRAFT_URL"]
         token = os.environ["RECIPE_DRAFT_TOKEN"]

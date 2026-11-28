@@ -107,8 +107,13 @@ class IntakeTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
-        shutil.copy(REPO / "mkdocs.yml", self.root / "mkdocs.yml")
-        shutil.copytree(REPO / "docs/recipes", self.root / "docs/recipes")
+        (self.root / "docs/recipes").mkdir(parents=True)
+        categories = (
+            "Appetizers & Dips", "Main Courses", "Sides & Soups", "Desserts",
+            "Beverages", "Sauces & Condiments", "Breakfast", "Breads & Extras",
+        )
+        nav = "nav:\n  - Recipes:\n" + "".join(f"    - {category}:\n" for category in categories)
+        (self.root / "mkdocs.yml").write_text(nav, encoding="utf-8")
         shutil.copy(REPO / "docs/authors.md", self.root / "docs/authors.md")
         self.before = snapshot(self.root)
 
@@ -116,9 +121,7 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual(list((self.root / "docs/recipes").rglob("*.md")), [])
 
     def vacate(self, title):
-        """Drop a title the real site may already publish, so the submission fixtures never collide with merged recipes."""
-        for page in self.root.glob(f"docs/recipes/*/{wr.sanitize_filename(title)}"):
-            page.unlink()
+        """Refresh the baseline before a fixture reuses a generated title."""
         self.before = snapshot(self.root)
 
     def run_intake(self, the_issue, model_output=None):
@@ -436,6 +439,10 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("- Simmer &lt; half as long if thin", self.page(result))
 
     def test_duplicate_title_is_rejected(self):
+        existing = self.root / "docs/recipes/appetizers_and_dips/guacamole.md"
+        existing.parent.mkdir(parents=True)
+        existing.write_text("# Guacamole\n", encoding="utf-8")
+        self.before = snapshot(self.root)
         self.assertRejected("duplicate-recipe", issue(name="Guacamole", recipe="Mash 30 times."),
                             output(title="Guacamole", category="Appetizers & Dips",
                                    ingredient_groups=[{"heading": "", "items": ["2 lb ground beef", "1 can beans (15 oz)"]}],
