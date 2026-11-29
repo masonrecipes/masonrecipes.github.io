@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Refresh a submission branch and rebuild its generated indexes on current main."""
 
 import json
@@ -14,7 +13,7 @@ def git(*args):
 
 
 def main():
-    if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"]).returncode == 0:
+    if subprocess.run(["git", "merge-base", "--is-ancestor", "origin/main", "HEAD"], check=False).returncode == 0:
         return
     base = git("merge-base", "HEAD", "origin/main")
     paths = git("diff", "--name-only", "-z", "--diff-filter=A", base, "HEAD", "--", "docs/recipes").split("\0")
@@ -33,7 +32,7 @@ def main():
         author = re.search(r"^author: (.+)$", page.read_text(encoding="utf-8"), re.MULTILINE)
         recipes.append((page, category, title, json.loads(author.group(1)) if author else ""))
 
-    merge = subprocess.run(["git", "merge", "--no-commit", "--no-ff", "origin/main"])
+    merge = subprocess.run(["git", "merge", "--no-commit", "--no-ff", "origin/main"], check=False)
     shared = {"mkdocs.yml", "docs/authors.md"}
     conflicts = set(filter(None, git("diff", "--name-only", "-z", "--diff-filter=U").split("\0")))
     if merge.returncode and (not conflicts or conflicts - shared):

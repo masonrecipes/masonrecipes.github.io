@@ -1,3 +1,3 @@
 # Trusted recipe submissions publish through pull requests
 
-Trusted submissions from `masonrecipes` and the configured publisher list use an issue-specific pull request that the workflow merges after running the test suite and Zensical build and reporting their checks. This keeps the `main` pull-request requirement in force while allowing publication without a captain at the keyboard; the workflow uses scoped `GITHUB_TOKEN` permissions and adds no secret or administrator bypass.
+Trusted publication uses GitHub's normal pull-request merge path to preserve the `main` pull-request requirement while allowing unattended publication. The workflow uses scoped `GITHUB_TOKEN` permissions without adding a secret or administrator bypass. See [AI drafting for recipe submissions](../../README.md#ai-drafting-for-recipe-submissions) for publisher eligibility, validation, deployment, and retry behavior.
