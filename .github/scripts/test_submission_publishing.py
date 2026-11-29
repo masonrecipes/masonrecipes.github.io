@@ -60,6 +60,9 @@ with open(os.environ['GH_LOG'], 'a') as log:
 if args[:2] == ['api', 'repos/example/recipes/issues/501']:
     print(os.environ['ISSUE_RESPONSE'])
     sys.exit(0)
+if args[:2] == ['api', 'repos/example/recipes/branches/website-recipe-501']:
+    print(os.environ['BRANCH_RESPONSE'])
+    sys.exit(0)
 if args == ['auth', 'setup-git']:
     sys.exit(0)
 if args[:3] == ['workflow', 'run', 'process_website_submission.yml']:
@@ -68,6 +71,9 @@ if args[:2] == ['pr', 'list']:
     sys.exit(0)
 if args[:2] == ['pr', 'create']:
     print('https://github.com/example/recipes/pull/1')
+    sys.exit(0)
+if args[:2] == ['pr', 'view']:
+    print('1')
     sys.exit(0)
 if args[:2] == ['issue', 'comment']:
     sys.exit(0)
@@ -89,11 +95,11 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", self.step(name, steps)["run"]],
                               cwd=self.repo, env=self.env, capture_output=True, text=True)
 
-    def condition_enabled(self, step, skip="", retry="", failed=False):
+    def condition_enabled(self, step, skip="", reuse_branch="", failed=False):
         steps = SimpleNamespace(
             submission=SimpleNamespace(outputs=SimpleNamespace(skip=skip)),
-            existing=SimpleNamespace(outputs=SimpleNamespace(skip="", auto_publish="true")),
-            commit=SimpleNamespace(outputs=SimpleNamespace(retry=retry)))
+            existing=SimpleNamespace(outputs=SimpleNamespace(skip="", auto_publish="true",
+                                                             reuse_branch=reuse_branch)))
         expression = step.get("if", "True").replace("&&", " and ").replace("||", " or ")
         return eval(expression, {"__builtins__": {}}, {"steps": steps, "failure": lambda: failed})
 
@@ -126,10 +132,35 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(Path(self.env["ISSUE_EVENT_PATH"]).read_text()), {"issue": issue})
         for name in ("Set up Python", "Find prior submission output", "Draft recipe with the model",
-                     "Build site", "Commit generated recipe", "Publish trusted recipe"):
+                     "Commit generated recipe", "Build recipe branch", "Run trusted publisher tests",
+                     "Open recipe pull request", "Publish trusted recipe"):
             self.assertTrue(self.condition_enabled(self.step(name)), name)
-        self.assertFalse(self.condition_enabled(self.step("Open review-only pull request")))
         self.assertTrue(self.condition_enabled(self.step("Comment on failure"), failed=True))
+
+    def test_trusted_retry_reuses_an_existing_submission_branch(self):
+        self.generate()
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        head = self.git("rev-parse", "HEAD")
+        self.git("switch", "main")
+        scripts = self.repo / ".github/scripts"
+        scripts.mkdir(parents=True)
+        shutil.copyfile(ROOT / "scripts/recipe_publishing.py", scripts / "recipe_publishing.py")
+        event = self.root / "event.json"
+        event.write_text(json.dumps({"issue": {"user": {"login": "masonrecipes"}}}))
+        self.env.update(RUNNER_TEMP=str(self.root), ISSUE_EVENT_PATH=str(event),
+                        ISSUE_RESPONSE=json.dumps({"number": 501, "state": "open",
+                                                  "labels": [{"name": "recipe-submission"}]}),
+                        BRANCH_RESPONSE=json.dumps({"commit": {"sha": head}}))
+        self.output.write_text("")
+        result = self.run_step("Find prior submission output")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
+        self.assertEqual(outputs, {"auto_publish": "true", "recipe_commit": head, "reuse_branch": "true"})
+        self.assertFalse(self.condition_enabled(self.step("Draft recipe with the model"), reuse_branch="true"))
+        self.assertTrue(self.condition_enabled(self.step("Check out existing recipe branch"), reuse_branch="true"))
+        self.assertFalse(self.condition_enabled(self.step("Commit generated recipe"), reuse_branch="true"))
+        self.assertTrue(self.condition_enabled(self.step("Publish trusted recipe"), reuse_branch="true"))
 
     def test_unlabeled_open_issue_remains_an_error(self):
         self.env.update(RUNNER_TEMP=str(self.root), ISSUE_EVENT_PATH=str(self.root / "event.json"),
@@ -144,24 +175,27 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         (self.repo / "docs/authors.md").write_text("Original Author\nNew Author\n")
         (self.repo / "mkdocs.yml").write_text("Original Recipe\nNew Sauce\n")
 
-    def test_trusted_recipe_commits_one_snapshot_without_a_branch_or_pr(self):
+    def test_trusted_recipe_commits_to_its_own_branch_without_writing_main(self):
         self.generate()
+        original = self.git("rev-parse", "HEAD")
         result = self.run_step("Commit generated recipe")
         self.assertEqual(result.returncode, 0, result.stderr)
         head = self.git("rev-parse", "HEAD")
-        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "main"), head)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "main"), original)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "website-recipe-501"), head)
         self.assertEqual(self.git("log", "--format=%H", "--max-count=1",
                                   "--grep=^Recipe-Submission: #501$", "HEAD"), head)
-        self.assertEqual(self.git("--git-dir", str(self.remote), "branch", "--format=%(refname:short)"), "main")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "branch", "--format=%(refname:short)"),
+                         "main\nwebsite-recipe-501")
         for path, expected in (("mkdocs.yml", "Original Recipe\nNew Sauce"),
                                ("docs/authors.md", "Original Author\nNew Author"),
                                ("docs/recipes/sauces/new_sauce.md", "# New Sauce")):
-            self.assertEqual(self.git("--git-dir", str(self.remote), "show", f"main:{path}"), expected)
+            self.assertEqual(self.git("--git-dir", str(self.remote), "show", f"website-recipe-501:{path}"), expected)
         self.assertEqual(self.output.read_text().strip(), f"recipe_commit={head}")
         self.assertEqual([json.loads(line) for line in self.log.read_text().splitlines()],
                          [["auth", "setup-git"]])
 
-    def test_concurrent_main_change_dispatches_fresh_generation_without_overwriting(self):
+    def test_concurrent_main_change_keeps_generated_recipe_on_branch(self):
         self.generate()
         other = self.root / "other"
         self.git("clone", str(self.remote), str(other), cwd=self.root)
@@ -178,15 +212,15 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
                          "Original Recipe\nOther Recipe")
         self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/authors.md"),
                          "Original Author\nOther Author")
-        self.assertEqual(self.output.read_text().strip(), "retry=true")
+        self.assertIn("New Sauce", self.git("--git-dir", str(self.remote),
+                                           "show", "website-recipe-501:mkdocs.yml"))
         operations = [json.loads(line) for line in self.log.read_text().splitlines()]
-        self.assertEqual(operations[-1], ["workflow", "run", "process_website_submission.yml",
-                                         "--ref", "main", "--field", "issue_number=501"])
+        self.assertEqual(operations, [["auth", "setup-git"]])
         submission = workflow("process_website_submission.yml")
         self.assertEqual(submission["concurrency"],
                          {"group": "recipe-submissions", "queue": "max", "cancel-in-progress": "false"})
         self.assertEqual(self.steps[0]["with"]["ref"], "main")
-        self.assertFalse(self.condition_enabled(self.step("Publish trusted recipe"), retry="true"))
+        self.assertTrue(self.condition_enabled(self.step("Publish trusted recipe")))
 
     def test_push_refusal_without_main_change_is_a_real_failure(self):
         self.generate()
@@ -234,12 +268,12 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual(self.git("--git-dir", str(self.remote), "show",
                                   "website-recipe-501:docs/recipes/sauces/new_sauce.md"), "# New Sauce")
 
-    def test_orphan_review_branch_can_open_its_missing_pull_request(self):
-        result = self.run_step("Open review-only pull request")
+    def test_orphan_recipe_branch_can_open_its_missing_pull_request(self):
+        result = self.run_step("Open recipe pull request")
         self.assertEqual(result.returncode, 0, result.stderr)
         operations = [json.loads(line) for line in self.log.read_text().splitlines()]
         self.assertEqual([args[:2] for args in operations],
-                         [["pr", "list"], ["pr", "create"], ["issue", "comment"]])
+                         [["pr", "list"], ["pr", "create"], ["pr", "view"]])
         self.assertIn("website-recipe-501", operations[1])
 
     def prepare_build(self):

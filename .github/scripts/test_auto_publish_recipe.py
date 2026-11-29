@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the Pages dispatch and issue-completion command contract."""
+"""Exercise trusted recipe checks, merging, Pages deployment, and issue completion."""
 
 import json
 import os
@@ -29,6 +29,13 @@ import subprocess
 args = sys.argv[1:]
 with open(os.environ['GH_LOG'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
+if args[:3] == ['api', '--method', 'POST']:
+    sys.exit(17 if os.environ.get('FAKE_GH_FAIL') == 'check' else 0)
+if args[:2] == ['pr', 'merge']:
+    sys.exit(17 if os.environ.get('FAKE_GH_FAIL') == 'merge' else 0)
+if args[:2] == ['pr', 'view']:
+    print(os.environ['MERGE_COMMIT'])
+    sys.exit(0)
 if args[:3] == ['workflow', 'run', 'build.yml']:
     sys.exit(17 if os.environ.get('FAKE_GH_FAIL') == 'dispatch' else 0)
 if args[:2] == ['run', 'list']:
@@ -53,8 +60,10 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
             "GITHUB_REPOSITORY": "masonrecipes/masonrecipes.github.io",
             "GITHUB_SERVER_URL": "https://github.com",
             "RECIPE_COMMIT": "a" * 40,
+            "PULL_REQUEST_NUMBER": "77",
             "ISSUE_NUMBER": "501",
             "PUBLISH_ID": "501-9001",
+            "MERGE_COMMIT": "b" * 40,
             "POLL_SECONDS": "0",
             "POLL_ATTEMPTS": "1",
             "FAKE_GH_RUNS": json.dumps([
@@ -69,19 +78,30 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
     def commands(self):
         return [json.loads(line) for line in self.log.read_text().splitlines()]
 
-    def test_dispatches_pages_without_pr_and_closes_only_after_success(self):
+    def test_reports_checks_merges_pr_deploys_pages_and_closes_only_after_success(self):
         result = self.run_publish()
         self.assertEqual(result.returncode, 0, result.stderr)
         commands = self.commands()
-        self.assertEqual(commands[0], ["workflow", "run", "build.yml", "--ref", "main",
-                                       "--field", "publish_id=501-9001"])
+        check_calls = [args for args in commands if args[:3] == ["api", "--method", "POST"]]
+        fields = [[args[index + 1] for index, value in enumerate(args) if value in ("-f", "--field")]
+                  for args in check_calls]
+        self.assertEqual([next(field for field in group if field.startswith("name=")) for group in fields],
+                         ["name=tests", "name=Zensical build"])
+        self.assertTrue(all("head_sha=" + "a" * 40 in group for group in fields))
+        self.assertTrue(all("status=completed" in group and "conclusion=success" in group for group in fields))
+        merge_index = commands.index(["pr", "merge", "77", "--merge", "--match-head-commit", "a" * 40])
+        self.assertLess(commands.index(check_calls[-1]), merge_index)
+        self.assertEqual(commands[merge_index + 1], ["pr", "view", "77", "--json", "mergeCommit", "--jq",
+                                                      ".mergeCommit.oid"])
+        self.assertEqual(commands[merge_index + 2], ["workflow", "run", "build.yml", "--ref", "main",
+                                                     "--field", "publish_id=501-9001"])
         self.assertEqual(commands[-2], ["run", "watch", "42", "--exit-status", "--compact"])
         self.assertEqual(commands[-1], ["issue", "close", "501", "--comment",
                          "Recipe published to the site from https://github.com/"
-                         "masonrecipes/masonrecipes.github.io/commit/" + "a" * 40 + "."])
+                         "masonrecipes/masonrecipes.github.io/commit/" + "b" * 40 + "."])
 
-    def test_failed_or_missing_deployment_keeps_issue_open(self):
-        for failure in ("dispatch", "build", "missing-run"):
+    def test_failed_check_merge_or_deployment_keeps_issue_open(self):
+        for failure in ("check", "merge", "dispatch", "build", "missing-run"):
             with self.subTest(failure=failure):
                 self.log.write_text("")
                 result = self.run_publish(FAKE_GH_FAIL=failure)
@@ -93,8 +113,10 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.log.write_text("")
         result = self.run_publish(PUBLISH_ID="501-9002")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.commands()[0][-1], "publish_id=501-9002")
-        watched = [args[2] for args in self.commands() if args[:2] == ["run", "watch"]]
+        commands = self.commands()
+        dispatch = next(args for args in commands if args[:3] == ["workflow", "run", "build.yml"])
+        self.assertEqual(dispatch[-1], "publish_id=501-9002")
+        watched = [args[2] for args in commands if args[:2] == ["run", "watch"]]
         self.assertEqual(watched, ["43"])
 
 
