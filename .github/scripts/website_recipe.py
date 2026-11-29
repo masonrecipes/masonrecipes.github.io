@@ -14,12 +14,14 @@ workflow can comment on the issue and leave it open for manual handling.
 
 import collections
 import json
+import math
 import os
 import re
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -55,10 +57,10 @@ MAX_LENGTHS = {
 REQUIRED = ["Recipe Name", "Ingredients", "Recipe", "Submitted By"]
 OPTIONAL = ["Source link"]
 
-MODEL_NAME = "gpt-5.6-luna"
+MODEL_NAME = "gpt-6-luna"
 # The keys of the Worker's strict recipe schema. The Worker validates the output
 # against the schema; validate_output() checks it again here.
-OUTPUT_KEYS = {"title", "category", "steps", "notes", "warnings"}
+OUTPUT_KEYS = {"title", "category", "steps", "notes", "warnings", "nutrition"}
 # A page-text-only import also returns the ingredient lines copied from the page.
 PAGE_OUTPUT_KEYS = OUTPUT_KEYS | {"ingredients"}
 PAGE_INGREDIENTS_NOTE = "Ingredients extracted from page text - check against the source."
@@ -355,6 +357,100 @@ def from_page(fields):
     return bool(fields.get("Page text")) and not fields["Ingredients"]
 
 
+NUTRIENTS = ("calories", "protein_g", "fat_g", "carbs_g")
+NUTRITION_ASSUMPTION = "Nutrition values and servings are estimates based on typical ingredient values and portions."
+
+
+def nutrition_data(value, ingredient_names):
+    """Validate ingredient estimates and calculate totals using decimal arithmetic."""
+    if not isinstance(value, dict) or set(value) != {"servings", "ingredients"}:
+        raise IntakeError("model-invalid-output")
+    servings = value["servings"]
+    items = value["ingredients"]
+    if isinstance(servings, bool) or not isinstance(servings, int) or not 1 <= servings <= 1000:
+        raise IntakeError("model-invalid-output")
+    if not isinstance(items, list) or len(items) != len(ingredient_names):
+        raise IntakeError("model-invalid-output")
+
+    rows = []
+    totals = {nutrient: Decimal(0) for nutrient in NUTRIENTS}
+    known = {nutrient: True for nutrient in NUTRIENTS}
+    for name, item in zip(ingredient_names, items):
+        if not isinstance(item, dict) or set(item) != set(NUTRIENTS):
+            raise IntakeError("model-invalid-output")
+        row = {"ingredient": name}
+        for nutrient in NUTRIENTS:
+            raw = item[nutrient]
+            if raw is None:
+                row[nutrient] = None
+                known[nutrient] = False
+                continue
+            if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw) or raw < 0:
+                raise IntakeError("model-invalid-output")
+            try:
+                number = Decimal(str(raw))
+            except InvalidOperation:
+                raise IntakeError("model-invalid-output") from None
+            if number > Decimal("1000000"):
+                raise IntakeError("model-invalid-output")
+            row[nutrient] = number
+            totals[nutrient] += number
+        rows.append(row)
+
+    whole = {key: totals[key] if known[key] else None for key in NUTRIENTS}
+    per_serving = {key: value / servings if value is not None else None for key, value in whole.items()}
+    return {
+        "servings": servings,
+        "ingredients": rows,
+        "whole_dish": whole,
+        "per_serving": per_serving,
+        "assumptions": NUTRITION_ASSUMPTION,
+    }
+
+
+def nutrition_number(value, nutrient):
+    if value is None:
+        return "—"
+    places = Decimal("1") if nutrient == "calories" else Decimal("0.1")
+    rounded = value.quantize(places, rounding=ROUND_HALF_UP)
+    return format(rounded.normalize(), "f")
+
+
+def nutrition_front_matter(nutrition):
+    lines = ["nutrition:", f"  servings: {nutrition['servings']}", "  ingredients:"]
+    for row in nutrition["ingredients"]:
+        lines += [f"    - ingredient: {yaml_str(row['ingredient'])}"]
+        lines += [f"      {key}: {'null' if row[key] is None else format(row[key], 'f')}" for key in NUTRIENTS]
+    for heading in ("whole_dish", "per_serving"):
+        lines += [f"  {heading}:"]
+        lines += [f"    {key}: {'null' if nutrition[heading][key] is None else format(nutrition[heading][key], 'f')}"
+                  for key in NUTRIENTS]
+    return lines
+
+
+def render_nutrition(nutrition):
+    headers = ("Calories", "Protein", "Fat", "Carbs")
+
+    def values(row):
+        return ["—" if row[key] is None else nutrition_number(row[key], key)
+                + (" kcal" if key == "calories" else " g") for key in NUTRIENTS]
+
+    def table(rows, first_heading, escape_labels=False):
+        columns = [first_heading, *headers]
+        lines = ["| " + " | ".join(columns) + " |", "|---|" + "|".join("---:" for _ in headers) + "|"]
+        for label, row in rows:
+            cells = [md_text(label) if escape_labels else label] + values(row)
+            lines.append("| " + " | ".join(cells) + " |")
+        return lines
+
+    lines = [f"## Nutrition (estimated, {nutrition['servings']} servings)", ""]
+    lines += table([("**Per serving**", nutrition["per_serving"]), ("Whole dish", nutrition["whole_dish"])], "Serving")
+    lines += ["", '<details markdown="1">', "<summary>Ingredient breakdown</summary>", ""]
+    lines += table([(row["ingredient"], row) for row in nutrition["ingredients"]], "Ingredient", escape_labels=True)
+    lines += ["", "</details>", "", nutrition["assumptions"], ""]
+    return lines
+
+
 def validate_output(output, fields):
     """Return a cleaned recipe dict, or raise IntakeError. Never trusts the model."""
     keys = PAGE_OUTPUT_KEYS if from_page(fields) else OUTPUT_KEYS
@@ -385,6 +481,7 @@ def validate_output(output, fields):
         if numbers(ingredients) - numbers(fields["Page text"]):
             raise IntakeError("model-changed-quantities")
     groups, first_person = ingredient_groups(ingredients)
+    nutrition = nutrition_data(output["nutrition"], [item for group in groups for item in group["items"]])
     steps = [recipe_style.normalize_text(step) for step in text_list(output["steps"])]
     notes = [recipe_style.normalize_text(note) for note in text_list(output["notes"])]
     notes += [recipe_style.normalize_text(note)
@@ -418,6 +515,7 @@ def validate_output(output, fields):
         "steps": steps,
         "notes": notes,
         "warnings": warnings,
+        "nutrition": nutrition,
     }
 
 
@@ -457,6 +555,7 @@ def render_recipe(recipe, submitter, source, recipe_author=None, prep_time=None,
         lines.append(f"prep_time: {yaml_str(prep_time)}")
     if cook_time:
         lines.append(f"cook_time: {yaml_str(cook_time)}")
+    lines += nutrition_front_matter(recipe["nutrition"])
     lines += ["---", "", f"# {md_text(recipe['title'])}", "", "## Ingredients", ""]
 
     for group in recipe["groups"]:
@@ -468,6 +567,8 @@ def render_recipe(recipe, submitter, source, recipe_author=None, prep_time=None,
     lines += ["## Instructions", ""]
     lines += [f"{n}. {md_text(step)}" for n, step in enumerate(recipe["steps"], 1)]
     lines.append("")
+
+    lines += render_nutrition(recipe["nutrition"])
 
     if recipe["notes"]:
         lines += ["## Notes", ""]
