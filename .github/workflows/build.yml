@@ -15,6 +15,7 @@ on:
 
 concurrency:
   group: pages-deployment
+  queue: max
   cancel-in-progress: false
 
 permissions:
@@ -24,6 +25,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,26 +36,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      # Alpha releases land every few days: bump this deliberately, never float it.
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check recipe style
-        run: scripts/format-recipes.sh --check
-
-      - name: Build documentation
-        run: zensical build --clean
-
-      - name: Create .nojekyll
-        run: touch ./site/.nojekyll
-
-      - name: Reject stale site snapshot
+      - name: Build current site snapshot
         run: |
-          git fetch origin main
-          if [[ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]]; then
-            echo "Main changed during the build; retry publication from the latest main." >&2
-            exit 1
-          fi
+          while true; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            pip install -r requirements.txt
+            scripts/format-recipes.sh --check
+            zensical build --clean
+            touch ./site/.nojekyll
+            git fetch origin main
+            if [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]]; then
+              break
+            fi
+            echo "Main changed during the build; rebuilding the latest snapshot."
+          done
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

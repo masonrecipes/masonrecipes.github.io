@@ -57,6 +57,8 @@ with open(os.environ['GH_LOG'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
 if args == ['auth', 'setup-git']:
     sys.exit(0)
+if args[:3] == ['workflow', 'run', 'process_website_submission.yml']:
+    sys.exit(0)
 if args[:2] == ['pr', 'list']:
     sys.exit(0)
 if args[:2] == ['pr', 'create']:
@@ -104,7 +106,7 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual([json.loads(line) for line in self.log.read_text().splitlines()],
                          [["auth", "setup-git"]])
 
-    def test_concurrent_submission_cannot_overwrite_newer_navigation_or_authors(self):
+    def test_concurrent_main_change_dispatches_fresh_generation_without_overwriting(self):
         self.generate()
         other = self.root / "other"
         self.git("clone", str(self.remote), str(other), cwd=self.root)
@@ -116,12 +118,32 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.git("commit", "-m", "Another submission", cwd=other)
         self.git("push", "origin", "main", cwd=other)
         result = self.run_step("Commit generated recipe")
-        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:mkdocs.yml"),
                          "Original Recipe\nOther Recipe")
         self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/authors.md"),
                          "Original Author\nOther Author")
+        self.assertEqual(self.output.read_text().strip(), "retry=true")
+        operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual(operations[-1], ["workflow", "run", "process_website_submission.yml",
+                                         "--ref", "main", "--field", "issue_number=501"])
+        submission = workflow("process_website_submission.yml")
+        self.assertEqual(submission["concurrency"],
+                         {"group": "recipe-submissions", "queue": "max", "cancel-in-progress": "false"})
+        self.assertEqual(self.steps[0]["with"]["ref"], "main")
+        self.assertEqual(self.step("Publish trusted recipe")["if"],
+                         "steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'")
+
+    def test_push_refusal_without_main_change_is_a_real_failure(self):
+        self.generate()
+        hook = self.remote / "hooks/pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        result = self.run_step("Commit generated recipe")
+        self.assertNotEqual(result.returncode, 0)
         self.assertFalse(self.output.exists())
+        operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual(operations, [["auth", "setup-git"]])
 
     def test_retry_finds_prior_commit_and_retains_author_policy(self):
         self.generate()
@@ -166,26 +188,81 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
                          [["pr", "list"], ["pr", "create"], ["issue", "comment"]])
         self.assertIn("website-recipe-501", operations[1])
 
-    def test_push_and_dispatch_share_deployment_lock_and_freshness_check(self):
+    def prepare_build(self):
+        project = ROOT.parent
+        for relative in ("scripts/format-recipes.sh", ".github/scripts/format_recipes.py",
+                         ".github/scripts/recipe_style.py", "submit-worker/recipe-style.json"):
+            target = self.repo / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(project / relative, target)
+        self.git("add", ".")
+        self.git("commit", "-m", "Build tooling")
+        self.git("push", "origin", "main")
+        pip = self.bin / "pip"
+        pip.write_text("#!/bin/sh\nexit 0\n")
+        pip.chmod(0o755)
+        zensical = self.bin / "zensical"
+        zensical.write_text("""#!/usr/bin/env python3
+import os
+from pathlib import Path
+import subprocess
+source = Path('mkdocs.yml').read_text()
+with open(os.environ['BUILD_LOG'], 'a') as log:
+    log.write(source)
+site = Path('site')
+site.mkdir(exist_ok=True)
+(site / 'index.html').write_text(source)
+other = os.environ.get('OTHER_CHECKOUT')
+marker = Path(os.environ['BUILD_LOG'] + '.advanced')
+if other and not marker.exists():
+    marker.touch()
+    subprocess.run(['git', 'push', 'origin', 'main'], cwd=other, check=True)
+""")
+        zensical.chmod(0o755)
+        self.env["BUILD_LOG"] = str(self.root / "build.log")
+
+    def test_push_and_dispatch_share_a_retained_queue_and_build_latest_main(self):
+        self.prepare_build()
         build = workflow("build.yml")
         self.assertEqual(set(build["on"]), {"push", "workflow_dispatch"})
-        self.assertEqual(build["concurrency"], {"group": "pages-deployment", "cancel-in-progress": "false"})
+        self.assertEqual(build["concurrency"],
+                         {"group": "pages-deployment", "queue": "max", "cancel-in-progress": "false"})
         job = build["jobs"]["build"]
         self.assertEqual(job["if"], "github.ref == 'refs/heads/main'")
         steps = job["steps"]
         self.assertEqual(steps[0]["with"]["ref"], "main")
-        guard = self.step("Reject stale site snapshot", steps)
+        guard = self.step("Build current site snapshot", steps)
         deploy = self.step("Deploy to GitHub Pages", steps)
         self.assertNotIn("if", guard)
         self.assertNotIn("if", deploy)
         self.assertLess(steps.index(guard), steps.index(deploy))
-        self.assertEqual(self.run_step("Reject stale site snapshot", steps).returncode, 0)
-        self.git("commit", "--allow-empty", "-m", "Newer main")
+        (self.repo / "mkdocs.yml").write_text("Latest Recipe\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Newer main")
         self.git("push", "origin", "main")
         self.git("checkout", "HEAD~1")
-        result = self.run_step("Reject stale site snapshot", steps)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Main changed during the build", result.stderr)
+        result = self.run_step("Build current site snapshot", steps)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / "site/index.html").read_text(), "Latest Recipe\n")
+        self.assertTrue((self.repo / "site/.nojekyll").exists())
+
+    def test_main_advancing_during_build_is_rebuilt_without_manual_recovery(self):
+        self.prepare_build()
+        other = self.root / "other"
+        self.git("clone", str(self.remote), str(other), cwd=self.root)
+        self.git("config", "user.name", "Other Test", cwd=other)
+        self.git("config", "user.email", "other@example.test", cwd=other)
+        (other / "mkdocs.yml").write_text("Latest Recipe\n")
+        self.git("add", ".", cwd=other)
+        self.git("commit", "-m", "Newer main", cwd=other)
+        self.env["OTHER_CHECKOUT"] = str(other)
+        steps = workflow("build.yml")["jobs"]["build"]["steps"]
+        result = self.run_step("Build current site snapshot", steps)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / "site/index.html").read_text(), "Latest Recipe\n")
+        self.assertEqual(Path(self.env["BUILD_LOG"]).read_text(), "Original Recipe\nLatest Recipe\n")
+        self.assertEqual(self.git("rev-parse", "HEAD"),
+                         self.git("--git-dir", str(self.remote), "rev-parse", "main"))
 
 
 if __name__ == "__main__":

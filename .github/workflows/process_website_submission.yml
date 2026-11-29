@@ -16,7 +16,8 @@ on:
         type: number
 
 concurrency:
-  group: website-recipe-${{ inputs.issue_number || github.event.issue.number }}
+  group: recipe-submissions
+  queue: max
   cancel-in-progress: false
 
 jobs:
@@ -119,8 +120,17 @@ jobs:
           git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
           git add -- docs/recipes mkdocs.yml docs/authors.md
           if [[ "$AUTO_PUBLISH" == true ]]; then
+            base_sha="$(git rev-parse HEAD)"
             git commit --file "${INTAKE_OUT_DIR}/pr-title" --trailer "Recipe-Submission: #${ISSUE_NUMBER}"
-            git push origin HEAD:main
+            if ! git push origin HEAD:main; then
+              git fetch origin main
+              if [[ "$(git rev-parse FETCH_HEAD)" == "$base_sha" ]]; then
+                exit 1
+              fi
+              gh workflow run process_website_submission.yml --ref main --field "issue_number=${ISSUE_NUMBER}"
+              echo "retry=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           else
             git switch --create "$BRANCH"
@@ -149,7 +159,7 @@ jobs:
           gh issue comment "$ISSUE_NUMBER" --body "A draft recipe page is ready for review: ${pr_url}"
 
       - name: Publish trusted recipe
-        if: steps.existing.outputs.auto_publish == 'true'
+        if: steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RECIPE_COMMIT: ${{ steps.commit.outputs.recipe_commit || steps.existing.outputs.recipe_commit }}

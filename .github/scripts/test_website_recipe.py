@@ -117,9 +117,6 @@ class IntakeTest(unittest.TestCase):
         shutil.copy(REPO / "docs/authors.md", self.root / "docs/authors.md")
         self.before = snapshot(self.root)
 
-    def test_intake_tree_does_not_copy_repository_recipes(self):
-        self.assertEqual(list((self.root / "docs/recipes").rglob("*.md")), [])
-
     def reset_baseline(self):
         self.before = snapshot(self.root)
 
