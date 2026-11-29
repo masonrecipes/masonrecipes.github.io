@@ -6,8 +6,8 @@ This visitor opens the site on a phone or computer and wants to find a recipe by
 
 ## Recipe contributor
 
-This visitor submits a recipe through the website form or GitHub issue form. They need the submission to be captured accurately and receive a link to a reviewable draft when automated drafting succeeds.
+This visitor submits a recipe through the website form or GitHub issue form. They need accurate capture of the recipe and a clear publication status on their submission issue. The [submission workflow](../README.md#ai-drafting-for-recipe-submissions) describes automatic publication and review-only drafts.
 
 ## Recipe maintainer
 
-This contributor reviews the generated recipe pull request before it is merged. They need the recipe in the right category, consistent formatting, valid navigation, preserved quantities, and clear attribution or source notes.
+This contributor checks published recipes, reviews drafts that need a pull request, and handles failed submissions. They need the recipe in the right category, consistent formatting, valid navigation, preserved quantities, and clear attribution or source notes.

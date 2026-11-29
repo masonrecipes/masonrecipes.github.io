@@ -1,6 +1,6 @@
 # Authors
 
-Every recipe by the person who contributed it. To add a new author, tag their recipes `By Name` in the front matter and add the tag to the `include` list below.
+Recipes grouped by author. To add a new author, tag their recipes `By Name` in the front matter and add the tag to the `include` list below.
 
 <!-- material/tags {
   include: [

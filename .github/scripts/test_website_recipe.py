@@ -107,15 +107,17 @@ class IntakeTest(unittest.TestCase):
     def setUp(self):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
-        shutil.copy(REPO / "mkdocs.yml", self.root / "mkdocs.yml")
-        shutil.copytree(REPO / "docs/recipes", self.root / "docs/recipes")
+        (self.root / "docs/recipes").mkdir(parents=True)
+        categories = (
+            "Appetizers & Dips", "Main Courses", "Sides & Soups", "Desserts",
+            "Beverages", "Sauces & Condiments", "Breakfast", "Breads & Extras",
+        )
+        nav = "nav:\n  - Recipes:\n" + "".join(f"    - {category}:\n" for category in categories)
+        (self.root / "mkdocs.yml").write_text(nav, encoding="utf-8")
         shutil.copy(REPO / "docs/authors.md", self.root / "docs/authors.md")
         self.before = snapshot(self.root)
 
-    def vacate(self, title):
-        """Drop a title the real site may already publish, so the submission fixtures never collide with merged recipes."""
-        for page in self.root.glob(f"docs/recipes/*/{wr.sanitize_filename(title)}"):
-            page.unlink()
+    def reset_baseline(self):
         self.before = snapshot(self.root)
 
     def run_intake(self, the_issue, model_output=None):
@@ -169,6 +171,44 @@ class IntakeTest(unittest.TestCase):
             "Simmer until the cranberries burst.", "Simmer until the cranberries burst.\n\n### Sauce\nStir well.")
         fields = wr.parse_issue(submitted["title"], submitted["body"])
         self.assertIn("### Sauce\nStir well.", fields["Recipe"])
+
+    def test_issue_form_recipe_author_keeps_ampersand_and_by_tag(self):
+        for author in ("River & Vale", "River"):
+            with self.subTest(author=author):
+                self.setUp()
+                submitted = issue_form()
+                submitted["body"] = submitted["body"].replace("Alice Cook", author)
+                submitted["body"] = submitted["body"].replace("Sam Tester", "_No response_")
+                submitted["body"] = submitted["body"].replace("Sauces & Condiments", "Sides & Soups")
+                result = self.run_intake(submitted, output(
+                    title="Orange Cranberry Sauce", category="Sides & Soups",
+                    steps=["Simmer until the cranberries burst."]))
+                page = self.page(result)
+                self.assertIn(f'author: "{author}"', page)
+                self.assertIn(f'  - "By {author}"', page)
+                self.assertIn("  - sides\n  - soups", page)
+                self.assertIn(f'"By {author}"', (self.root / "docs/authors.md").read_text(encoding="utf-8"))
+
+    def test_main_reads_manual_retry_issue_from_nonreserved_event_path(self):
+        submitted = issue_form()
+        dispatch_path = self.root / "workflow-dispatch.json"
+        dispatch_path.write_text(json.dumps({"inputs": {"issue_number": "999"}}), encoding="utf-8")
+        issue_path = self.root / "submission-issue.json"
+        issue_path.write_text(json.dumps({"issue": submitted}), encoding="utf-8")
+        out_dir = self.root / "intake"
+        result = {"title": "Add Orange Cranberry Sauce", "body": "Closes #999", "path": "docs/recipes/sauces_and_condiments/orange_cranberry_sauce.md"}
+        env = {
+            "GITHUB_EVENT_PATH": str(dispatch_path),
+            "ISSUE_EVENT_PATH": str(issue_path),
+            "INTAKE_OUT_DIR": str(out_dir),
+            "RECIPE_DRAFT_URL": "https://example.test/draft",
+            "RECIPE_DRAFT_TOKEN": "synthetic-token",
+        }
+        with mock.patch.dict(os.environ, env), mock.patch.object(wr, "process", return_value=result) as process:
+            wr.main()
+        self.assertEqual(process.call_args.args[0], submitted)
+        self.assertEqual((out_dir / "pr-title").read_text(encoding="utf-8"), "Add recipe: Add Orange Cranberry Sauce")
+        self.assertEqual((out_dir / "pr-body.md").read_text(encoding="utf-8"), "Closes #999")
 
     def test_issue_form_submission_creates_correct_category_draft_and_closes_issue(self):
         submitted = issue_form()
@@ -412,6 +452,10 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("- Simmer &lt; half as long if thin", self.page(result))
 
     def test_duplicate_title_is_rejected(self):
+        existing = self.root / "docs/recipes/appetizers_and_dips/guacamole.md"
+        existing.parent.mkdir(parents=True)
+        existing.write_text("# Guacamole\n", encoding="utf-8")
+        self.before = snapshot(self.root)
         self.assertRejected("duplicate-recipe", issue(name="Guacamole", recipe="Mash 30 times."),
                             output(title="Guacamole", category="Appetizers & Dips",
                                    ingredient_groups=[{"heading": "", "items": ["2 lb ground beef", "1 can beans (15 oz)"]}],
@@ -477,7 +521,7 @@ Potato Topping:
             with self.subTest(issue=number):
                 the_issue = json.loads((FIXTURES / f"issue_{number}.json").read_text(encoding="utf-8"))
                 fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-                self.vacate(fields["Recipe Name"])
+                self.reset_baseline()
                 model = output(title=fields["Recipe Name"], category="Main Courses",
                                steps=fields["Recipe"].splitlines())
                 page = self.page(self.run_intake(the_issue, model))
@@ -493,7 +537,7 @@ Potato Topping:
         steps = [re.sub(r"\s*\(see note \d+[^)]*\)|\s*- see note \d+", "", step)
                  for step in fields["Recipe"].splitlines()]
         self.assertNotIn("note", "\n".join(steps))
-        self.vacate(fields["Recipe Name"])
+        self.reset_baseline()
         self.run_intake(the_issue, output(title=fields["Recipe Name"], category="Desserts", steps=steps))
 
     def test_changed_quantity_beside_a_note_reference_is_rejected(self):
