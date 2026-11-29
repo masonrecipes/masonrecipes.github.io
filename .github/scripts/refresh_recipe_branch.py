@@ -18,10 +18,15 @@ def main():
         return
     base = git("merge-base", "HEAD", "origin/main")
     paths = git("diff", "--name-only", "-z", "--diff-filter=A", base, "HEAD", "--", "docs/recipes").split("\0")
+    published = {Path(path).name for path in
+                 git("ls-tree", "-r", "--name-only", "-z", "origin/main", "--", "docs/recipes").split("\0")
+                 if path and len(Path(path).parts) == 4}
     navigation = Path("mkdocs.yml").read_text(encoding="utf-8")
     recipes = []
     for path in filter(None, paths):
         page = Path(path)
+        if page.name in published:
+            raise SystemExit("duplicate-recipe")
         category = next(name for name, (folder, _) in CATEGORIES.items() if folder == page.parent.name)
         title = re.search(rf"^      - (.+): {re.escape(path.removeprefix('docs/'))}$",
                           navigation, re.MULTILINE).group(1)

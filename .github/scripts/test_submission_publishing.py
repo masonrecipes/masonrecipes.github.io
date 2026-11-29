@@ -26,6 +26,7 @@ class SubmissionPublishingTest(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.root)
         self.env = dict(os.environ, GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1",
+                        PYTHONDONTWRITEBYTECODE="1",
                         GH_TOKEN="synthetic-token", ISSUE_NUMBER="501", BRANCH="website-recipe-501",
                         BASE_BRANCH="main", AUTO_PUBLISH="true",
                         GITHUB_REPOSITORY="example/recipes")
@@ -333,6 +334,11 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
 
     def test_refresh_does_not_resolve_conflicts_outside_generated_indexes(self):
         self.prepare_refresh()
+        shared = self.repo / "docs/shared.md"
+        shared.write_text("Original content\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Original shared page")
+        self.git("push", "origin", "main")
         page = self.repo / "docs/recipes/breakfast/banana_pancakes.md"
         page.write_text('---\nauthor: "Original Author"\n---\n\n# Banana Pancakes\n')
         nav = self.repo / "mkdocs.yml"
@@ -340,20 +346,71 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
             "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
         result = self.run_step("Commit generated recipe")
         self.assertEqual(result.returncode, 0, result.stderr)
+        shared.write_text("Submission branch content\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Edit shared page on recipe branch")
+        self.git("push", "origin", "website-recipe-501")
         head = self.git("rev-parse", "HEAD")
         self.git("switch", "main")
-        page.write_text("Different recipe\n")
+        shared.write_text("Different main content\n")
         self.git("add", ".")
-        self.git("commit", "-m", "Conflicting recipe path")
+        self.git("commit", "-m", "Conflicting shared page")
         self.git("push", "origin", "main")
         self.git("switch", "website-recipe-501")
         self.output.write_text("")
         result = self.run_step("Refresh recipe branch")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("docs/recipes/breakfast/banana_pancakes.md",
+        self.assertIn("docs/shared.md",
                       self.git("diff", "--name-only", "--diff-filter=U").splitlines())
         self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "website-recipe-501"), head)
         self.assertEqual(self.output.read_text(), "")
+
+    def assert_duplicate_retry_rejected(self, folder, category, published_recipe=None):
+        self.prepare_refresh()
+        page = self.repo / "docs/recipes/breakfast/banana_pancakes.md"
+        recipe = '---\nauthor: "Original Author"\n---\n\n# Banana Pancakes\n'
+        page.write_text(recipe)
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        branch_head = self.git("rev-parse", "HEAD")
+        self.git("switch", "main")
+        published = self.repo / "docs/recipes" / folder / page.name
+        published.parent.mkdir(parents=True, exist_ok=True)
+        published.write_text(recipe if published_recipe is None else published_recipe)
+        if category == "Breakfast":
+            nav.write_text(nav.read_text().replace(
+                "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        else:
+            nav.write_text(nav.read_text() + f"    - {category}:\n      - Banana Pancakes: recipes/{folder}/{page.name}\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Publish the same recipe from another submission", "--trailer", "Recipe-Submission: #502")
+        self.git("push", "origin", "main")
+        published_head = self.git("rev-parse", "HEAD")
+        published_nav = nav.read_text()
+        published_authors = (self.repo / "docs/authors.md").read_text()
+        self.git("switch", "website-recipe-501")
+        branch_nav = nav.read_text()
+        self.output.write_text("")
+        result = self.run_step("Refresh recipe branch")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("duplicate-recipe", result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), branch_head)
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertEqual(nav.read_text(), branch_nav)
+        self.assertEqual(self.output.read_text(), "")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "website-recipe-501"), branch_head)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "main"), published_head)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:mkdocs.yml"), published_nav.rstrip())
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/authors.md"), published_authors.rstrip())
+
+    def test_refresh_rejects_an_identical_recipe_published_from_another_issue(self):
+        self.assert_duplicate_retry_rejected("breakfast", "Breakfast")
+
+    def test_refresh_rejects_the_same_filename_published_in_another_category(self):
+        self.assert_duplicate_retry_rejected("main_courses", "Main Courses", "# Another banana recipe\n")
 
     def test_push_refusal_without_main_change_is_a_real_failure(self):
         self.generate()
