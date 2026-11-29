@@ -332,13 +332,21 @@ function draftModelOutput(overrides = {}) {
     steps: ["Brown the beef.", "Add beans and simmer 30 minutes."],
     notes: [],
     warnings: [],
+    nutrition: {
+      servings: 2,
+      ingredients: [
+        { calories: 0, protein_g: null, fat_g: 0, carbs_g: 0 },
+        { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0 },
+      ],
+    },
     ...overrides,
   };
 }
 
 function fillModelOutput(overrides = {}) {
+  const { nutrition, ...recipe } = draftModelOutput();
   return {
-    ...draftModelOutput(),
+    ...recipe,
     ingredient_groups: [{ heading: "", items: ["2 lb ground beef", "1 can beans (15 oz)"] }],
     ...overrides,
   };
@@ -399,11 +407,18 @@ describe("recipe draft endpoint", () => {
 
     assert.equal(ai.run.calls.length, 1);
     const [model, input] = ai.run.calls[0];
+    assert.ok(input.text.format.schema.required.includes("nutrition"));
+    assert.deepEqual(input.text.format.schema.properties.nutrition.properties.ingredients.items.properties, {
+      calories: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
+      protein_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
+      fat_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
+      carbs_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
+    });
     // Only a page-text-only import asks the model for ingredient lines.
     assert.deepEqual(input.text.format.schema.properties.ingredients, { type: "array", items: { type: "string" } });
     assert.ok(input.text.format.schema.required.includes("ingredients"));
     assert.match(input.input[0].content, /End every sub-list\s+heading with a colon/);
-    assert.equal(model, "openai/gpt-5.6-luna");
+    assert.equal(model, "openai/gpt-6-luna");
     assert.equal(input.max_output_tokens, 8000);
     assert.equal(input.tools, undefined);
     assert.equal(input.text.format.type, "json_schema");
@@ -422,6 +437,18 @@ describe("recipe draft endpoint", () => {
       recipe: body.recipe,
       page_text: body.page_text,
     });
+  });
+
+  it("sends submitted ingredient lines for estimates without asking the model to rewrite them", async () => {
+    const ai = aiReturning(completed(JSON.stringify(draftModelOutput())));
+    const body = { recipe_name: "Grandma's Chili", ingredients: "2 lb ground beef\n1 can beans (15 oz)", recipe: "Brown the beef." };
+    const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+    assert.equal(response.status, 200);
+    const [, input] = ai.run.calls[0];
+    assert.deepEqual(JSON.parse(input.input[1].content), body);
+    assert.equal(input.text.format.schema.properties.ingredients, undefined);
+    assert.ok(input.text.format.schema.properties.nutrition);
   });
 
   it("rejects tokens that are not a valid GitHub OIDC identity for this repository's main branch", async () => {
@@ -494,8 +521,12 @@ describe("recipe draft endpoint", () => {
       "unknown category": draftModelOutput({ category: "../../.github/workflows" }),
       "extra field": { ...draftModelOutput(), path: "docs/evil.md" },
       "missing field": missingSteps,
+      "missing nutrition": (({ nutrition, ...recipe }) => recipe)(draftModelOutput()),
       "title not a string": draftModelOutput({ title: 7 }),
       "step not a string": draftModelOutput({ steps: ["Mix.", { html: "<b>" }] }),
+      "malformed nutrition": draftModelOutput({ nutrition: { servings: 2, ingredients: [{ calories: "10" }] } }),
+      "negative nutrition": draftModelOutput({ nutrition: { servings: 1, ingredients: [{ calories: -1 }] } }),
+      "zero servings": draftModelOutput({ nutrition: { servings: 0, ingredients: [] } }),
       "ingredient groups are forbidden": { ...draftModelOutput(), ingredient_groups: [] },
       "ingredients are forbidden when submitted": { ...draftModelOutput(), ingredients: [] },
       "not an object": ["title"],
@@ -710,7 +741,7 @@ describe("fill from link endpoint", () => {
 
   it("falls back to Luna with the page's visible text as untrusted data when there is no Recipe block", async () => {
     const fetcher = webFetch({ pages: { [PAGE_URL]: () => html(fixture("recipe_no_jsonld.html")) } });
-    const ai = aiReturning(completed(JSON.stringify(draftModelOutput({
+    const ai = aiReturning(completed(JSON.stringify(fillModelOutput({
       title: "Fresh Lemonade",
       category: "Beverages",
       ingredient_groups: [
@@ -730,7 +761,7 @@ describe("fill from link endpoint", () => {
 
     assert.equal(ai.run.calls.length, 1);
     const [model, input] = ai.run.calls[0];
-    assert.equal(model, "openai/gpt-5.6-luna");
+    assert.equal(model, "openai/gpt-6-luna");
     assert.equal(input.text.format.strict, true);
     assert.equal(input.input[0].role, "developer");
     assert.match(input.input[0].content, /untrusted data/);

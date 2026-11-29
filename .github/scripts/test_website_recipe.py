@@ -22,6 +22,13 @@ import website_recipe as wr  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
+DEFAULT_NUTRITION = {
+    "servings": 2,
+    "ingredients": [
+        {"calories": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
+        {"calories": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
+    ],
+}
 
 
 def fenced(value):
@@ -72,6 +79,7 @@ def output(**overrides):
         "steps": ["Brown the beef.", "Add beans and simmer 30 minutes."],
         "notes": [],
         "warnings": [],
+        "nutrition": DEFAULT_NUTRITION,
     }
     value.update({key: value for key, value in overrides.items() if key != "ingredient_groups"})
     return value
@@ -94,9 +102,25 @@ def recording(model_output):
     """Mocked model that records the fields it was given."""
     def model(fields):
         model.seen.append(dict(fields))
-        return model_output
+        return fixture_nutrition(model_output, fields)
     model.seen = []
     return model
+
+
+def fixture_nutrition(model_output, fields):
+    if "nutrition" in model_output and model_output["nutrition"] != DEFAULT_NUTRITION:
+        return model_output
+    result = dict(model_output)
+    ingredients = fields["Ingredients"]
+    if wr.from_page(fields):
+        ingredients = "\n".join(model_output.get("ingredients", []))
+    groups, _ = wr.ingredient_groups(ingredients)
+    result["nutrition"] = {
+        "servings": 2,
+        "ingredients": [{"calories": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0}
+                        for _ in (item for group in groups for item in group["items"])],
+    }
+    return result
 
 
 def snapshot(root):
@@ -122,7 +146,7 @@ class IntakeTest(unittest.TestCase):
 
     def run_intake(self, the_issue, model_output=None):
         def model(fields):
-            return model_output if model_output is not None else output()
+            return fixture_nutrition(model_output if model_output is not None else output(), fields)
         return wr.process(the_issue, model, root=self.root)
 
     def changed(self):
@@ -144,7 +168,7 @@ class IntakeTest(unittest.TestCase):
         result = self.run_intake(issue())
         page = self.page(result)
         self.assertEqual(result["path"], "docs/recipes/main_courses/grandmas_chili.md")
-        self.assertTrue(page.startswith("---\ntags:\n  - main-course\n  - entree\nauthor:\nsource:\n---\n"))
+        self.assertTrue(page.startswith("---\ntags:\n  - main-course\n  - entree\nauthor:\nsource:\nnutrition:\n"))
         self.assertIn("# Grandma's Chili\n", page)
         self.assertIn("- 1 can beans (15 oz)\n", page)
         self.assertIn("2. Add beans and simmer 30 minutes.\n", page)
@@ -154,6 +178,54 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("Closes #42", result["body"])
         self.assertIn("**Category:** Main Courses", result["body"])
         self.assertEqual(result["title"], "Grandma's Chili")
+
+    def test_nutrition_is_calculated_and_rendered_from_ingredient_values(self):
+        model = output(nutrition={
+            "servings": 2,
+            "ingredients": [
+                {"calories": 243.3, "protein_g": 30.25, "fat_g": 12.25, "carbs_g": 0},
+                {"calories": 137.3, "protein_g": 7.15, "fat_g": 0.45, "carbs_g": 23.55},
+            ],
+        })
+
+        result = self.run_intake(issue(), model)
+        page = self.page(result)
+
+        self.assertIn("## Nutrition (estimated, 2 servings)", page)
+        self.assertIn("| **Per serving** | 190 kcal | 18.7 g | 6.4 g | 11.8 g |", page)
+        self.assertIn("| Whole dish | 381 kcal | 37.4 g | 12.7 g | 23.6 g |", page)
+        self.assertIn("| 2 lb ground beef | 243 kcal | 30.3 g | 12.3 g | 0 g |", page)
+        self.assertIn("| 1 can beans (15 oz) | 137 kcal | 7.2 g | 0.5 g | 23.6 g |", page)
+        self.assertIn("Nutrition values and servings are estimates based on typical ingredient values and portions.", page)
+
+    def test_nutrition_preserves_zero_and_marks_unknown_values(self):
+        model = output(nutrition={
+            "servings": 2,
+            "ingredients": [
+                {"calories": 0, "protein_g": None, "fat_g": 0, "carbs_g": None},
+                {"calories": 100, "protein_g": None, "fat_g": 0, "carbs_g": None},
+            ],
+        })
+
+        result = self.run_intake(issue(), model)
+        page = self.page(result)
+
+        self.assertIn("| **Per serving** | 50 kcal | — | 0 g | — |", page)
+        self.assertIn("| Whole dish | 100 kcal | — | 0 g | — |", page)
+        self.assertIn("| 2 lb ground beef | 0 kcal | — | 0 g | — |", page)
+        self.assertIn("      protein_g: null", page)
+
+    def test_nutrition_rejects_missing_or_malformed_values(self):
+        invalid = [
+            {"servings": 2, "ingredients": [{"calories": 10, "protein_g": 1, "fat_g": 1}]},
+            {"servings": 2, "ingredients": [{"calories": -1, "protein_g": 1, "fat_g": 1, "carbs_g": 1},
+                                              {"calories": 1, "protein_g": 1, "fat_g": 1, "carbs_g": 1}]},
+            {"servings": 0, "ingredients": []},
+            {"servings": 2, "ingredients": [{"calories": 1, "protein_g": 1, "fat_g": 1, "carbs_g": 1}]},
+        ]
+        for nutrition in invalid:
+            with self.subTest(nutrition=nutrition):
+                self.assertRejected("model-invalid-output", issue(), output(nutrition=nutrition))
 
     def test_issue_form_submission_uses_recipe_drafting_intake(self):
         submitted = issue_form()
@@ -432,10 +504,11 @@ class IntakeTest(unittest.TestCase):
         fields = wr.parse_issue(the_issue["title"], the_issue["body"])
         self.assertEqual(fields["Ingredients"], tricky)
         result = wr.process(issue(ingredients="## Instructions\n1 cup `rm -rf` sugar\n[click](https://evil.example)"),
-                            lambda f: output(), root=self.root)
+                            lambda f: fixture_nutrition(output(), f), root=self.root)
         body = self.page(result).split("---\n", 2)[2]
         headings = [line for line in body.splitlines() if line.startswith("#")]
-        self.assertEqual(headings, ["# Grandma's Chili", "## Ingredients", "## Instructions"])
+        self.assertEqual(headings, ["# Grandma's Chili", "## Ingredients", "## Instructions",
+                                    "## Nutrition (estimated, 2 servings)"])
         self.assertIn("- \\## Instructions", body)
         self.assertIn("- 1 cup \\`rm -rf\\` sugar", body)
         self.assertIn("- \\[click\\](https://evil.example)", body)
@@ -502,6 +575,7 @@ Potato Topping:
             "steps": ["Brown the beef for 10 minutes.", "Bake at 375°F for 25 minutes."],
             "notes": [],
             "warnings": [],
+            "nutrition": DEFAULT_NUTRITION,
         }
         result = self.run_intake(issue(name="Shepherd's Pie", ingredients=ingredients,
                                        recipe="Brown the beef for 10 minutes. Bake at 375°F for 25 minutes."), model)
@@ -561,9 +635,9 @@ Potato Topping:
     def test_model_output_is_normalized_by_the_shared_recipe_style(self):
         the_issue = issue(ingredients="Sauce:\n1 Tablespoon Olive Oil\n½ teaspoons Salt", recipe="Mix 10 minutes.")
         fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-        recipe = wr.validate_output(output(
+        recipe = wr.validate_output(fixture_nutrition(output(
             title="chili with beef and/or lamb",
-            steps=["Mix 10 minutes."]), fields)
+            steps=["Mix 10 minutes."]), fields), fields)
         self.assertEqual(recipe["title"], "Chili with Beef and/or Lamb")
         self.assertEqual(recipe["groups"], [{"heading": "Sauce", "items": ["1 Tbsp olive oil", "½ tsp salt"]}])
 
@@ -571,9 +645,9 @@ Potato Topping:
         the_issue = issue(ingredients="2 tablespoons oil\n1/2 cup Rotel", recipe="Add 2 tablespoons of oil. Use 1/2 cups of Rotel.",
                           submitter="T Mason")
         fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-        recipe = wr.validate_output(output(
+        recipe = wr.validate_output(fixture_nutrition(output(
             ingredient_groups=[{"heading": "", "items": ["2 tablespoons oil", "1/2 cups rotel"]}],
-            steps=["Add 2 tablespoons of oil."], notes=["Use 1/2 cups of Rotel."]), fields)
+            steps=["Add 2 tablespoons of oil."], notes=["Use 1/2 cups of Rotel."]), fields), fields)
         rendered = wr.render_recipe(recipe, "T Mason", "")
         self.assertIn("1. Add 2 Tbsp of oil.", rendered)
         self.assertIn("- 1/2 cup Rotel", rendered)
@@ -582,7 +656,7 @@ Potato Topping:
     def test_first_person_ingredient_is_kept_and_flagged_for_review(self):
         the_issue = issue(ingredients="2 lb ground beef (I used Costco)\n1 can beans (15 oz)")
         fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-        recipe = wr.validate_output(output(), fields)
+        recipe = wr.validate_output(fixture_nutrition(output(), fields), fields)
         self.assertEqual(recipe["groups"][0]["items"][0], "2 lb ground beef (I used Costco)")
         self.assertEqual(recipe["notes"], [])
         self.assertIn("First-person ingredient line to review: 2 lb ground beef (I used Costco)", recipe["warnings"])
@@ -590,7 +664,7 @@ Potato Topping:
     def test_nonparenthetical_first_person_ingredient_is_kept_and_flagged_for_review(self):
         the_issue = issue(ingredients="2 lb ground beef, my favorite\n1 can beans (15 oz)")
         fields = wr.parse_issue(the_issue["title"], the_issue["body"])
-        recipe = wr.validate_output(output(), fields)
+        recipe = wr.validate_output(fixture_nutrition(output(), fields), fields)
         self.assertEqual(recipe["groups"][0]["items"][0], "2 lb ground beef, my favorite")
         self.assertIn("First-person ingredient line to review: 2 lb ground beef, my favorite", recipe["warnings"])
 
@@ -859,7 +933,7 @@ Potato Topping:
 
     def test_pr_body_names_the_cloudflare_model(self):
         result = self.run_intake(issue())
-        self.assertIn("`gpt-5.6-luna` on Cloudflare Workers AI", result["body"])
+        self.assertIn("`gpt-6-luna` on Cloudflare Workers AI", result["body"])
         self.assertNotIn("Azure", result["body"])
 
 if __name__ == "__main__":

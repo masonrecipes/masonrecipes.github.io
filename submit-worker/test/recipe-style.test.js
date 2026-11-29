@@ -11,4 +11,6 @@ test("the Worker prompt is built from the repository recipe style", () => {
   assert.match(DRAFT_INSTRUCTIONS, /and\/or/);
   assert.match(DRAFT_INSTRUCTIONS, /only the title, headnote, steps and notes/);
   assert.match(DRAFT_INSTRUCTIONS, /must never be output/);
+  assert.match(DRAFT_INSTRUCTIONS, /one object for each ingredient\s+line/);
+  assert.match(DRAFT_INSTRUCTIONS, /do not calculate whole-dish or per-serving totals/i);
 });
