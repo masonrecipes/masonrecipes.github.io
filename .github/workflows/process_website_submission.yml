@@ -152,7 +152,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
-          git merge --no-edit origin/main
+          git show origin/main:.github/scripts/refresh_recipe_branch.py | PYTHONPATH=.github/scripts python
           git push origin "$BRANCH"
           echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 

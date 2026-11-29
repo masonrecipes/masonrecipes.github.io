@@ -201,35 +201,159 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual([json.loads(line) for line in self.log.read_text().splitlines()],
                          [["auth", "setup-git"]])
 
-    def test_concurrent_main_change_keeps_generated_recipe_on_branch(self):
-        self.generate()
+    def prepare_refresh(self, include_refresh=True):
+        scripts = self.repo / ".github/scripts"
+        scripts.mkdir(parents=True)
+        for name in ("refresh_recipe_branch.py", "website_recipe.py", "update_mkdocs.py",
+                     "create_recipe.py", "link_import.py", "recipe_style.py"):
+            if name == "refresh_recipe_branch.py" and not include_refresh:
+                continue
+            shutil.copyfile(ROOT / "scripts" / name, scripts / name)
+        style = self.repo / "submit-worker"
+        style.mkdir()
+        shutil.copyfile(ROOT.parent / "submit-worker/recipe-style.json", style / "recipe-style.json")
+        (self.repo / "docs/recipes/breakfast").mkdir()
+        (self.repo / "docs/recipes/breakfast/apple_pancakes.md").write_text("# Apple Pancakes\n")
+        (self.repo / "docs/recipes/breakfast/waffles.md").write_text("# Waffles\n")
+        (self.repo / "mkdocs.yml").write_text(
+            "site_name: Recipes\nnav:\n  - Recipes:\n    - Breakfast:\n"
+            "      - Apple Pancakes: recipes/breakfast/apple_pancakes.md\n"
+            "      - Waffles: recipes/breakfast/waffles.md\n")
+        (self.repo / "docs/authors.md").write_text(
+            '# Authors\n\n<!-- material/tags {\n  include: [\n    "By Original Author",\n  ]\n} -->\n')
+        self.git("add", ".")
+        self.git("commit", "-m", "Recipe indexes and refresh tooling")
+        self.git("push", "origin", "main")
+
+    def test_trusted_retry_publishes_both_recipes_after_shared_index_contention(self):
+        self.prepare_refresh(include_refresh=False)
+        banana = self.repo / "docs/recipes/breakfast/banana_pancakes.md"
+        banana.write_text('---\nauthor: "Banana Cook"\n---\n\n# Banana Pancakes\n')
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        authors = self.repo / "docs/authors.md"
+        authors.write_text(authors.read_text().replace('    "By Original Author",',
+                                                     '    "By Banana Cook",\n    "By Original Author",'))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        recipe_head = self.git("rev-parse", "HEAD")
         other = self.root / "other"
         self.git("clone", str(self.remote), str(other), cwd=self.root)
         self.git("config", "user.name", "Other Test", cwd=other)
         self.git("config", "user.email", "other@example.test", cwd=other)
+        shutil.copyfile(ROOT / "scripts/refresh_recipe_branch.py", other / ".github/scripts/refresh_recipe_branch.py")
+        (other / "docs/recipes/breakfast/blueberry_pancakes.md").write_text(
+            '---\nauthor: "Blueberry Cook"\n---\n\n# Blueberry Pancakes\n')
+        other_nav = other / "mkdocs.yml"
+        other_nav.write_text(other_nav.read_text().replace("site_name: Recipes", "site_name: Current Recipes").replace(
+            "      - Waffles:", "      - Blueberry Pancakes: recipes/breakfast/blueberry_pancakes.md\n      - Waffles:"))
+        other_authors = other / "docs/authors.md"
+        other_authors.write_text(other_authors.read_text().replace('    "By Original Author",',
+                                                                 '    "By Blueberry Cook",\n    "By Original Author",'))
         (other / "docs/other.md").write_text("Other change\n")
         self.git("add", ".", cwd=other)
         self.git("commit", "-m", "Another submission", cwd=other)
         self.git("push", "origin", "main", cwd=other)
-        result = self.run_step("Commit generated recipe")
+        current_main = self.git("rev-parse", "HEAD", cwd=other)
+        self.git("switch", "main")
+        self.git("branch", "--move", "website-recipe-501", "previous-attempt")
+        result = self.run_step("Check out existing recipe branch")
         self.assertEqual(result.returncode, 0, result.stderr)
         result = self.run_step("Refresh recipe branch")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:mkdocs.yml"),
-                         "Original Recipe")
-        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/other.md"),
-                         "Other change")
-        self.assertIn("New Sauce", self.git("--git-dir", str(self.remote),
-                                           "show", "website-recipe-501:mkdocs.yml"))
-        self.assertEqual(self.git("--git-dir", str(self.remote), "show",
-                                  "website-recipe-501:docs/other.md"), "Other change")
+        refreshed = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.git("rev-parse", "HEAD^1"), recipe_head)
+        self.assertEqual(self.git("rev-parse", "HEAD^2"), current_main)
+        result = self.run_step("Refresh recipe branch")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), refreshed)
+        self.env.update(EXISTING_PR_URL="https://github.com/example/recipes/pull/1",
+                        EXISTING_PR_BODY="Recipe submission #501")
+        result = self.run_step("Open recipe pull request")
+        self.assertEqual(result.returncode, 0, result.stderr)
         operations = [json.loads(line) for line in self.log.read_text().splitlines()]
-        self.assertEqual(operations, [["auth", "setup-git"], ["auth", "setup-git"]])
-        submission = workflow("process_website_submission.yml")
-        self.assertEqual(submission["concurrency"],
-                         {"group": "recipe-submissions", "queue": "max", "cancel-in-progress": "false"})
-        self.assertEqual(self.steps[0]["with"]["ref"], "main")
-        self.assertTrue(self.condition_enabled(self.step("Publish trusted recipe")))
+        self.assertFalse(any(args[:2] == ["pr", "create"] for args in operations))
+        self.git("fetch", "origin", "website-recipe-501", cwd=other)
+        self.git("merge", "--ff-only", "origin/website-recipe-501", cwd=other)
+        self.git("push", "origin", "main", cwd=other)
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:mkdocs.yml"),
+                         "site_name: Current Recipes\nnav:\n  - Recipes:\n    - Breakfast:\n"
+                         "      - Apple Pancakes: recipes/breakfast/apple_pancakes.md\n"
+                         "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n"
+                         "      - Blueberry Pancakes: recipes/breakfast/blueberry_pancakes.md\n"
+                         "      - Waffles: recipes/breakfast/waffles.md")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/authors.md"),
+                         '# Authors\n\n<!-- material/tags {\n  include: [\n    "By Banana Cook",\n'
+                         '    "By Blueberry Cook",\n    "By Original Author",\n  ]\n} -->')
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/other.md"), "Other change")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:" + str(banana.relative_to(self.repo))),
+                         '---\nauthor: "Banana Cook"\n---\n\n# Banana Pancakes')
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/recipes/breakfast/blueberry_pancakes.md"),
+                         '---\nauthor: "Blueberry Cook"\n---\n\n# Blueberry Pancakes')
+
+    def test_refresh_without_new_main_keeps_recipe_commit(self):
+        self.prepare_refresh()
+        (self.repo / "docs/recipes/breakfast/banana_pancakes.md").write_text(
+            '---\nauthor: "Original Author"\n---\n\n# Banana Pancakes\n')
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        head = self.git("rev-parse", "HEAD")
+        result = self.run_step("Refresh recipe branch")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.git("rev-parse", "HEAD"), head)
+
+    def test_refresh_preserves_main_updates_without_adding_an_author(self):
+        self.prepare_refresh()
+        original_authors = (self.repo / "docs/authors.md").read_text()
+        page = self.repo / "docs/recipes/breakfast/crêpes.md"
+        page.write_text('---\nauthor:\n---\n\n# Crêpes\n')
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Crêpes: recipes/breakfast/crêpes.md\n      - Waffles:"))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.git("switch", "main")
+        (self.repo / "docs/other.md").write_text("Current main content\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Unrelated main update")
+        self.git("push", "origin", "main")
+        self.git("switch", "website-recipe-501")
+        result = self.run_step("Refresh recipe branch")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.repo / "docs/other.md").read_text(), "Current main content\n")
+        self.assertEqual((self.repo / "docs/authors.md").read_text(), original_authors)
+        navigation = yaml.safe_load(nav.read_text())["nav"][0]["Recipes"][0]["Breakfast"]
+        self.assertEqual(navigation, [{"Apple Pancakes": "recipes/breakfast/apple_pancakes.md"},
+                                      {"Crêpes": "recipes/breakfast/crêpes.md"},
+                                      {"Waffles": "recipes/breakfast/waffles.md"}])
+
+    def test_refresh_does_not_resolve_conflicts_outside_generated_indexes(self):
+        self.prepare_refresh()
+        page = self.repo / "docs/recipes/breakfast/banana_pancakes.md"
+        page.write_text('---\nauthor: "Original Author"\n---\n\n# Banana Pancakes\n')
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        head = self.git("rev-parse", "HEAD")
+        self.git("switch", "main")
+        page.write_text("Different recipe\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "Conflicting recipe path")
+        self.git("push", "origin", "main")
+        self.git("switch", "website-recipe-501")
+        self.output.write_text("")
+        result = self.run_step("Refresh recipe branch")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("docs/recipes/breakfast/banana_pancakes.md",
+                      self.git("diff", "--name-only", "--diff-filter=U").splitlines())
+        self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "website-recipe-501"), head)
+        self.assertEqual(self.output.read_text(), "")
 
     def test_push_refusal_without_main_change_is_a_real_failure(self):
         self.generate()
