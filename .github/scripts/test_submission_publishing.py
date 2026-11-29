@@ -45,7 +45,8 @@ class SubmissionPublishingTest(unittest.TestCase):
         self.intake.mkdir()
         (self.intake / "pr-title").write_text("Add recipe: New Sauce")
         self.output = self.root / "outputs"
-        self.env.update(INTAKE_OUT_DIR=str(self.intake), GITHUB_OUTPUT=str(self.output))
+        self.env.update(INTAKE_OUT_DIR=str(self.intake), GITHUB_OUTPUT=str(self.output),
+                        RUNNER_TEMP=str(self.root), PR_BODY_PATH=str(self.root / "published-pr-body.md"))
         self.bin = self.root / "bin"
         self.bin.mkdir()
         (self.bin / "python").symlink_to(sys.executable)
@@ -54,6 +55,7 @@ class SubmissionPublishingTest(unittest.TestCase):
 import json
 import os
 import sys
+from pathlib import Path
 args = sys.argv[1:]
 with open(os.environ['GH_LOG'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
@@ -68,12 +70,15 @@ if args == ['auth', 'setup-git']:
 if args[:3] == ['workflow', 'run', 'process_website_submission.yml']:
     sys.exit(0)
 if args[:2] == ['pr', 'list']:
+    print(os.environ.get('EXISTING_PR_URL', ''))
     sys.exit(0)
-if args[:2] == ['pr', 'create']:
+if args[:2] in (['pr', 'create'], ['pr', 'edit']):
+    body = Path(args[args.index('--body-file') + 1]).read_text()
+    Path(os.environ['PR_BODY_PATH']).write_text(body)
     print('https://github.com/example/recipes/pull/1')
     sys.exit(0)
 if args[:2] == ['pr', 'view']:
-    print('1')
+    print(os.environ['EXISTING_PR_BODY'] if args[args.index('--json') + 1] == 'body' else '1')
     sys.exit(0)
 if args[:2] == ['issue', 'comment']:
     sys.exit(0)
@@ -95,10 +100,11 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", self.step(name, steps)["run"]],
                               cwd=self.repo, env=self.env, capture_output=True, text=True)
 
-    def condition_enabled(self, step, skip="", reuse_branch="", failed=False):
+    def condition_enabled(self, step, skip="", reuse_branch="", failed=False,
+                          existing_skip="", auto_publish="true"):
         steps = SimpleNamespace(
             submission=SimpleNamespace(outputs=SimpleNamespace(skip=skip)),
-            existing=SimpleNamespace(outputs=SimpleNamespace(skip="", auto_publish="true",
+            existing=SimpleNamespace(outputs=SimpleNamespace(skip=existing_skip, auto_publish=auto_publish,
                                                              reuse_branch=reuse_branch)))
         expression = step.get("if", "True").replace("&&", " and ").replace("||", " or ")
         return eval(expression, {"__builtins__": {}}, {"steps": steps, "failure": lambda: failed})
@@ -278,6 +284,81 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual([args[:2] for args in operations],
                          [["pr", "list"], ["pr", "create"], ["pr", "view"]])
         self.assertIn("website-recipe-501", operations[1])
+
+    def test_trusted_pr_bodies_leave_issue_closure_to_deployment(self):
+        generated = ("## Recipe submission\n\nPage: docs/recipes/sauces/new_sauce.md\n\n"
+                     "Merging closes the issue. Closing this PR without merging leaves the issue open.\n\n"
+                     "Closes #501\n")
+        expected = ("## Recipe submission\n\nPage: docs/recipes/sauces/new_sauce.md\n\n"
+                    "The issue closes after the Pages deployment succeeds.\n\n"
+                    "Recipe submission #501\n")
+        for mode in ("generated", "fallback", "reused"):
+            with self.subTest(mode=mode):
+                self.log.write_text("")
+                body = self.intake / "pr-body.md"
+                if mode == "generated":
+                    body.write_text(generated)
+                else:
+                    body.unlink(missing_ok=True)
+                self.env.update(EXISTING_PR_URL=("https://github.com/example/recipes/pull/1"
+                                                 if mode == "reused" else ""),
+                                EXISTING_PR_BODY=generated)
+                result = self.run_step("Open recipe pull request")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(Path(self.env["PR_BODY_PATH"]).read_text().rstrip(),
+                                 expected.rstrip() if mode != "fallback" else
+                                 "Recipe draft for review. Recipe submission #501.")
+                operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+                writes = [args[:2] for args in operations if args[:2] in
+                          (["pr", "create"], ["pr", "edit"])]
+                self.assertEqual(writes, [["pr", "edit" if mode == "reused" else "create"]])
+
+    def test_review_only_retry_recovers_pr_before_posting_review_link(self):
+        scripts = self.repo / ".github/scripts"
+        scripts.mkdir(parents=True)
+        shutil.copyfile(ROOT / "scripts/recipe_publishing.py", scripts / "recipe_publishing.py")
+        shutil.copyfile(ROOT / "recipe-auto-publish-users.txt", self.repo / ".github/recipe-auto-publish-users.txt")
+        event = self.root / "event.json"
+        event.write_text(json.dumps({"issue": {"user": {"login": "another-user"}}}))
+        self.env.update(ISSUE_EVENT_PATH=str(event), BRANCH_RESPONSE="{}", AUTO_PUBLISH="false")
+        result = self.run_step("Find prior submission output")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
+        self.assertEqual(outputs, {"auto_publish": "false", "skip": "true"})
+        conditions = {"existing_skip": outputs["skip"], "auto_publish": outputs["auto_publish"]}
+        for name in ("Draft recipe with the model", "Commit generated recipe", "Build recipe branch",
+                     "Refresh recipe branch", "Publish trusted recipe"):
+            self.assertFalse(self.condition_enabled(self.step(name), **conditions), name)
+        self.assertTrue(self.condition_enabled(self.step("Open recipe pull request"), **conditions))
+        self.assertFalse(self.condition_enabled(self.step("Open recipe pull request"), existing_skip="true"))
+        self.output.write_text("")
+        result = self.run_step("Open recipe pull request")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
+        self.assertEqual(outputs["url"], "https://github.com/example/recipes/pull/1")
+        self.assertEqual(Path(self.env["PR_BODY_PATH"]).read_text(),
+                         "Recipe draft for review. Closes #501.\n")
+        self.env["PR_URL"] = outputs["url"]
+        self.assertTrue(self.condition_enabled(self.step("Comment on review-only submission"), **conditions))
+        result = self.run_step("Comment on review-only submission")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual(operations[-1], ["issue", "comment", "501", "--body",
+                         "A draft recipe page is ready for review: https://github.com/example/recipes/pull/1"])
+
+    def test_review_only_pr_keeps_generated_body_and_reuses_existing_pr(self):
+        body = "## Recipe submission\n\nPage: docs/recipes/sauces/new_sauce.md\n\nCloses #501\n"
+        (self.intake / "pr-body.md").write_text(body)
+        self.env["AUTO_PUBLISH"] = "false"
+        result = self.run_step("Open recipe pull request")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(Path(self.env["PR_BODY_PATH"]).read_text(), body)
+        self.log.write_text("")
+        self.env["EXISTING_PR_URL"] = "https://github.com/example/recipes/pull/1"
+        result = self.run_step("Open recipe pull request")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual([args[:2] for args in operations], [["pr", "list"], ["pr", "view"]])
 
     def prepare_build(self):
         project = ROOT.parent

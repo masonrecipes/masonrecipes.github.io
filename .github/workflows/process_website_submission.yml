@@ -169,21 +169,36 @@ jobs:
 
       - name: Open recipe pull request
         id: pull-request
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && (steps.existing.outputs.skip != 'true' || steps.existing.outputs.auto_publish != 'true')
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
+          AUTO_PUBLISH: ${{ steps.existing.outputs.auto_publish }}
         run: |
           pr_url="$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state open --json url --jq '.[0].url // empty')"
-          if [[ -z "$pr_url" ]]; then
-            if [[ -f "${INTAKE_OUT_DIR}/pr-body.md" ]]; then
-              pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
-                --title "$(cat "${INTAKE_OUT_DIR}/pr-title")" \
-                --body-file "${INTAKE_OUT_DIR}/pr-body.md")"
+          if [[ -z "$pr_url" || "$AUTO_PUBLISH" == true ]]; then
+            mkdir -p "$INTAKE_OUT_DIR"
+            body_file="${INTAKE_OUT_DIR}/pr-body.md"
+            if [[ -n "$pr_url" ]]; then
+              gh pr view "$pr_url" --json body --jq .body > "$body_file"
+            elif [[ ! -f "$body_file" ]]; then
+              printf 'Recipe draft for review. Closes #%s.\n' "$ISSUE_NUMBER" > "$body_file"
+            fi
+            if [[ "$AUTO_PUBLISH" == true ]]; then
+              sed -e "s/Closes #${ISSUE_NUMBER}/Recipe submission #${ISSUE_NUMBER}/g" \
+                -e 's/Merging closes the issue. Closing this PR without merging leaves the issue open./The issue closes after the Pages deployment succeeds./g' \
+                "$body_file" > "${INTAKE_OUT_DIR}/publish-pr-body.md"
+              body_file="${INTAKE_OUT_DIR}/publish-pr-body.md"
+            fi
+            if [[ -n "$pr_url" ]]; then
+              gh pr edit "$pr_url" --body-file "$body_file"
             else
+              title="Add recipe from submission #${ISSUE_NUMBER}"
+              if [[ -f "${INTAKE_OUT_DIR}/pr-title" ]]; then
+                title="$(cat "${INTAKE_OUT_DIR}/pr-title")"
+              fi
               pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
-                --title "Add recipe from submission #${ISSUE_NUMBER}" \
-                --body "Recipe draft for review. Closes #${ISSUE_NUMBER}.")"
+                --title "$title" --body-file "$body_file")"
             fi
           fi
           echo "number=$(gh pr view "$pr_url" --json number --jq .number)" >> "$GITHUB_OUTPUT"
