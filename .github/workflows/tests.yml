@@ -22,3 +22,15 @@ jobs:
 
       - name: Run all tests
         run: python3 evals/run.py
+
+      - name: Install site requirements
+        run: python3 -m pip install --target .pydeps -r requirements.txt
+
+      - name: Install Playwright
+        run: npm ci --prefix tests/e2e
+
+      - name: Install Chromium
+        run: tests/e2e/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Run browser end-to-end tests
+        run: npm test --prefix tests/e2e

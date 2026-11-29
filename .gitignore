@@ -38,6 +38,8 @@ build/
 # Node.js
 node_modules/
 submit-worker/.wrangler/
+playwright-report/
+test-results/
 
 # Temporary files
 *.tmp

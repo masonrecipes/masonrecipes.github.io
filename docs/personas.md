@@ -1,12 +1,16 @@
 # Site personas
 
+## Family member reading a recipe page
+
+This visitor opens a published recipe on a phone or computer to cook for family. They need the recipe title, ingredients, quantities, and instructions to be readable on the page.
+
+## Family cook submitting a recipe
+
+This visitor shares a family recipe through the website form or GitHub issue form. They need their recipe details captured accurately and a clear publication status on the submission issue.
+
 ## Home cook browsing for a recipe
 
-This visitor opens the site on a phone or computer and wants to find a recipe by category, name, or search. They need readable instructions, clear ingredient quantities, and navigation that leads to the published recipe.
-
-## Recipe contributor
-
-This visitor submits a recipe through the website form or GitHub issue form. They need accurate capture of the recipe and a clear publication status on their submission issue. The [submission workflow](../README.md#ai-drafting-for-recipe-submissions) describes automatic publication and review-only drafts.
+This visitor wants to find a recipe by category, name, or search. They need readable instructions, clear ingredient quantities, and navigation that leads to the published recipe.
 
 ## Recipe maintainer
 

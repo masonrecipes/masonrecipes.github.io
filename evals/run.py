@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run every test suite; exit nonzero on any failure and print {"pass_rate": ...} last."""
+"""Run the Worker and Python suites. Exit nonzero on failure and print {"pass_rate": ...} last."""
 import json
 import os
 import re

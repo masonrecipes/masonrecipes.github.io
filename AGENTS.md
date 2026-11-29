@@ -12,7 +12,8 @@ This file is the project's committed home for project-intrinsic agent knowledge:
 
 ## Running tests
 
-- `python3 evals/run.py` is the single green-or-red command (Worker `node --test` plus Python unittest); it installs `requirements-test.txt` into gitignored `.pydeps` and prints `{"pass_rate": ...}` last. `software-success.yaml` points the agent loop at it, and `.github/workflows/tests.yml` runs it on PRs.
+- `python3 evals/run.py` runs the Worker `node --test` and Python unittest suites; it installs `requirements-test.txt` into gitignored `.pydeps` and prints `{"pass_rate": ...}` last. `software-success.yaml` points the agent loop at it.
+- The Playwright browser suite lives in `tests/e2e`; `.github/workflows/tests.yml` runs it on pull requests against `zensical serve`. For a local run, install `requirements.txt` into `.pydeps`, run `npm ci --prefix tests/e2e`, install Chromium, then run `npm test --prefix tests/e2e`.
 
 ## Recipe style
 

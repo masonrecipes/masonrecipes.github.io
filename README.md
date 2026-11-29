@@ -120,7 +120,7 @@ When the website form or the GitHub New Recipe Submission form creates a `recipe
 
 Code in `.github/scripts/website_recipe.py` then applies the house style from `submit-worker/recipe-style.json` (canonical units, spelling and title case), renders the page, and updates navigation. The issue form's Recipe Author supplies the `author` metadata, `By Name` tag, and Authors page entry when the name passes validation; otherwise a validated submitter name supplies all three. The page also keeps a separate "Submitted by" line when a validated submitter name was given. Optional prep and cook times stay in page metadata. Explicit issue-form notes bypass the model and join any notes derived from the instructions under **Notes**, with house style applied.
 
-The intake checks quantities in the combined instructions and notes before rendering. It links an `https` source. For review-only submissions, it flags an `http` or non-URL source in the PR for review. Trusted submissions keep the `main` pull-request requirement enabled. Since pull requests opened with `GITHUB_TOKEN` do not start pull-request workflows, the publisher runs the full test suite and Zensical build itself, then reports successful `tests` and `Zensical build` checks on the submission PR before attempting a normal merge. After merging, it starts the Pages build explicitly and closes the issue only after the actual GitHub Pages deployment succeeds. The build workflow waits for the `github-pages` deployment of its exact generated `gh-pages` commit; pushing that branch alone does not complete publication. The explicit dispatch is needed because merges made with `GITHUB_TOKEN` do not start the Pages workflow. Submissions run through one queue. Pages builds also share a queue and rebuild automatically when `main` advances during a build. Both queues retain up to 100 pending runs. Duplicate events for a closed submission finish successfully without generating another draft or posting a failure comment. If anything looks wrong, such as changed quantities, raw HTML, or a duplicate title, the workflow comments on the issue and leaves it open for manual formatting.
+The intake checks quantities in the combined instructions and notes before rendering. It links an `https` source. For review-only submissions, it flags an `http` or non-URL source in the PR for review. Trusted submissions keep the `main` pull-request requirement enabled. Since pull requests opened with `GITHUB_TOKEN` do not start pull-request workflows, the publisher runs the Worker and Python test suites and Zensical build itself, then reports successful `tests` and `Zensical build` checks on the submission PR before attempting a normal merge. That publisher check does not include the Playwright browser suite. After merging, it starts the Pages build explicitly and closes the issue only after the actual GitHub Pages deployment succeeds. The build workflow waits for the `github-pages` deployment of its exact generated `gh-pages` commit; pushing that branch alone does not complete publication. The explicit dispatch is needed because merges made with `GITHUB_TOKEN` do not start the Pages workflow. Submissions run through one queue. Pages builds also share a queue and rebuild automatically when `main` advances during a build. Both queues retain up to 100 pending runs. Duplicate events for a closed submission finish successfully without generating another draft or posting a failure comment. If anything looks wrong, such as changed quantities, raw HTML, or a duplicate title, the workflow comments on the issue and leaves it open for manual formatting.
 
 Through the website form, a submitter can also send just a recipe name and a link. The workflow then fetches that page from `.github/scripts/link_import.py`, which only allows `http`/`https` on the default ports. It resolves every host (including each redirect hop) and refuses private, loopback, link-local and metadata addresses. It connects to the address it checked, gives up after 5 redirects, 2 MB or 20 seconds, and never runs the page's scripts. If the page has a schema.org `Recipe` block (JSON-LD), its ingredients and steps are used as the submission text, which the model then rewrites in house style. If not, the page's visible text goes to the model as untrusted data, and every number in the draft must appear on that page. When neither works, no recipe page is created and the issue gets a comment asking for the ingredients and steps as text. A site that answers with a bot challenge (such as Cloudflare's "Just a moment..." page) gets a comment naming the site and saying it blocks automatic reading.
 
@@ -143,6 +143,17 @@ python3 evals/run.py
 ```
 
 It runs the Worker `node --test` suite and the Python unittest discovery, installing `requirements-test.txt` into gitignored `.pydeps` first, and exits nonzero on any failure.
+
+Pull-request CI also runs a Playwright check that opens a published recipe page and checks its title and ingredients. To run it locally from the repository root, use Node.js 20 or later and run:
+
+```bash
+python3 -m pip install --target .pydeps -r requirements.txt
+npm ci --prefix tests/e2e
+tests/e2e/node_modules/.bin/playwright install chromium
+npm test --prefix tests/e2e
+```
+
+Playwright starts and stops the local site server. Port 8000 must be available.
 
 ## Deployment
 
