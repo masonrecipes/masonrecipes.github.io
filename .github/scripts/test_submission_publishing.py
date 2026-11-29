@@ -108,7 +108,10 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
             existing=SimpleNamespace(outputs=SimpleNamespace(skip=existing_skip, auto_publish=auto_publish,
                                                              reuse_branch=reuse_branch)))
         expression = step.get("if", "True").replace("&&", " and ").replace("||", " or ")
-        return eval(expression, {"__builtins__": {}}, {"steps": steps, "failure": lambda: failed})
+        if "failure()" not in expression:
+            expression = f"success() and ({expression})"
+        return eval(expression, {"__builtins__": {}},
+                    {"steps": steps, "failure": lambda: failed, "success": lambda: not failed})
 
     def test_closed_submission_events_finish_without_downstream_work(self):
         issue = {"number": 501, "state": "closed", "labels": [{"name": "recipe-submission"}]}
@@ -494,38 +497,102 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
                           (["pr", "create"], ["pr", "edit"])]
                 self.assertEqual(writes, [["pr", "edit" if mode == "reused" else "create"]])
 
-    def test_review_only_retry_recovers_pr_before_posting_review_link(self):
+    def prepare_review_retry(self):
+        self.prepare_refresh()
+        self.prepare_build()
         scripts = self.repo / ".github/scripts"
-        scripts.mkdir(parents=True)
         shutil.copyfile(ROOT / "scripts/recipe_publishing.py", scripts / "recipe_publishing.py")
         shutil.copyfile(ROOT / "recipe-auto-publish-users.txt", self.repo / ".github/recipe-auto-publish-users.txt")
+        self.env["AUTO_PUBLISH"] = "false"
+        (self.repo / "docs/recipes/breakfast/banana_pancakes.md").write_text("# Banana Pancakes\n")
+        nav = self.repo / "mkdocs.yml"
+        nav.write_text(nav.read_text().replace(
+            "      - Waffles:", "      - Banana Pancakes: recipes/breakfast/banana_pancakes.md\n      - Waffles:"))
+        result = self.run_step("Commit generated recipe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.git("switch", "main")
+        self.git("branch", "--move", "website-recipe-501", "previous-attempt")
         event = self.root / "event.json"
         event.write_text(json.dumps({"issue": {"user": {"login": "another-user"}}}))
         self.env.update(ISSUE_EVENT_PATH=str(event), BRANCH_RESPONSE="{}", AUTO_PUBLISH="false")
+        self.output.write_text("")
         result = self.run_step("Find prior submission output")
         self.assertEqual(result.returncode, 0, result.stderr)
         outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
-        self.assertEqual(outputs, {"auto_publish": "false", "skip": "true"})
-        conditions = {"existing_skip": outputs["skip"], "auto_publish": outputs["auto_publish"]}
-        for name in ("Draft recipe with the model", "Commit generated recipe", "Build recipe branch",
-                     "Refresh recipe branch", "Publish trusted recipe"):
+        self.assertEqual(outputs, {"auto_publish": "false", "reuse_branch": "true"})
+        return {"reuse_branch": outputs["reuse_branch"], "auto_publish": outputs["auto_publish"]}
+
+    def assert_review_retry_ready(self, existing_pr=False):
+        conditions = self.prepare_review_retry()
+        if existing_pr:
+            self.env["EXISTING_PR_URL"] = "https://github.com/example/recipes/pull/1"
+        for name in ("Draft recipe with the model", "Commit generated recipe", "Run trusted publisher tests",
+                     "Publish trusted recipe"):
             self.assertFalse(self.condition_enabled(self.step(name), **conditions), name)
-        self.assertTrue(self.condition_enabled(self.step("Open recipe pull request"), **conditions))
+        for name in ("Check out existing recipe branch", "Refresh recipe branch", "Build recipe branch"):
+            self.assertTrue(self.condition_enabled(self.step(name), **conditions), name)
+            result = self.run_step(name)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        built = (self.repo / "site/index.html").read_text()
+        navigation = yaml.safe_load(built)["nav"][0]["Recipes"][0]["Breakfast"]
+        self.assertIn({"Banana Pancakes": "recipes/breakfast/banana_pancakes.md"}, navigation)
         self.assertFalse(self.condition_enabled(self.step("Open recipe pull request"), existing_skip="true"))
+        self.assertTrue(self.condition_enabled(self.step("Open recipe pull request"), **conditions))
         self.output.write_text("")
         result = self.run_step("Open recipe pull request")
         self.assertEqual(result.returncode, 0, result.stderr)
         outputs = dict(line.split("=", 1) for line in self.output.read_text().splitlines())
         self.assertEqual(outputs["url"], "https://github.com/example/recipes/pull/1")
-        self.assertEqual(Path(self.env["PR_BODY_PATH"]).read_text(),
-                         "Recipe draft for review. Closes #501.\n")
+        if existing_pr:
+            self.assertFalse(Path(self.env["PR_BODY_PATH"]).exists())
+        else:
+            self.assertEqual(Path(self.env["PR_BODY_PATH"]).read_text(),
+                             "Recipe draft for review. Closes #501.\n")
         self.env["PR_URL"] = outputs["url"]
         self.assertTrue(self.condition_enabled(self.step("Comment on review-only submission"), **conditions))
         result = self.run_step("Comment on review-only submission")
         self.assertEqual(result.returncode, 0, result.stderr)
         operations = [json.loads(line) for line in self.log.read_text().splitlines()]
+        self.assertEqual(sum(args[:2] == ["pr", "create"] for args in operations), 0 if existing_pr else 1)
         self.assertEqual(operations[-1], ["issue", "comment", "501", "--body",
                          "A draft recipe page is ready for review: https://github.com/example/recipes/pull/1"])
+
+    def test_review_only_retry_recovers_pr_before_posting_review_link(self):
+        self.assert_review_retry_ready()
+
+    def test_review_only_retry_validates_before_linking_existing_pr(self):
+        self.assert_review_retry_ready(existing_pr=True)
+
+    def assert_review_retry_validation_failure(self, bad_style=False):
+        conditions = self.prepare_review_retry()
+        for name in ("Check out existing recipe branch", "Refresh recipe branch"):
+            result = self.run_step(name)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        if bad_style:
+            (self.repo / "docs/recipes/breakfast/banana_pancakes.md").write_text("# banana pancakes\n")
+        else:
+            self.env["FAIL_SITE_BUILD"] = "true"
+        self.log.write_text("")
+        failed = False
+        attempted = []
+        start = self.steps.index(self.step("Build recipe branch"))
+        end = self.steps.index(self.step("Comment on review-only submission")) + 1
+        for step in self.steps[start:end]:
+            if self.condition_enabled(step, failed=failed, **conditions):
+                attempted.append(step["name"])
+                result = self.run_step(step["name"])
+                failed = failed or result.returncode != 0
+        self.assertTrue(failed)
+        self.assertEqual(attempted, ["Build recipe branch"])
+        self.assertFalse(Path(self.env["PR_BODY_PATH"]).exists())
+        self.assertEqual(self.log.read_text(), "")
+        self.assertEqual(Path(self.env["BUILD_LOG"]).exists(), not bad_style)
+
+    def test_review_only_retry_does_not_open_pr_when_site_build_fails(self):
+        self.assert_review_retry_validation_failure()
+
+    def test_review_only_retry_does_not_open_pr_when_recipe_style_fails(self):
+        self.assert_review_retry_validation_failure(bad_style=True)
 
     def test_review_only_pr_keeps_generated_body_and_reuses_existing_pr(self):
         body = "## Recipe submission\n\nPage: docs/recipes/sauces/new_sauce.md\n\nCloses #501\n"
@@ -559,9 +626,12 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
 import os
 from pathlib import Path
 import subprocess
+import sys
 source = Path('mkdocs.yml').read_text()
 with open(os.environ['BUILD_LOG'], 'a') as log:
     log.write(source)
+if os.environ.get('FAIL_SITE_BUILD') == 'true':
+    sys.exit(17)
 site = Path('site')
 site.mkdir(exist_ok=True)
 (site / 'index.html').write_text(source)

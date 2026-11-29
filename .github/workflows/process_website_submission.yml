@@ -91,7 +91,7 @@ jobs:
               echo "reuse_branch=true" >> "$GITHUB_OUTPUT"
             fi
           elif gh api "repos/${GITHUB_REPOSITORY}/branches/${BRANCH}" --silent 2>/dev/null; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "reuse_branch=true" >> "$GITHUB_OUTPUT"
           fi
 
       # No GitHub token in this step. The normalized issue is read from $ISSUE_EVENT_PATH.
@@ -169,7 +169,7 @@ jobs:
 
       - name: Open recipe pull request
         id: pull-request
-        if: steps.submission.outputs.skip != 'true' && (steps.existing.outputs.skip != 'true' || steps.existing.outputs.auto_publish != 'true')
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
