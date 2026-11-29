@@ -28,7 +28,7 @@ jobs:
       contains(github.event.issue.labels.*.name, 'recipe-submission') &&
       (github.event.action == 'opened' || github.event.label.name == 'recipe-submission'))
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
 
     permissions:
       contents: write
@@ -51,22 +51,29 @@ jobs:
           persist-credentials: false
 
       - name: Load submission issue
+        id: submission
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
         run: |
           issue_path="${RUNNER_TEMP}/submission-issue.json"
           gh api "repos/${GITHUB_REPOSITORY}/issues/${ISSUE_NUMBER}" > "$issue_path"
+          if [[ "$(jq --raw-output '.state' "$issue_path")" == closed ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           jq --exit-status '(.state == "open") and any(.labels[]; .name == "recipe-submission")' "$issue_path" > /dev/null
           jq -c '{issue: .}' "$issue_path" > "$ISSUE_EVENT_PATH"
 
       - name: Set up Python
+        if: steps.submission.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Find prior submission output
         id: existing
+        if: steps.submission.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
@@ -87,7 +94,7 @@ jobs:
       # The OIDC token proves to the Worker that this is the recipes repository's main
       # branch; it is short-lived and minted only for the Worker's audience.
       - name: Draft recipe with the model
-        if: steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
         env:
           RECIPE_DRAFT_URL: https://mason-recipe-submissions.david-beihl.workers.dev/draft
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
@@ -102,14 +109,14 @@ jobs:
           python .github/scripts/website_recipe.py
 
       - name: Build site
-        if: steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
         run: |
           pip install -r requirements.txt
           zensical build --clean
 
       - name: Commit generated recipe
         id: commit
-        if: steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
@@ -139,7 +146,7 @@ jobs:
           fi
 
       - name: Open review-only pull request
-        if: steps.existing.outputs.auto_publish != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
@@ -159,7 +166,7 @@ jobs:
           gh issue comment "$ISSUE_NUMBER" --body "A draft recipe page is ready for review: ${pr_url}"
 
       - name: Publish trusted recipe
-        if: steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RECIPE_COMMIT: ${{ steps.commit.outputs.recipe_commit || steps.existing.outputs.recipe_commit }}
@@ -167,7 +174,7 @@ jobs:
         run: bash .github/scripts/auto_publish_recipe.sh
 
       - name: Comment on failure
-        if: failure()
+        if: failure() && steps.submission.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake

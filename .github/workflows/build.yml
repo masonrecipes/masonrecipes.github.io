@@ -20,6 +20,8 @@ concurrency:
 
 permissions:
   contents: write
+  deployments: read
+  pages: write
 
 jobs:
   build:
@@ -58,3 +60,8 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
           force_orphan: true
+
+      - name: Wait for Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/wait_for_pages_deployment.sh

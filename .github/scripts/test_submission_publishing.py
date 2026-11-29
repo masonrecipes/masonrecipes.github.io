@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import shlex
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 
@@ -55,6 +57,9 @@ import sys
 args = sys.argv[1:]
 with open(os.environ['GH_LOG'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
+if args[:2] == ['api', 'repos/example/recipes/issues/501']:
+    print(os.environ['ISSUE_RESPONSE'])
+    sys.exit(0)
 if args == ['auth', 'setup-git']:
     sys.exit(0)
 if args[:3] == ['workflow', 'run', 'process_website_submission.yml']:
@@ -83,6 +88,56 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
     def run_step(self, name, steps=None):
         return subprocess.run(["bash", "-e", "-o", "pipefail", "-c", self.step(name, steps)["run"]],
                               cwd=self.repo, env=self.env, capture_output=True, text=True)
+
+    def condition_enabled(self, step, skip="", retry="", failed=False):
+        steps = SimpleNamespace(
+            submission=SimpleNamespace(outputs=SimpleNamespace(skip=skip)),
+            existing=SimpleNamespace(outputs=SimpleNamespace(skip="", auto_publish="true")),
+            commit=SimpleNamespace(outputs=SimpleNamespace(retry=retry)))
+        expression = step.get("if", "True").replace("&&", " and ").replace("||", " or ")
+        return eval(expression, {"__builtins__": {}}, {"steps": steps, "failure": lambda: failed})
+
+    def test_closed_submission_events_finish_without_downstream_work(self):
+        issue = {"number": 501, "state": "closed", "labels": [{"name": "recipe-submission"}]}
+        self.env.update(RUNNER_TEMP=str(self.root), ISSUE_EVENT_PATH=str(self.root / "event.json"),
+                        ISSUE_RESPONSE=json.dumps(issue))
+        for event in ("opened", "labeled", "workflow_dispatch"):
+            with self.subTest(event=event):
+                self.output.write_text("")
+                self.env["GITHUB_EVENT_NAME"] = "workflow_dispatch" if event == "workflow_dispatch" else "issues"
+                self.env["GITHUB_EVENT_ACTION"] = event
+                result = self.run_step("Load submission issue")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.output.read_text().strip(), "skip=true")
+                self.assertFalse(Path(self.env["ISSUE_EVENT_PATH"]).exists())
+                load_index = self.steps.index(self.step("Load submission issue"))
+                for step in self.steps[load_index + 1:]:
+                    self.assertFalse(self.condition_enabled(step, skip="true"), step["name"])
+                self.assertFalse(self.condition_enabled(self.step("Comment on failure"),
+                                                       skip="true", failed=True))
+        operations = [json.loads(line)[:2] for line in self.log.read_text().splitlines()]
+        self.assertEqual(operations, [["api", "repos/example/recipes/issues/501"]] * 3)
+
+    def test_open_labeled_submission_still_enters_the_drafting_path(self):
+        issue = {"number": 501, "state": "open", "labels": [{"name": "recipe-submission"}]}
+        self.env.update(RUNNER_TEMP=str(self.root), ISSUE_EVENT_PATH=str(self.root / "event.json"),
+                        ISSUE_RESPONSE=json.dumps(issue))
+        result = self.run_step("Load submission issue")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(Path(self.env["ISSUE_EVENT_PATH"]).read_text()), {"issue": issue})
+        for name in ("Set up Python", "Find prior submission output", "Draft recipe with the model",
+                     "Build site", "Commit generated recipe", "Publish trusted recipe"):
+            self.assertTrue(self.condition_enabled(self.step(name)), name)
+        self.assertFalse(self.condition_enabled(self.step("Open review-only pull request")))
+        self.assertTrue(self.condition_enabled(self.step("Comment on failure"), failed=True))
+
+    def test_unlabeled_open_issue_remains_an_error(self):
+        self.env.update(RUNNER_TEMP=str(self.root), ISSUE_EVENT_PATH=str(self.root / "event.json"),
+                        ISSUE_RESPONSE=json.dumps({"number": 501, "state": "open", "labels": []}))
+        result = self.run_step("Load submission issue")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(self.output.exists())
+        self.assertTrue(self.condition_enabled(self.step("Comment on failure"), failed=True))
 
     def generate(self):
         (self.repo / "docs/recipes/sauces/new_sauce.md").write_text("# New Sauce\n")
@@ -131,8 +186,7 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.assertEqual(submission["concurrency"],
                          {"group": "recipe-submissions", "queue": "max", "cancel-in-progress": "false"})
         self.assertEqual(self.steps[0]["with"]["ref"], "main")
-        self.assertEqual(self.step("Publish trusted recipe")["if"],
-                         "steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'")
+        self.assertFalse(self.condition_enabled(self.step("Publish trusted recipe"), retry="true"))
 
     def test_push_refusal_without_main_change_is_a_real_failure(self):
         self.generate()
@@ -245,6 +299,18 @@ if other and not marker.exists():
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual((self.repo / "site/index.html").read_text(), "Latest Recipe\n")
         self.assertTrue((self.repo / "site/.nojekyll").exists())
+
+    def test_build_success_requires_the_actual_pages_deployment(self):
+        build = workflow("build.yml")
+        self.assertEqual(build["permissions"]["deployments"], "read")
+        self.assertEqual(build["permissions"]["pages"], "write")
+        steps = build["jobs"]["build"]["steps"]
+        deploy = self.step("Deploy to GitHub Pages", steps)
+        wait = self.step("Wait for Pages deployment", steps)
+        self.assertGreater(steps.index(wait), steps.index(deploy))
+        self.assertEqual(shlex.split(wait["run"]), ["bash", ".github/scripts/wait_for_pages_deployment.sh"])
+        self.assertNotIn("if", wait)
+        self.assertNotIn("continue-on-error", wait)
 
     def test_main_advancing_during_build_is_rebuilt_without_manual_recovery(self):
         self.prepare_build()
