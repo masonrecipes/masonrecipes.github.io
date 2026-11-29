@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn a website or GitHub issue-form submission into a recipe page for review.
+Turn a website or GitHub issue-form submission into a recipe page for publication or review.
 
 The model returns recipe text and a category through a strict JSON schema. It runs
 behind the submission Worker's /draft endpoint

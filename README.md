@@ -128,7 +128,7 @@ Before sending, the form's **Fill from link** button can fill the Ingredients an
 
 ### How the workflow reaches the model
 
-The workflow does not call the model itself. It asks the recipe submission Worker (`submit-worker/`) to draft the recipe by POSTing the recipe text to the Worker's `/draft` endpoint. It proves who it is with a short-lived GitHub Actions OIDC token minted for the audience `mason-recipe-submissions`. The Worker checks that token's signature against GitHub's published keys and accepts it only from `masonrecipes/masonrecipes.github.io` on `refs/heads/main`. It then calls `openai/gpt-5.6-luna` through its Workers AI binding with the fixed instructions and strict schema, and returns only schema-valid JSON. No API key or cloud credential is stored in GitHub or in the Worker.
+The workflow does not call the model itself. It asks the recipe submission Worker (`submit-worker/`) to draft the recipe by POSTing the recipe text to the Worker's `/draft` endpoint. It proves who it is with a short-lived GitHub Actions OIDC token minted for the audience `mason-recipe-submissions`. The Worker checks that token's signature against GitHub's published keys and accepts it only from `masonrecipes/masonrecipes.github.io` on `refs/heads/main`. It then calls `openai/gpt-5.6-luna` through its Workers AI binding with the fixed instructions and strict schema, and returns only schema-valid JSON. Drafting needs no model API key or cloud credential. The Worker's submission secrets are documented in [One-time setup](submit-worker/README.md#one-time-setup).
 
 The workflow always calls the fixed endpoint `https://mason-recipe-submissions.david-beihl.workers.dev/draft`, so the token can only go to the recipe helper.
 
