@@ -201,21 +201,24 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         self.git("clone", str(self.remote), str(other), cwd=self.root)
         self.git("config", "user.name", "Other Test", cwd=other)
         self.git("config", "user.email", "other@example.test", cwd=other)
-        (other / "mkdocs.yml").write_text("Original Recipe\nOther Recipe\n")
-        (other / "docs/authors.md").write_text("Original Author\nOther Author\n")
+        (other / "docs/other.md").write_text("Other change\n")
         self.git("add", ".", cwd=other)
         self.git("commit", "-m", "Another submission", cwd=other)
         self.git("push", "origin", "main", cwd=other)
         result = self.run_step("Commit generated recipe")
         self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.run_step("Refresh recipe branch")
+        self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:mkdocs.yml"),
-                         "Original Recipe\nOther Recipe")
-        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/authors.md"),
-                         "Original Author\nOther Author")
+                         "Original Recipe")
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show", "main:docs/other.md"),
+                         "Other change")
         self.assertIn("New Sauce", self.git("--git-dir", str(self.remote),
                                            "show", "website-recipe-501:mkdocs.yml"))
+        self.assertEqual(self.git("--git-dir", str(self.remote), "show",
+                                  "website-recipe-501:docs/other.md"), "Other change")
         operations = [json.loads(line) for line in self.log.read_text().splitlines()]
-        self.assertEqual(operations, [["auth", "setup-git"]])
+        self.assertEqual(operations, [["auth", "setup-git"], ["auth", "setup-git"]])
         submission = workflow("process_website_submission.yml")
         self.assertEqual(submission["concurrency"],
                          {"group": "recipe-submissions", "queue": "max", "cancel-in-progress": "false"})

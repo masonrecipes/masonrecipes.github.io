@@ -119,6 +119,16 @@ sys.exit('Unexpected GitHub operation: ' + repr(args))
         watched = [args[2] for args in commands if args[:2] == ["run", "watch"]]
         self.assertEqual(watched, ["43"])
 
+    def test_already_merged_retry_resumes_pages_without_a_pr(self):
+        result = self.run_publish(ALREADY_MERGED="true", PULL_REQUEST_NUMBER="")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        commands = self.commands()
+        self.assertFalse(any(args[:2] == ["pr", "merge"] for args in commands))
+        self.assertFalse(any(args[:2] == ["api", "--method"] for args in commands))
+        self.assertEqual(commands[-1], ["issue", "close", "501", "--comment",
+                         "Recipe published to the site from https://github.com/"
+                         "masonrecipes/masonrecipes.github.io/commit/" + "a" * 40 + "."])
+
 
 if __name__ == "__main__":
     unittest.main()
