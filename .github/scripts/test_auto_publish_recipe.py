@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Tests the command order for publishing a generated recipe."""
+"""Exercise the Pages dispatch and issue-completion command contract."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -17,18 +18,27 @@ class AutoPublishTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.bin = self.root / "bin"
         self.bin.mkdir()
-        self.log = self.root / "commands.log"
+        self.log = self.root / "commands.jsonl"
         self.log.touch()
         gh = self.bin / "gh"
-        gh.write_text("""#!/usr/bin/env bash
-set -eu
-printf 'gh %s\\n' "$*" >> "$GH_LOG"
-if [[ "${FAKE_GH_FAIL:-}" == merge && "$*" == *"pr merge"* ]]; then exit 17; fi
-case "$*" in
-  *"api /repos/"*) printf '%s\\n' "$TEST_HEAD_SHA" ;;
-  *"run list --workflow tests.yml"*) printf '41\\n' ;;
-  *"run list --workflow build.yml"*) printf '42\\n' ;;
-esac
+        gh.write_text("""#!/usr/bin/env python3
+import json
+import os
+import sys
+args = sys.argv[1:]
+with open(os.environ['GH_LOG'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+if args[:3] == ['workflow', 'run', 'build.yml']:
+    sys.exit(17 if os.environ.get('FAKE_GH_FAIL') == 'dispatch' else 0)
+if args[:2] == ['run', 'list']:
+    if os.environ.get('FAKE_GH_FAIL') != 'missing-run':
+        print('42')
+    sys.exit(0)
+if args[:2] == ['run', 'watch']:
+    sys.exit(17 if os.environ.get('FAKE_GH_FAIL') == 'build' else 0)
+if args[:2] == ['issue', 'close']:
+    sys.exit(0)
+sys.exit('Unexpected GitHub operation: ' + repr(args))
 """, encoding="utf-8")
         gh.chmod(0o755)
 
@@ -39,45 +49,47 @@ esac
             "GH_LOG": str(self.log),
             "GH_TOKEN": "synthetic-token",
             "GITHUB_REPOSITORY": "masonrecipes/masonrecipes.github.io",
-            "PR_URL": "https://github.com/masonrecipes/masonrecipes.github.io/pull/501",
+            "GITHUB_SERVER_URL": "https://github.com",
+            "RECIPE_COMMIT": "a" * 40,
             "ISSUE_NUMBER": "501",
-            "RECIPE_BRANCH": "website-recipe-501",
             "PUBLISH_ID": "501-9001",
-            "TEST_HEAD_SHA": "a" * 40,
             "POLL_SECONDS": "0",
             "POLL_ATTEMPTS": "1",
         })
         env.update(extra)
         return subprocess.run(["bash", str(SCRIPT)], env=env, capture_output=True, text=True)
 
-    def test_tests_and_merge_precede_pages_publish_and_issue_close(self):
+    def commands(self):
+        return [json.loads(line) for line in self.log.read_text().splitlines()]
+
+    def test_dispatches_pages_without_pr_and_closes_only_after_success(self):
         result = self.run_publish()
         self.assertEqual(result.returncode, 0, result.stderr)
-        commands = self.log.read_text(encoding="utf-8").splitlines()
-        self.assertLess(next(i for i, c in enumerate(commands) if "workflow run tests.yml" in c),
-                        next(i for i, c in enumerate(commands) if "pr merge" in c))
-        self.assertLess(next(i for i, c in enumerate(commands) if "pr merge" in c),
-                        next(i for i, c in enumerate(commands) if "workflow run build.yml" in c))
-        self.assertLess(next(i for i, c in enumerate(commands) if "run watch 42" in c),
-                        next(i for i, c in enumerate(commands) if "issue close" in c))
-        self.assertFalse(any("--admin" in c for c in commands))
+        commands = self.commands()
+        self.assertEqual(commands[0], ["workflow", "run", "build.yml", "--ref", "main",
+                                       "--field", "publish_id=501-9001"])
+        self.assertEqual(commands[-2], ["run", "watch", "42", "--exit-status", "--compact"])
+        self.assertEqual(commands[-1], ["issue", "close", "501", "--comment",
+                         "Recipe published to the site from https://github.com/"
+                         "masonrecipes/masonrecipes.github.io/commit/" + "a" * 40 + "."])
 
-    def test_failed_protected_merge_does_not_dispatch_pages_or_close_issue(self):
-        result = self.run_publish(FAKE_GH_FAIL="merge")
-        self.assertNotEqual(result.returncode, 0)
-        commands = self.log.read_text(encoding="utf-8").splitlines()
-        self.assertTrue(any("pr merge" in c for c in commands))
-        self.assertFalse(any("workflow run build.yml" in c for c in commands))
-        self.assertFalse(any("issue close" in c for c in commands))
+    def test_failed_or_missing_deployment_keeps_issue_open(self):
+        for failure in ("dispatch", "build", "missing-run"):
+            with self.subTest(failure=failure):
+                self.log.write_text("")
+                result = self.run_publish(FAKE_GH_FAIL=failure)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse(any(args[:2] == ["issue", "close"] for args in self.commands()))
 
-    def test_retry_after_merge_only_restarts_pages_publish(self):
-        result = self.run_publish(ALREADY_MERGED="true")
+    def test_retry_dispatches_a_new_identified_build_for_the_same_commit(self):
+        self.assertEqual(self.run_publish(FAKE_GH_FAIL="build").returncode, 17)
+        self.log.write_text("")
+        result = self.run_publish(PUBLISH_ID="501-9002")
         self.assertEqual(result.returncode, 0, result.stderr)
-        commands = self.log.read_text(encoding="utf-8").splitlines()
-        self.assertFalse(any("workflow run tests.yml" in c for c in commands))
-        self.assertFalse(any("pr merge" in c for c in commands))
-        self.assertTrue(any("workflow run build.yml" in c for c in commands))
-        self.assertTrue(any("issue close" in c for c in commands))
+        self.assertEqual(self.commands()[0][-1], "publish_id=501-9002")
+        run_query = self.commands()[1]
+        self.assertEqual(run_query[run_query.index("--jq") + 1],
+                         '[.[] | select(.displayTitle == "Publish site 501-9002")][0].databaseId // empty')
 
 
 if __name__ == "__main__":

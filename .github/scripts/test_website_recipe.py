@@ -213,32 +213,6 @@ class IntakeTest(unittest.TestCase):
         self.assertEqual((out_dir / "pr-title").read_text(encoding="utf-8"), "Add recipe: Add Orange Cranberry Sauce")
         self.assertEqual((out_dir / "pr-body.md").read_text(encoding="utf-8"), "Closes #999")
 
-    def test_main_marks_only_trusted_issue_authors_for_auto_publish(self):
-        result = {"title": "Add Recipe", "body": "Recipe draft\n\nCloses #501\n",
-                  "path": "docs/recipes/example.md"}
-        for login, expected in (("masonrecipes", "true"), ("mpbeihl", "true"),
-                                ("another-user", "false")):
-            with self.subTest(login=login):
-                submitted = issue_form()
-                submitted["number"] = 501
-                submitted["user"] = {"login": login}
-                issue_path = self.root / f"{login}-issue.json"
-                issue_path.write_text(json.dumps({"issue": submitted}), encoding="utf-8")
-                out_dir = self.root / login
-                env = {
-                    "GITHUB_EVENT_PATH": str(self.root / "workflow-dispatch.json"),
-                    "ISSUE_EVENT_PATH": str(issue_path),
-                    "INTAKE_OUT_DIR": str(out_dir),
-                    "RECIPE_DRAFT_URL": "https://example.test/draft",
-                    "RECIPE_DRAFT_TOKEN": "synthetic-token",
-                }
-                with mock.patch.dict(os.environ, env), mock.patch.object(wr, "process", return_value=result):
-                    wr.main()
-                self.assertEqual((out_dir / "auto-publish").read_text(encoding="utf-8"), expected)
-                self.assertEqual((out_dir / "recipe-path").read_text(encoding="utf-8"), result["path"])
-                body = (out_dir / "pr-body.md").read_text(encoding="utf-8")
-                self.assertEqual("Closes #501" in body, expected == "false")
-
     def test_issue_form_submission_creates_correct_category_draft_and_closes_issue(self):
         submitted = issue_form()
         result = self.run_intake(submitted, output(title="Orange Cranberry Sauce", category="Main Courses",

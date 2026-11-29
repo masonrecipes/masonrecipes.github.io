@@ -25,7 +25,6 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import link_import  # noqa: E402
 import recipe_style  # noqa: E402
-from recipe_publishing import trusted_issue_author  # noqa: E402
 from create_recipe import sanitize_filename  # noqa: E402
 from update_mkdocs import add_recipe_to_nav  # noqa: E402
 
@@ -615,20 +614,13 @@ def main():
         draft_url = os.environ["RECIPE_DRAFT_URL"]
         token = os.environ["RECIPE_DRAFT_TOKEN"]
         result = process(issue, lambda fields: call_model(fields, draft_url, token))
-        auto_publish = trusted_issue_author(issue)
     except IntakeError as error:
         (out_dir / "failure-reason").write_text(str(error), encoding="utf-8")
         (out_dir / "failure-site").write_text(error.site, encoding="utf-8")
         print(f"Intake failed: {error}", file=sys.stderr)
         sys.exit(1)
-    # Store generated title and body text as files; only the policy boolean reaches workflow output.
     (out_dir / "pr-title").write_text(f"Add recipe: {result['title']}", encoding="utf-8")
-    body = result["body"]
-    if auto_publish:
-        body = body.replace(f"\nCloses #{issue['number']}\n", "\n")
-    (out_dir / "pr-body.md").write_text(body, encoding="utf-8")
-    (out_dir / "auto-publish").write_text("true" if auto_publish else "false", encoding="utf-8")
-    (out_dir / "recipe-path").write_text(result["path"], encoding="utf-8")
+    (out_dir / "pr-body.md").write_text(result["body"], encoding="utf-8")
     print(f"Created {result['path']}")
 
 

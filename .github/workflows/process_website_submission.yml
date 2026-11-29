@@ -45,6 +45,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Load submission issue
@@ -57,68 +59,34 @@ jobs:
           jq --exit-status '(.state == "open") and any(.labels[]; .name == "recipe-submission")' "$issue_path" > /dev/null
           jq -c '{issue: .}' "$issue_path" > "$ISSUE_EVENT_PATH"
 
-      - name: Find an existing recipe pull request
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Find prior submission output
         id: existing
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
         run: |
-          if ! gh api "repos/${GITHUB_REPOSITORY}/branches/${BRANCH}" --silent 2>/dev/null; then
-            echo "branch_exists=false" >> "$GITHUB_OUTPUT"
-            echo "already_merged=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          pull_requests="$(gh pr list --head "$BRANCH" --state all --json url,baseRefName,state,mergedAt)"
-          if [[ "$(jq length <<< "$pull_requests")" != 1 ]]; then
-            echo "Expected one existing recipe pull request for ${BRANCH}." >&2
-            exit 1
-          fi
-          pr_url="$(jq --raw-output '.[0].url' <<< "$pull_requests")"
-          pr_base="$(jq --raw-output '.[0].baseRefName' <<< "$pull_requests")"
-          pr_state="$(jq --raw-output '.[0].state' <<< "$pull_requests")"
-          merged_at="$(jq --raw-output '.[0].mergedAt // empty' <<< "$pull_requests")"
-          if [[ "$pr_base" != "$BASE_BRANCH" ]]; then
-            echo "Existing recipe pull request targets ${pr_base}, expected ${BASE_BRANCH}." >&2
-            exit 1
-          fi
-          if [[ -n "$merged_at" ]]; then
-            trusted="$(python .github/scripts/recipe_publishing.py "$ISSUE_EVENT_PATH")"
-            if [[ "$trusted" != true ]]; then
-              echo "Only a trusted issue author can resume a merged recipe publication." >&2
-              exit 1
+          auto_publish="$(python .github/scripts/recipe_publishing.py "$ISSUE_EVENT_PATH")"
+          echo "auto_publish=${auto_publish}" >> "$GITHUB_OUTPUT"
+          if [[ "$auto_publish" == true ]]; then
+            recipe_commit="$(git log --format=%H --max-count=1 --grep="^Recipe-Submission: #${ISSUE_NUMBER}$" HEAD)"
+            if [[ -n "$recipe_commit" ]]; then
+              echo "recipe_commit=${recipe_commit}" >> "$GITHUB_OUTPUT"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
             fi
-            echo "already_merged=true" >> "$GITHUB_OUTPUT"
-          else
-            if [[ "$pr_state" != OPEN ]]; then
-              echo "The existing recipe pull request is closed without a merge." >&2
-              exit 1
-            fi
-            echo "already_merged=false" >> "$GITHUB_OUTPUT"
+          elif gh api "repos/${GITHUB_REPOSITORY}/branches/${BRANCH}" --silent 2>/dev/null; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
-          echo "branch_exists=true" >> "$GITHUB_OUTPUT"
-          echo "pr_url=${pr_url}" >> "$GITHUB_OUTPUT"
-
-      - name: Check out recipe branch
-        if: steps.existing.outputs.already_merged != 'true'
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.existing.outputs.branch_exists == 'true' && env.BRANCH || env.BASE_BRANCH }}
-          path: recipe-branch
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Set up Python
-        if: steps.existing.outputs.already_merged != 'true'
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
 
       # No GitHub token in this step. The normalized issue is read from $ISSUE_EVENT_PATH.
       # The OIDC token proves to the Worker that this is the recipes repository's main
       # branch; it is short-lived and minted only for the Worker's audience.
       - name: Draft recipe with the model
-        id: draft
-        if: steps.existing.outputs.already_merged != 'true'
+        if: steps.existing.outputs.skip != 'true'
         env:
           RECIPE_DRAFT_URL: https://mason-recipe-submissions.david-beihl.workers.dev/draft
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
@@ -131,69 +99,61 @@ jobs:
           echo "::add-mask::${RECIPE_DRAFT_TOKEN}"
           export RECIPE_DRAFT_TOKEN
           python .github/scripts/website_recipe.py
-          echo "auto_publish=$(cat "${INTAKE_OUT_DIR}/auto-publish")" >> "$GITHUB_OUTPUT"
 
       - name: Build site
-        if: steps.existing.outputs.already_merged != 'true'
+        if: steps.existing.outputs.skip != 'true'
         run: |
           pip install -r requirements.txt
           zensical build --clean
 
-      - name: Create or update recipe pull request
-        id: pull-request
-        if: steps.existing.outputs.already_merged != 'true'
+      - name: Commit generated recipe
+        id: commit
+        if: steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
-          BRANCH_EXISTS: ${{ steps.existing.outputs.branch_exists }}
-          EXISTING_PR_URL: ${{ steps.existing.outputs.pr_url }}
-          AUTO_PUBLISH: ${{ steps.draft.outputs.auto_publish }}
-          RECIPE_PATH_FILE: ${{ runner.temp }}/intake/recipe-path
+          AUTO_PUBLISH: ${{ steps.existing.outputs.auto_publish }}
         run: |
           gh auth setup-git
-          pr_repo="${GITHUB_WORKSPACE}/recipe-branch"
-          if [[ "$BRANCH_EXISTS" != true ]]; then
-            git -C "$pr_repo" switch --create "$BRANCH"
-          fi
-          git -C "$pr_repo" config user.name "github-actions[bot]"
-          git -C "$pr_repo" config user.email "41898233+github-actions[bot]@users.noreply.github.com"
-          python .github/scripts/update_recipe_branch.py \
-            --branch-dir "$pr_repo" \
-            --source-dir "$GITHUB_WORKSPACE" \
-            --base-ref "origin/${BASE_BRANCH}" \
-            --recipe-path-file "$RECIPE_PATH_FILE"
-          if ! git -C "$pr_repo" diff --cached --quiet; then
-            git -C "$pr_repo" commit --file "${INTAKE_OUT_DIR}/pr-title"
-          fi
-          git -C "$pr_repo" push origin "HEAD:${BRANCH}"
-          if [[ "$BRANCH_EXISTS" == true ]]; then
-            pr_url="$EXISTING_PR_URL"
-            gh pr edit "$pr_url" --title "$(cat "${INTAKE_OUT_DIR}/pr-title")" \
-              --body-file "${INTAKE_OUT_DIR}/pr-body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
+          git add -- docs/recipes mkdocs.yml docs/authors.md
+          if [[ "$AUTO_PUBLISH" == true ]]; then
+            git commit --file "${INTAKE_OUT_DIR}/pr-title" --trailer "Recipe-Submission: #${ISSUE_NUMBER}"
+            git push origin HEAD:main
+            echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           else
-            pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
-              --title "$(cat "${INTAKE_OUT_DIR}/pr-title")" \
-              --body-file "${INTAKE_OUT_DIR}/pr-body.md")"
-          fi
-          echo "url=${pr_url}" >> "$GITHUB_OUTPUT"
-          if [[ "$AUTO_PUBLISH" != true ]]; then
-            gh issue comment "$ISSUE_NUMBER" --body "A draft recipe page is ready for review: ${pr_url}"
+            git switch --create "$BRANCH"
+            git commit --file "${INTAKE_OUT_DIR}/pr-title"
+            git push origin "$BRANCH"
           fi
 
-      - name: Resume trusted recipe publication
-        id: merged
-        if: steps.existing.outputs.already_merged == 'true'
-        run: echo "auto_publish=true" >> "$GITHUB_OUTPUT"
-
-      - name: Publish trusted recipe
-        if: steps.draft.outputs.auto_publish == 'true' || steps.merged.outputs.auto_publish == 'true'
+      - name: Open review-only pull request
+        if: steps.existing.outputs.auto_publish != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_URL: ${{ steps.pull-request.outputs.url || steps.existing.outputs.pr_url }}
-          ALREADY_MERGED: ${{ steps.existing.outputs.already_merged }}
+          INTAKE_OUT_DIR: ${{ runner.temp }}/intake
+        run: |
+          pr_url="$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state all --json url --jq '.[0].url // empty')"
+          if [[ -z "$pr_url" ]]; then
+            if [[ -f "${INTAKE_OUT_DIR}/pr-body.md" ]]; then
+              pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
+                --title "$(cat "${INTAKE_OUT_DIR}/pr-title")" \
+                --body-file "${INTAKE_OUT_DIR}/pr-body.md")"
+            else
+              pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
+                --title "Add recipe from submission #${ISSUE_NUMBER}" \
+                --body "Recipe draft for review. Closes #${ISSUE_NUMBER}.")"
+            fi
+          fi
+          gh issue comment "$ISSUE_NUMBER" --body "A draft recipe page is ready for review: ${pr_url}"
+
+      - name: Publish trusted recipe
+        if: steps.existing.outputs.auto_publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RECIPE_COMMIT: ${{ steps.commit.outputs.recipe_commit || steps.existing.outputs.recipe_commit }}
           PUBLISH_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-          ISSUE_NUMBER: ${{ env.ISSUE_NUMBER }}
-          RECIPE_BRANCH: ${{ env.BRANCH }}
         run: bash .github/scripts/auto_publish_recipe.sh
 
       - name: Comment on failure
@@ -201,7 +161,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
-          PR_URL: ${{ steps.pull-request.outputs.url || steps.existing.outputs.pr_url }}
         run: |
           marker="<!-- website-recipe-intake-failed -->"
           # ponytail: one failure comment per issue; a re-label retry that fails again
@@ -221,10 +180,8 @@ jobs:
             message="We could not read the ingredients and steps from the linked page (reason: \`${reason}\`), so no draft was opened. Please add the ingredients and recipe steps as text in a comment here, or send the recipe again through the website with them filled in. This submission stays open for manual formatting."
           elif [[ "$reason" == draft-endpoint-unavailable ]]; then
             message="The recipe drafting Worker did not recognize its protected \`/draft\` endpoint, so no model request was made. Redeploy the Worker, then remove and re-add the \`recipe-submission\` label to retry. This submission stays open for manual formatting."
-          elif [[ -n "$PR_URL" ]]; then
-            message="The recipe draft is ready, but automatic publishing stopped before the site update finished. PR: ${PR_URL}. This issue stays open."
           else
-            message="The automatic recipe draft could not be created (reason: \`${reason:-workflow-error}\`). This submission stays open for manual formatting. To retry, remove and re-add the \`recipe-submission\` label."
+            message="Automatic recipe publication stopped (reason: \`${reason:-workflow-error}\`). This submission stays open for manual formatting. To retry, remove and re-add the \`recipe-submission\` label."
           fi
           gh issue comment "$ISSUE_NUMBER" --body "${marker}
           ${message}
