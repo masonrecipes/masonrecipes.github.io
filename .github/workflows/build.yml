@@ -1,40 +1,67 @@
 name: Build and Deploy Zensical
 
+run-name: Publish site ${{ inputs.publish_id || github.sha }}
+
 on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      publish_id:
+        description: Recipe publication run identifier
+        required: false
+        type: string
+
+concurrency:
+  group: pages-deployment
+  queue: max
+  cancel-in-progress: false
 
 permissions:
   contents: write
+  deployments: read
+  pages: write
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      # Alpha releases land every few days: bump this deliberately, never float it.
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Check recipe style
-        run: scripts/format-recipes.sh --check
-
-      - name: Build documentation
-        run: zensical build --clean
-
-      - name: Create .nojekyll
-        run: touch ./site/.nojekyll
+      - name: Build current site snapshot
+        run: |
+          while true; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            pip install -r requirements.txt
+            scripts/format-recipes.sh --check
+            zensical build --clean
+            touch ./site/.nojekyll
+            git fetch origin main
+            if [[ "$(git rev-parse HEAD)" == "$(git rev-parse FETCH_HEAD)" ]]; then
+              break
+            fi
+            echo "Main changed during the build; rebuilding the latest snapshot."
+          done
 
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./site
           force_orphan: true
+
+      - name: Wait for Pages deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/wait_for_pages_deployment.sh

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn a website or GitHub issue-form submission into a recipe page for review.
+Turn a website or GitHub issue-form submission into a recipe page for publication or review.
 
 The model returns recipe text and a category through a strict JSON schema. It runs
 behind the submission Worker's /draft endpoint
@@ -185,19 +185,17 @@ def import_link(fields, fetch):
 
 # --- Deterministic checks of optional fields -----------------------------------
 
-NAME_RE = re.compile(r"[^\W\d_]+(?:[ .'\-]{1,2}[^\W\d_]+)*\.?")
+NAME_RE = re.compile(r"[^\W\d_]+(?:(?:[ .'-]{1,2}|\s*&\s*)[^\W\d_]+)*\.?")
 
 
-def clean_submitter(raw, warnings):
+def clean_contributor(raw, warnings):
     """Return a publishable contributor name, or None when absent or unsafe."""
     name = " ".join((raw or "").split())
     if not name or name.lower() == "not provided":
         return None
-    # ponytail: conservative charset keeps the name safe in YAML, tags and the
-    # Authors include list; widen it only if real names get rejected.
     if len(name) > MAX_LENGTHS["Submitted By"] or not NAME_RE.fullmatch(name):
         warnings.append(
-            "The submitted name contains characters the site cannot publish safely, "
+            "The submitted contributor name contains characters the site cannot publish safely, "
             "so attribution was left out. Check the issue and credit by hand if wanted."
         )
         return None
@@ -450,9 +448,9 @@ def render_recipe(recipe, submitter, source, recipe_author=None, prep_time=None,
     _, category_tags = CATEGORIES[recipe["category"]]
     lines = ["---", "tags:"]
     lines += [f"  - {tag}" for tag in category_tags]
-    if submitter:
-        lines.append(f"  - {yaml_str('By ' + submitter)}")
     author = recipe_author or submitter
+    if author:
+        lines.append(f"  - {yaml_str('By ' + author)}")
     lines.append(f"author: {yaml_str(author)}" if author else "author:")
     lines.append(f"source: {yaml_str(source)}" if source else "source:")
     if prep_time:
@@ -565,8 +563,8 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
     root = Path(root)
     fields = parse_issue(issue.get("title"), issue.get("body"))
     warnings, review_notes = [], []
-    submitter = clean_submitter(fields.get("Submitted By"), warnings)
-    recipe_author = clean_submitter(fields.get("Recipe Author"), warnings)
+    submitter = clean_contributor(fields.get("Submitted By"), warnings)
+    recipe_author = clean_contributor(fields.get("Recipe Author"), warnings)
     source = check_source(fields.get("Source link"), warnings, review_notes)
     imported = None
     if not (fields["Ingredients"] and fields["Recipe"]):
@@ -595,12 +593,13 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         fields.get("Prep Time"), fields.get("Cook Time")), encoding="utf-8")
 
     add_recipe_to_nav(str(root / "mkdocs.yml"), filename, nav_title(title), recipe["category"], folder)
-    author_is_new = bool(submitter) and add_author(root / "docs/authors.md", submitter)
+    author = recipe_author or submitter
+    author_is_new = bool(author) and add_author(root / "docs/authors.md", author)
 
     return {
         "title": title,
         "path": relative,
-        "body": pr_body(issue["number"], recipe, relative, submitter,
+        "body": pr_body(issue["number"], recipe, relative, author,
                         author_is_new, source, warnings, review_notes, imported),
     }
 
@@ -609,7 +608,8 @@ def main():
     out_dir = Path(os.environ["INTAKE_OUT_DIR"])
     out_dir.mkdir(parents=True, exist_ok=True)
     try:
-        with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+        event_path = os.environ.get("ISSUE_EVENT_PATH") or os.environ["GITHUB_EVENT_PATH"]
+        with open(event_path, encoding="utf-8") as f:
             issue = json.load(f)["issue"]
         draft_url = os.environ["RECIPE_DRAFT_URL"]
         token = os.environ["RECIPE_DRAFT_TOKEN"]
@@ -619,7 +619,6 @@ def main():
         (out_dir / "failure-site").write_text(error.site, encoding="utf-8")
         print(f"Intake failed: {error}", file=sys.stderr)
         sys.exit(1)
-    # Untrusted-derived text goes to files, never to GITHUB_OUTPUT or the shell.
     (out_dir / "pr-title").write_text(f"Add recipe: {result['title']}", encoding="utf-8")
     (out_dir / "pr-body.md").write_text(result["body"], encoding="utf-8")
     print(f"Created {result['path']}")
