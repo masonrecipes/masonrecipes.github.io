@@ -33,6 +33,7 @@ jobs:
     permissions:
       contents: write
       actions: write
+      checks: write
       id-token: write
       issues: write
       pull-requests: write
@@ -85,6 +86,9 @@ jobs:
             if [[ -n "$recipe_commit" ]]; then
               echo "recipe_commit=${recipe_commit}" >> "$GITHUB_OUTPUT"
               echo "skip=true" >> "$GITHUB_OUTPUT"
+            elif gh api "repos/${GITHUB_REPOSITORY}/branches/${BRANCH}" > "${RUNNER_TEMP}/existing-branch.json" 2>/dev/null; then
+              echo "recipe_commit=$(jq --raw-output '.commit.sha' "${RUNNER_TEMP}/existing-branch.json")" >> "$GITHUB_OUTPUT"
+              echo "reuse_branch=true" >> "$GITHUB_OUTPUT"
             fi
           elif gh api "repos/${GITHUB_REPOSITORY}/branches/${BRANCH}" --silent 2>/dev/null; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -94,7 +98,7 @@ jobs:
       # The OIDC token proves to the Worker that this is the recipes repository's main
       # branch; it is short-lived and minted only for the Worker's audience.
       - name: Draft recipe with the model
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true' && steps.existing.outputs.reuse_branch != 'true'
         env:
           RECIPE_DRAFT_URL: https://mason-recipe-submissions.david-beihl.workers.dev/draft
           ISSUE_EVENT_PATH: ${{ runner.temp }}/issue-event.json
@@ -108,15 +112,18 @@ jobs:
           export RECIPE_DRAFT_TOKEN
           python .github/scripts/website_recipe.py
 
-      - name: Build site
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+      - name: Check out existing recipe branch
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.reuse_branch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          pip install -r requirements.txt
-          zensical build --clean
+          gh auth setup-git
+          git fetch origin "$BRANCH"
+          git switch --create "$BRANCH" --track "origin/$BRANCH"
 
       - name: Commit generated recipe
         id: commit
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true' && steps.existing.outputs.reuse_branch != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
@@ -126,32 +133,48 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
           git add -- docs/recipes mkdocs.yml docs/authors.md
+          git switch --create "$BRANCH"
           if [[ "$AUTO_PUBLISH" == true ]]; then
-            base_sha="$(git rev-parse HEAD)"
             git commit --file "${INTAKE_OUT_DIR}/pr-title" --trailer "Recipe-Submission: #${ISSUE_NUMBER}"
-            if ! git push origin HEAD:main; then
-              git fetch origin main
-              if [[ "$(git rev-parse FETCH_HEAD)" == "$base_sha" ]]; then
-                exit 1
-              fi
-              gh workflow run process_website_submission.yml --ref main --field "issue_number=${ISSUE_NUMBER}"
-              echo "retry=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-            echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           else
-            git switch --create "$BRANCH"
             git commit --file "${INTAKE_OUT_DIR}/pr-title"
-            git push origin "$BRANCH"
           fi
+          git push origin "$BRANCH"
+          echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Open review-only pull request
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish != 'true'
+      - name: Refresh recipe branch
+        id: refresh
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898233+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge --no-edit origin/main
+          git push origin "$BRANCH"
+          echo "recipe_commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Build recipe branch
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
+        run: |
+          pip install -r requirements.txt
+          scripts/format-recipes.sh --check
+          zensical build --clean
+
+      - name: Run trusted publisher tests
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true' && steps.existing.outputs.auto_publish == 'true'
+        run: python3 evals/run.py
+
+      - name: Open recipe pull request
+        id: pull-request
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           INTAKE_OUT_DIR: ${{ runner.temp }}/intake
         run: |
-          pr_url="$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state all --json url --jq '.[0].url // empty')"
+          pr_url="$(gh pr list --head "$BRANCH" --base "$BASE_BRANCH" --state open --json url --jq '.[0].url // empty')"
           if [[ -z "$pr_url" ]]; then
             if [[ -f "${INTAKE_OUT_DIR}/pr-body.md" ]]; then
               pr_url="$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" \
@@ -163,13 +186,25 @@ jobs:
                 --body "Recipe draft for review. Closes #${ISSUE_NUMBER}.")"
             fi
           fi
+          echo "number=$(gh pr view "$pr_url" --json number --jq .number)" >> "$GITHUB_OUTPUT"
+          echo "url=${pr_url}" >> "$GITHUB_OUTPUT"
+
+      - name: Comment on review-only submission
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ steps.pull-request.outputs.url }}
+        run: |
+          pr_url="$PR_URL"
           gh issue comment "$ISSUE_NUMBER" --body "A draft recipe page is ready for review: ${pr_url}"
 
       - name: Publish trusted recipe
-        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish == 'true' && steps.commit.outputs.retry != 'true'
+        if: steps.submission.outputs.skip != 'true' && steps.existing.outputs.auto_publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RECIPE_COMMIT: ${{ steps.commit.outputs.recipe_commit || steps.existing.outputs.recipe_commit }}
+          RECIPE_COMMIT: ${{ steps.refresh.outputs.recipe_commit || steps.commit.outputs.recipe_commit || steps.existing.outputs.recipe_commit }}
+          PULL_REQUEST_NUMBER: ${{ steps.pull-request.outputs.number }}
+          ALREADY_MERGED: ${{ steps.existing.outputs.skip }}
           PUBLISH_ID: ${{ github.run_id }}-${{ github.run_attempt }}
         run: bash .github/scripts/auto_publish_recipe.sh
 
