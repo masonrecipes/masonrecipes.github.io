@@ -37,6 +37,7 @@ build/
 
 # Node.js
 node_modules/
+submit-worker/.wrangler/
 
 # Temporary files
 *.tmp
