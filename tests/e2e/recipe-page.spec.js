@@ -14,6 +14,7 @@ test("a family member can read a recipe page", async ({ page }) => {
 });
 
 test("a family member can read the nutrition table and ingredient breakdown", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/recipes/breakfast/e2e_nutrition_sample/");
 
   await expect(page.getByRole("heading", { level: 2, name: "Nutrition (estimated, 2 servings)" })).toBeVisible();
@@ -23,4 +24,21 @@ test("a family member can read the nutrition table and ingredient breakdown", as
   await page.getByText("Ingredient breakdown").click();
   await expect(page.getByRole("row", { name: "2 lb ground beef 243 kcal 30.3 g 12.3 g 0 g" })).toBeVisible();
   await expect(page.getByRole("row", { name: "1 can beans (15 oz) 137 kcal 7.2 g 0.5 g 23.6 g" })).toBeVisible();
+
+  const nutritionTables = page.locator([
+    ".md-typeset h2[id^=nutrition] ~ .md-typeset__scrollwrap table:not([class])",
+    ".md-typeset h2[id^=nutrition] ~ details table:not([class])",
+    ".md-typeset h2[id^=nutrition] ~ .md-typeset__table table:not([class])",
+  ].join(", "));
+  await expect(nutritionTables).toHaveCount(2);
+  for (const table of await nutritionTables.all()) {
+    const { scrollWidth, clientWidth } = await table.evaluate((element) => {
+      const scrollContainer = element.closest(".md-typeset__scrollwrap");
+      return {
+        scrollWidth: scrollContainer.scrollWidth,
+        clientWidth: scrollContainer.clientWidth,
+      };
+    });
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+  }
 });

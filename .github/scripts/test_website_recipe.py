@@ -198,6 +198,20 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("| 1 can beans (15 oz) | 137 kcal | 7.2 g | 0.5 g | 23.6 g |", page)
         self.assertIn("Nutrition values and servings are estimates based on typical ingredient values and portions.", page)
 
+    def test_single_serving_nutrition_uses_singular_heading(self):
+        result = self.run_intake(issue(), output(nutrition={
+            "servings": 1,
+            "ingredients": [
+                {"calories": 100, "protein_g": 5, "fat_g": 2, "carbs_g": 10},
+                {"calories": 50, "protein_g": 1, "fat_g": 0, "carbs_g": 8},
+            ],
+        }))
+
+        page = self.page(result)
+
+        self.assertIn("## Nutrition (estimated, 1 serving)", page)
+        self.assertNotIn("## Nutrition (estimated, 1 servings)", page)
+
     def test_nutrition_preserves_zero_values(self):
         model = output(nutrition={
             "servings": 2,
