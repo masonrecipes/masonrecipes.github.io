@@ -472,6 +472,28 @@ describe("recipe draft endpoint", () => {
     }
   });
 
+  it("emits the recipe style and nutrition instructions through both draft modes", async () => {
+    for (const fromPage of [false, true]) {
+      const output = draftModelOutput(fromPage ? { ingredients: ["1 cup milk"] } : {});
+      const ai = aiReturning(completed(JSON.stringify(output)));
+      const body = { recipe_name: "Milk", ingredients: fromPage ? "" : "1 cup milk", recipe: "Stir.", notes: "Serves eight." };
+      if (fromPage) body.page_text = "Milk\n1 cup milk\nStir.\nServes eight.\nComment: serves two.";
+      const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+      assert.equal(response.status, 200);
+      const [, input] = ai.run.calls[0];
+      const instructions = input.input[0].content;
+      assert.equal(JSON.parse(input.input[1].content).notes, "Serves eight.");
+      assert.match(instructions, /and\/or/);
+      assert.match(instructions, fromPage ? /only the title, headnote and notes/ : /only the title, headnote, steps and notes/);
+      assert.match(instructions, fromPage ? /every ingredient line/ : /must never be output/);
+      assert.match(instructions, /one object for each ingredient\s+line/);
+      assert.match(instructions, /do not calculate whole-dish or per-serving totals/i);
+      assert.match(instructions, /copy the\s+selected recipe's stated yield verbatim/);
+      if (fromPage) assert.match(instructions, /copy every complete instruction sentence/);
+    }
+  });
+
   it("rejects tokens that are not a valid GitHub OIDC identity for this repository's main branch", async () => {
     const seconds = Math.floor(NOW / 1000);
     const unsigned = async (header) => {
@@ -615,6 +637,8 @@ describe("recipe draft endpoint", () => {
       "recipe name too long": JSON.stringify({ ...valid, recipe_name: "a".repeat(121) }),
       "ingredients too long": JSON.stringify({ ...valid, ingredients: "a".repeat(12_001) }),
       "page text too long": JSON.stringify({ ...valid, page_text: "a".repeat(40_001) }),
+      "notes too long": JSON.stringify({ ...valid, notes: "a".repeat(4_001) }),
+      "non-string notes": JSON.stringify({ ...valid, notes: 8 }),
       "string servings": JSON.stringify({ ...valid, servings: "8" }),
       "boolean servings": JSON.stringify({ ...valid, servings: true }),
       "fractional servings": JSON.stringify({ ...valid, servings: 1.5 }),
@@ -744,6 +768,30 @@ function fillEnvironment(overrides = {}) {
 }
 
 describe("fill from link endpoint", () => {
+  it("preserves the selected JSON-LD yield in the filled recipe text", async () => {
+    for (const recipeYield of [8, "eight servings", ["8", "8 servings"]]) {
+      const page = '<script type="application/ld+json">' + JSON.stringify({
+        "@type": "Recipe", name: "Milk", recipeIngredient: ["1 cup milk"],
+        recipeInstructions: "Stir.", recipeYield,
+      }) + '</script>';
+      const fetcher = webFetch({ pages: { [PAGE_URL]: () => html(page) } });
+      const response = await createWorker({ fetcher }).fetch(fillRequest(), fillEnvironment());
+
+      assert.equal(response.status, 200);
+      const expected = Array.isArray(recipeYield) ? recipeYield : [recipeYield];
+      assert.deepEqual((await response.json()).steps, ["Stir.", ...expected.map((value) => `Yield: ${value}`)]);
+    }
+  });
+
+  it("keeps the selected yield notes when the model fills from page text", async () => {
+    const fetcher = webFetch({ pages: { [PAGE_URL]: () => html("<p>Milk</p><p>1 cup milk</p><p>Stir.</p><p>Serves eight.</p>") } });
+    const ai = aiReturning(completed(JSON.stringify(fillModelOutput({ notes: ["Serves eight."] }))));
+    const response = await createWorker({ fetcher }).fetch(fillRequest(), fillEnvironment({ AI: ai }));
+
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).steps, ["Brown the beef.", "Add beans and simmer 30 minutes.", "Serves eight."]);
+  });
+
   it("fills ingredients and steps from the page's schema.org Recipe without the model", async () => {
     const env = fillEnvironment();
     const response = await createWorker({ fetcher: webFetch() }).fetch(fillRequest(), env);
@@ -764,6 +812,7 @@ describe("fill from link endpoint", () => {
         "Heat oven to 375°F.",
         "Beat butter and eggs, then stir in flour, soda and salt.",
         "Fold in chips and bake 10 minutes.",
+        "Yield: 24 cookies",
       ],
     });
     assert.equal(env.AI.run.calls.length, 0);

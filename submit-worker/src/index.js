@@ -297,7 +297,7 @@ function isDraftRecipe(value, schema = DRAFT_SCHEMA) {
 }
 
 // Mirrors MAX_LENGTHS here and MAX_PAGE_TEXT in .github/scripts/link_import.py.
-const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000 };
+const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000, notes: 4_000 };
 
 // The draft request is untrusted recipe text: exactly the known string fields, capped.
 function isDraftRequest(data) {
@@ -369,6 +369,7 @@ async function draftRecipe(request, env) {
       ...(!fromPage ? { ingredients: data.ingredients } : {}),
       recipe: data.recipe,
       ...(data.page_text ? { page_text: data.page_text } : {}),
+      ...(data.notes ? { notes: data.notes } : {}),
       ...(data.servings !== undefined ? { servings: data.servings } : {}),
     };
     // Ingredients come from the submission; only a page-text-only import asks the model to copy them.
@@ -470,7 +471,12 @@ function recipeFromJsonLd(page) {
     const raw = recipe.recipeIngredient ?? [];
     const ingredients = (Array.isArray(raw) ? raw : [raw]).map(plain).filter(Boolean);
     const steps = flattenSteps(recipe.recipeInstructions, []);
-    if (ingredients.length && steps.length) return { title: plain(recipe.name), ingredients, steps };
+    if (ingredients.length && steps.length) {
+      const yields = Array.isArray(recipe.recipeYield) ? recipe.recipeYield : [recipe.recipeYield];
+      steps.push(...yields.filter((value) => typeof value === "string" || typeof value === "number")
+        .map((value) => plain(String(value))).filter(Boolean).map((value) => `Yield: ${value}`));
+      return { title: plain(recipe.name), ingredients, steps };
+    }
   }
   return null;
 }
@@ -668,7 +674,7 @@ async function readRecipe(payload, env, fetcher) {
     recipe: "",
     page_text: visibleText(page),
   });
-  return { title: recipe.title, ingredients: flattenGroups(recipe.ingredient_groups), steps: recipe.steps };
+  return { title: recipe.title, ingredients: flattenGroups(recipe.ingredient_groups), steps: [...recipe.steps, ...recipe.notes] };
 }
 
 async function fillFromLink(request, payload, origin, env, fetcher) {

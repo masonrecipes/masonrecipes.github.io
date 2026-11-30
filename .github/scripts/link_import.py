@@ -328,7 +328,7 @@ def _steps(value, out, depth=0):
 
 
 def recipe_from_json_ld(page):
-    """Return (ingredients, steps) text from the page's Recipe JSON-LD, or None."""
+    """Return (ingredients, steps, yield context) from the selected Recipe, or None."""
     for block in parse_page(page).json_ld:
         try:
             recipe = find_recipe(json.loads(block))
@@ -342,7 +342,11 @@ def recipe_from_json_ld(page):
         steps = []
         _steps(recipe.get("recipeInstructions"), steps)
         if ingredients and steps:
-            return "\n".join(ingredients), "\n".join(steps)
+            raw_yield = recipe.get("recipeYield", [])
+            yields = raw_yield if isinstance(raw_yield, list) else [raw_yield]
+            yield_context = ["Yield: " + plain(format(value, "g") if isinstance(value, float) else str(value)) for value in yields
+                             if isinstance(value, (str, int, float)) and not isinstance(value, bool) and plain(str(value))]
+            return "\n".join(ingredients), "\n".join(steps), "\n".join(yield_context)
     return None
 
 

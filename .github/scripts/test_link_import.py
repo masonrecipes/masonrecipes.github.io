@@ -201,7 +201,7 @@ class JsonLdTest(unittest.TestCase):
             with self.subTest(instructions=instructions):
                 page = ld_page('{"@type": "Recipe", "recipeIngredient": "1 egg", '
                                f'"recipeInstructions": {instructions}}}')
-                self.assertEqual(li.recipe_from_json_ld(page), ("1 egg", "Crack the egg.\nFry 2 minutes."))
+                self.assertEqual(li.recipe_from_json_ld(page), ("1 egg", "Crack the egg.\nFry 2 minutes.", ""))
 
     def test_visible_text_is_capped(self):
         text = li.visible_text("<p>" + "word " * 20_000 + "</p>")
