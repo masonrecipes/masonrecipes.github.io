@@ -99,4 +99,3 @@ Rules:
 }
 
 export const FILL_INSTRUCTIONS = fillInstructions(RECIPE_STYLE);
-
