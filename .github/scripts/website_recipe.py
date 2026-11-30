@@ -428,11 +428,10 @@ def nutrition_front_matter(nutrition):
 
 
 def render_nutrition(nutrition):
-    headers = ("Calories", "Protein", "Fat", "Carbs")
+    headers = ("Calories (kcal)", "Protein (g)", "Fat (g)", "Carbs (g)")
 
     def values(row):
-        return [nutrition_number(row[key], key)
-                + (" kcal" if key == "calories" else " g") for key in NUTRIENTS]
+        return [nutrition_number(row[key], key) for key in NUTRIENTS]
 
     def table(rows, first_heading, escape_labels=False):
         columns = [first_heading, *headers]

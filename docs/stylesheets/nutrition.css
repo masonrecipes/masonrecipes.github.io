@@ -1,8 +1,25 @@
-@media (max-width: 30em) {
-  .md-typeset h2[id^="nutrition"] ~ .md-typeset__scrollwrap table:not([class]) :is(th, td),
-  .md-typeset h2[id^="nutrition"] ~ details table:not([class]) :is(th, td),
-  .md-typeset h2[id^="nutrition"] ~ .md-typeset__table table:not([class]) :is(th, td) {
+@media (max-width: 767px) {
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap table:not([class]) :is(th, td),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__table table:not([class]) :is(th, td),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) :is(th, td),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__scrollwrap table:not([class]) :is(th, td),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__table table:not([class]) :is(th, td) {
     min-width: 0;
-    padding: 0.5em 0.15em;
+    padding: 0.5em 0.3em;
+  }
+
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap table:not([class]) td:not(:first-child),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__table table:not([class]) td:not(:first-child),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) td:not(:first-child),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__scrollwrap table:not([class]) td:not(:first-child),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__table table:not([class]) td:not(:first-child) {
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__scrollwrap table:not([class]),
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details .md-typeset__table table:not([class]) {
+    font-size: 0.75em;
   }
 }

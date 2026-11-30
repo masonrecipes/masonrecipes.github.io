@@ -23,11 +23,11 @@ test("nutrition tables fit from phone to small tablet widths without wrapping va
     expect.soft(headers.filter((value) => value === header)).toHaveLength(2);
   }
   const summaryRows = await page.locator(".md-typeset table").first().locator("tr").allTextContents();
-  expect.soft(summaryRows.join(" ")).toContain("Whole dish 2331 47.4 15.7 27.6");
+  expect.soft(summaryRows.join(" ").replace(/\s+/g, " ").trim()).toContain("Whole dish 2331 47.4 15.7 27.6");
 
   await page.getByText("Ingredient breakdown").click();
   const breakdownRows = await page.locator(".md-typeset table").last().locator("tr").allTextContents();
-  expect.soft(breakdownRows.join(" ")).toContain("1 cup slow-roasted tomato and roasted red pepper enchilada sauce, divided 1950 10 3 4");
+  expect.soft(breakdownRows.join(" ").replace(/\s+/g, " ").trim()).toContain("1 cup slow-roasted tomato and roasted red pepper enchilada sauce, divided 1950 10 3 4");
 
   const nutritionTables = page.locator([
     ".md-typeset h2[id^=nutrition] ~ .md-typeset__scrollwrap table:not([class])",
