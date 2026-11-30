@@ -17,6 +17,7 @@ NUTRIENTS = ("calories", "protein_g", "fat_g", "carbs_g")
 ingredients = [
     {"ingredient": "2 lb ground beef", "calories": "243.3", "protein_g": "30.25", "fat_g": "12.25", "carbs_g": "0"},
     {"ingredient": "1 can beans (15 oz)", "calories": "137.3", "protein_g": "7.15", "fat_g": "0.45", "carbs_g": "23.55"},
+    {"ingredient": "1 cup slow-roasted tomato and roasted red pepper enchilada sauce, divided", "calories": "1950", "protein_g": "10", "fat_g": "3", "carbs_g": "4"},
 ]
 ingredients = [{key: Decimal(value) if key in NUTRIENTS else value for key, value in row.items()}
                for row in ingredients]

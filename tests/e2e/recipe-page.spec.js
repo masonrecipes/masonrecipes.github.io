@@ -13,34 +13,81 @@ test("a family member can read a recipe page", async ({ page }) => {
   await expect(page.getByText("10 large eggs, beaten", { exact: true })).toBeVisible();
 });
 
-for (const width of [320, 390]) {
-  test(`a family member can read the nutrition table and ingredient breakdown at ${width}px`, async ({ page }) => {
+test("nutrition tables fit from phone to small tablet widths without wrapping values or styling later tables", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/recipes/breakfast/e2e_nutrition_sample/");
+
+  await expect(page.getByRole("heading", { level: 2, name: "Nutrition (estimated, 2 servings)" })).toBeVisible();
+  const headers = await page.locator(".md-typeset th").allTextContents();
+  for (const header of ["Calories (kcal)", "Protein (g)", "Fat (g)", "Carbs (g)"]) {
+    expect.soft(headers.filter((value) => value === header)).toHaveLength(2);
+  }
+  const summaryRows = await page.locator(".md-typeset table").first().locator("tr").allTextContents();
+  expect.soft(summaryRows.join(" ")).toContain("Whole dish 2331 47.4 15.7 27.6");
+
+  await page.getByText("Ingredient breakdown").click();
+  const breakdownRows = await page.locator(".md-typeset table").last().locator("tr").allTextContents();
+  expect.soft(breakdownRows.join(" ")).toContain("1 cup slow-roasted tomato and roasted red pepper enchilada sauce, divided 1950 10 3 4");
+
+  const nutritionTables = page.locator([
+    ".md-typeset h2[id^=nutrition] ~ .md-typeset__scrollwrap table:not([class])",
+    ".md-typeset h2[id^=nutrition] ~ details table:not([class])",
+    ".md-typeset h2[id^=nutrition] ~ .md-typeset__table table:not([class])",
+  ].join(", "));
+  const tables = await nutritionTables.all();
+  expect.soft(tables).toHaveLength(2);
+  const layoutFailures = [];
+  for (const width of [320, 360, 390, 481, 600]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/recipes/breakfast/e2e_nutrition_sample/");
-
-    await expect(page.getByRole("heading", { level: 2, name: "Nutrition (estimated, 2 servings)" })).toBeVisible();
-    await expect(page.getByRole("row", { name: "Per serving 190 kcal 18.7 g 6.4 g 11.8 g" })).toBeVisible();
-    await expect(page.getByRole("row", { name: "Whole dish 381 kcal 37.4 g 12.7 g 23.6 g" })).toBeVisible();
-
-    await page.getByText("Ingredient breakdown").click();
-    await expect(page.getByRole("row", { name: "2 lb ground beef 243 kcal 30.3 g 12.3 g 0 g" })).toBeVisible();
-    await expect(page.getByRole("row", { name: "1 can beans (15 oz) 137 kcal 7.2 g 0.5 g 23.6 g" })).toBeVisible();
-
-    const nutritionTables = page.locator([
-      ".md-typeset h2[id^=nutrition] ~ .md-typeset__scrollwrap table:not([class])",
-      ".md-typeset h2[id^=nutrition] ~ details table:not([class])",
-      ".md-typeset h2[id^=nutrition] ~ .md-typeset__table table:not([class])",
-    ].join(", "));
-    await expect(nutritionTables).toHaveCount(2);
-    for (const table of await nutritionTables.all()) {
-      const { scrollWidth, clientWidth } = await table.evaluate((element) => {
-        const scrollContainer = element.closest(".md-typeset__scrollwrap");
-        return {
-          scrollWidth: scrollContainer.scrollWidth,
-          clientWidth: scrollContainer.clientWidth,
-        };
-      });
-      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+    for (const table of tables) {
+      const { scrollWidth, clientWidth, valueCells } = await table.evaluate((element) => ({
+        scrollWidth: element.closest(".md-typeset__scrollwrap").scrollWidth,
+        clientWidth: element.closest(".md-typeset__scrollwrap").clientWidth,
+        valueCells: Array.from(element.querySelectorAll("tbody td:not(:first-child)"), (cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          return {
+            lineCount: range.getClientRects().length,
+            whiteSpace: getComputedStyle(cell).whiteSpace,
+          };
+        }),
+      }));
+      if (scrollWidth > clientWidth) layoutFailures.push(`table overflow at ${width}px: ${scrollWidth}/${clientWidth}`);
+      for (const cell of valueCells) {
+        if (cell.lineCount !== 1) layoutFailures.push(`value cell wraps at ${width}px`);
+        if (cell.whiteSpace !== "nowrap") layoutFailures.push(`value cell does not use nowrap at ${width}px`);
+      }
     }
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const { beforePadding, laterPadding } = await page.evaluate(() => {
+    const article = document.querySelector("article.md-typeset");
+    const nutritionHeading = article.querySelector("h2[id^=nutrition]");
+    const makeTable = () => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "md-typeset__scrollwrap";
+      const table = document.createElement("table");
+      const cell = document.createElement("th");
+      cell.textContent = "Probe";
+      table.append(document.createElement("thead"));
+      table.tHead.append(document.createElement("tr"));
+      table.tHead.rows[0].append(cell);
+      wrapper.append(table);
+      return { wrapper, cell };
+    };
+    const before = makeTable();
+    article.insertBefore(before.wrapper, nutritionHeading);
+    const notes = document.createElement("h2");
+    notes.id = "notes";
+    notes.textContent = "Notes";
+    const later = makeTable();
+    article.append(notes, later.wrapper);
+    return {
+      beforePadding: getComputedStyle(before.cell).paddingLeft,
+      laterPadding: getComputedStyle(later.cell).paddingLeft,
+    };
   });
-}
+  if (laterPadding !== beforePadding) layoutFailures.push(`later Notes table padding differs: ${beforePadding} vs ${laterPadding}`);
+  expect.soft(layoutFailures).toEqual([]);
+});

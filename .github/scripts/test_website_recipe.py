@@ -192,10 +192,12 @@ class IntakeTest(unittest.TestCase):
         page = self.page(result)
 
         self.assertIn("## Nutrition (estimated, 2 servings)", page)
-        self.assertIn("| **Per serving** | 190 kcal | 18.7 g | 6.4 g | 11.8 g |", page)
-        self.assertIn("| Whole dish | 381 kcal | 37.4 g | 12.7 g | 23.6 g |", page)
-        self.assertIn("| 2 lb ground beef | 243 kcal | 30.3 g | 12.3 g | 0 g |", page)
-        self.assertIn("| 1 can beans (15 oz) | 137 kcal | 7.2 g | 0.5 g | 23.6 g |", page)
+        self.assertIn("| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |", page)
+        self.assertIn("| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |", page)
+        self.assertIn("| **Per serving** | 190 | 18.7 | 6.4 | 11.8 |", page)
+        self.assertIn("| Whole dish | 381 | 37.4 | 12.7 | 23.6 |", page)
+        self.assertIn("| 2 lb ground beef | 243 | 30.3 | 12.3 | 0 |", page)
+        self.assertIn("| 1 can beans (15 oz) | 137 | 7.2 | 0.5 | 23.6 |", page)
         self.assertIn("Nutrition values and servings are estimates based on typical ingredient values and portions.", page)
 
     def test_single_serving_nutrition_uses_singular_heading(self):
@@ -224,9 +226,9 @@ class IntakeTest(unittest.TestCase):
         result = self.run_intake(issue(), model)
         page = self.page(result)
 
-        self.assertIn("| **Per serving** | 50 kcal | 0 g | 0 g | 0 g |", page)
-        self.assertIn("| Whole dish | 100 kcal | 0 g | 0 g | 0 g |", page)
-        self.assertIn("| 2 lb ground beef | 0 kcal | 0 g | 0 g | 0 g |", page)
+        self.assertIn("| **Per serving** | 50 | 0 | 0 | 0 |", page)
+        self.assertIn("| Whole dish | 100 | 0 | 0 | 0 |", page)
+        self.assertIn("| 2 lb ground beef | 0 | 0 | 0 | 0 |", page)
         self.assertIn("      protein_g: 0", page)
 
     def test_nutrition_keeps_pipes_inside_ingredient_table_cells(self):
@@ -243,7 +245,7 @@ class IntakeTest(unittest.TestCase):
                     model["ingredients"] = ["1 cup milk | oat milk"]
                 result = wr.process(submitted, lambda fields: model, root=self.root,
                                     fetch=lambda url: "<html><body>1 cup milk | oat milk. Stir milk.</body></html>")
-                self.assertIn("| 1 cup milk \\| oat milk | 120 kcal | 3 g | 5 g | 16 g |", self.page(result))
+                self.assertIn("| 1 cup milk \\| oat milk | 120 | 3 | 5 | 16 |", self.page(result))
 
     def test_nutrition_rejects_null_for_each_ingredient_nutrient(self):
         for from_page in (False, True):
@@ -436,8 +438,8 @@ class IntakeTest(unittest.TestCase):
                         self.assertNotIn("servings", requests[0])
                     self.assertIn("  servings: 2", page)
                     self.assertIn("## Nutrition (estimated, 2 servings)", page)
-                    self.assertIn("| **Per serving** | 200 kcal | 12 g | 4 g | 16 g |", page)
-                    self.assertIn("| Whole dish | 400 kcal | 24 g | 8 g | 32 g |", page)
+                    self.assertIn("| **Per serving** | 200 | 12 | 4 | 16 |", page)
+                    self.assertIn("| Whole dish | 400 | 24 | 8 | 32 |", page)
 
     def test_ambiguous_or_invalid_yield_is_context_not_a_code_decision(self):
         for text in ("Serves 0. Bake 30 minutes.", "Serves 1001. Bake 30 minutes.",
@@ -461,7 +463,7 @@ class IntakeTest(unittest.TestCase):
                                      {"calories": 200, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
                                  ]}))
         self.assertIn("  servings: 2", self.page(result))
-        self.assertIn("| **Per serving** | 150 kcal | 0 g | 0 g | 0 g |", self.page(result))
+        self.assertIn("| **Per serving** | 150 | 0 | 0 | 0 |", self.page(result))
 
     def test_issue_form_submission_uses_recipe_drafting_intake(self):
         submitted = issue_form()
