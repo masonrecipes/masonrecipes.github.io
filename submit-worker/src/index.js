@@ -304,9 +304,7 @@ function isDraftRequest(data) {
   if (data === null || typeof data !== "object" || Array.isArray(data)) return false;
   const keys = Object.keys(data);
   if (!["recipe_name", "ingredients", "recipe"].every((key) => keys.includes(key))) return false;
-  return keys.every((key) => key === "servings"
-    ? Number.isInteger(data[key]) && data[key] >= 1 && data[key] <= 1000
-    : typeof data[key] === "string" && [...data[key]].length <= DRAFT_FIELD_LIMITS[key])
+  return keys.every((key) => typeof data[key] === "string" && [...data[key]].length <= DRAFT_FIELD_LIMITS[key])
     && data.recipe_name.trim() !== ""
     && [data.ingredients, data.recipe, data.page_text ?? ""].some((value) => value.trim() !== "");
 }
@@ -370,15 +368,13 @@ async function draftRecipe(request, env) {
       recipe: data.recipe,
       ...(data.page_text ? { page_text: data.page_text } : {}),
       ...(data.notes ? { notes: data.notes } : {}),
-      ...(data.servings !== undefined ? { servings: data.servings } : {}),
     };
     // Ingredients come from the submission; only a page-text-only import asks the model to copy them.
     const schema = fromPage ? PAGE_DRAFT_SCHEMA : DRAFT_SCHEMA;
     return Response.json(await askLuna(env, data, {
       instructions: fromPage ? PAGE_DRAFT_INSTRUCTIONS : DRAFT_INSTRUCTIONS,
       schema,
-      isValid: (value) => isDraftRecipe(value, schema)
-        && (data.servings === undefined || value.nutrition.servings === data.servings),
+      isValid: (value) => isDraftRecipe(value, schema),
       modelData,
     }));
   } catch (error) {

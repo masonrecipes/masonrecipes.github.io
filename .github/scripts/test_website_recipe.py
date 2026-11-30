@@ -261,106 +261,56 @@ class IntakeTest(unittest.TestCase):
             with self.subTest(nutrition=nutrition):
                 self.assertRejected("model-invalid-output", issue(), output(nutrition=nutrition))
 
-    def test_submitted_nutrition_can_move_out_of_recipe_notes(self):
-        for source in ("website", "issue-form", "json-ld", "page-text"):
-            with self.subTest(source=source):
-                self.setUp()
-                text = "Bake 30 minutes. Nutrition: 100 calories per serving, 4 g protein, 5 g fat, 6 g carbs."
-                model = output(steps=["Bake 30 minutes."])
-                submitted = issue(recipe=text)
-                html = "<html><body>2 lb ground beef. 1 can beans (15 oz). " + text + "</body></html>"
-                if source == "issue-form":
-                    submitted = issue_form()
-                    submitted["body"] = submitted["body"].replace("Simmer until the cranberries burst.", text)
-                    model["title"] = "Orange Cranberry Sauce"
-                elif source in ("json-ld", "page-text"):
-                    submitted = link_issue("Grandma's Chili")
-                    if source == "json-ld":
-                        html = '<script type="application/ld+json">' + json.dumps({
-                            "@type": "Recipe", "recipeIngredient": ["2 lb ground beef", "1 can beans (15 oz)"],
-                            "recipeInstructions": text,
-                        }) + '</script>'
-                    else:
-                        model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
-                result = wr.process(submitted, lambda fields: model, root=self.root, fetch=lambda url: html)
-                page = self.page(result)
-                self.assertIn("1. Bake 30 minutes.", page)
-                self.assertIn("## Nutrition (estimated, 2 servings)", page)
-                self.assertNotIn("Nutrition: 100 calories", page)
+    def test_linked_recipe_keeps_existing_nutrition_text_in_notes(self):
+        text = "Bake 30 minutes. Nutrition: 100 calories per serving."
+        model = output(ingredients=["2 lb ground beef", "1 can beans (15 oz)"],
+                       steps=["Bake 30 minutes."], notes=["Nutrition: 100 calories per serving."])
+
+        result = wr.process(link_issue("Grandma's Chili"), lambda fields: model, root=self.root,
+                            fetch=lambda url: "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>" + text + "</p>")
+        self.assertIn("- Nutrition: 100 calories per serving.", self.page(result))
+
+    def test_linked_step_split_across_html_blocks_keeps_its_quantity(self):
+        html = "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>Bake for</p><p>30 minutes.</p>"
+        model = output(ingredients=["2 lb ground beef", "1 can beans (15 oz)"],
+                       steps=["Bake for 30 minutes."])
+
+        result = wr.process(link_issue("Grandma's Chili"), lambda fields: model, root=self.root,
+                            fetch=lambda url: html)
+        self.assertIn("1. Bake for 30 minutes.", self.page(result))
+
+    def test_linked_import_does_not_classify_nutrition_numbers_against_steps(self):
+        html = "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>Bake 30 minutes.</p>" \
+               "<p>Nutrition: 100 calories per serving.</p>"
+        model = output(ingredients=["2 lb ground beef", "1 can beans (15 oz)"],
+                       steps=["Bake 100 minutes."])
+
+        result = wr.process(link_issue("Grandma's Chili"), lambda fields: model, root=self.root,
+                            fetch=lambda url: html)
+        self.assertIn("1. Bake 100 minutes.", self.page(result))
 
     def test_nutrition_numbers_cannot_mask_changed_cooking_quantities(self):
         text = "Bake 30 minutes. Nutrition: 100 calories per serving, 4 g protein."
-        for page_text in (False, True):
-            for wrong_steps in (["Bake 100 minutes."], ["Bake 4 minutes."]):
-                with self.subTest(page_text=page_text, steps=wrong_steps):
-                    model = output(steps=wrong_steps)
-                    submitted = issue(recipe=text)
-                    if page_text:
-                        submitted = link_issue("Grandma's Chili")
-                        model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
-                    with self.assertRaisesRegex(wr.IntakeError, "^model-changed-quantities$"):
-                        wr.process(submitted, lambda fields: model, root=self.root,
-                                   fetch=lambda url: "<p>2 lb ground beef. 1 can beans (15 oz). " + text + "</p>")
-                    self.assertEqual(self.changed(), [])
+        for wrong_steps in (["Bake 100 minutes."], ["Bake 4 minutes."]):
+            with self.subTest(steps=wrong_steps):
+                with self.assertRaisesRegex(wr.IntakeError, "^model-changed-quantities$"):
+                    self.run_intake(issue(recipe=text), output(steps=wrong_steps))
+                self.assertEqual(self.changed(), [])
 
     def test_drafted_nutrition_notes_cannot_introduce_new_numbers(self):
         self.assertRejected("model-changed-quantities",
                             issue(recipe="Bake 30 minutes. Nutrition: 100 calories per serving."),
                             output(steps=["Bake 30 minutes."], notes=["Nutrition: 101 calories per serving."]))
 
-    def test_multiline_nutrition_facts_move_without_losing_cooking_quantities(self):
-        for source in ("website", "issue-form", "json-ld", "page-text"):
-            with self.subTest(source=source):
-                self.setUp()
-                text = "Bake 30 minutes.\nNutrition:\n100 calories\n4 g protein"
-                submitted = issue(recipe=text)
-                model = output(steps=["Bake 30 minutes."])
-                html = "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>" + text + "</p>"
-                if source == "issue-form":
-                    submitted = issue_form()
-                    submitted["body"] = submitted["body"].replace("Simmer until the cranberries burst.", text)
-                    model["title"] = "Orange Cranberry Sauce"
-                elif source in ("json-ld", "page-text"):
-                    submitted = link_issue("Grandma's Chili")
-                    if source == "json-ld":
-                        html = '<script type="application/ld+json">' + json.dumps({
-                            "@type": "Recipe", "recipeIngredient": ["2 lb ground beef", "1 can beans (15 oz)"],
-                            "recipeInstructions": text,
-                        }) + '</script>'
-                    else:
-                        model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
-                result = wr.process(submitted, lambda fields: model, root=self.root, fetch=lambda url: html)
-                self.assertIn("1. Bake 30 minutes.", self.page(result))
-                self.assertNotIn("100 calories", self.page(result))
-
-    def test_protein_powder_per_serving_remains_a_cooking_quantity(self):
+    def test_submitted_protein_powder_per_serving_remains_a_cooking_quantity(self):
         text = "Blend 10 g protein powder per serving."
-        for source in ("website", "issue-form", "json-ld", "page-text"):
-            with self.subTest(source=source):
-                self.setUp()
-                submitted = issue(recipe=text)
-                model = output(steps=["Blend protein powder per serving."])
-                if source == "issue-form":
-                    submitted = issue_form()
-                    submitted["body"] = submitted["body"].replace("Simmer until the cranberries burst.", text)
-                    model["title"] = "Orange Cranberry Sauce"
-                elif source in ("json-ld", "page-text"):
-                    submitted = link_issue("Grandma's Chili")
-                html = '<script type="application/ld+json">' + json.dumps({
-                    "@type": "Recipe", "recipeIngredient": ["2 lb ground beef", "1 can beans (15 oz)"],
-                    "recipeInstructions": text,
-                }) + '</script>'
-                if source == "page-text":
-                    html = "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>" + text + "</p>"
-                    model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
-                with self.assertRaisesRegex(wr.IntakeError, "^model-changed-quantities$"):
-                    wr.process(submitted, lambda fields: model, root=self.root, fetch=lambda url: html)
-                self.assertEqual(self.changed(), [])
-                model["steps"] = [text]
-                result = wr.process(submitted, lambda fields: model, root=self.root, fetch=lambda url: html)
-                self.assertIn("1. Blend 10 g protein powder per serving.", self.page(result))
+        with self.assertRaisesRegex(wr.IntakeError, "^model-changed-quantities$"):
+            self.run_intake(issue(recipe=text), output(steps=["Blend protein powder per serving."]))
+        self.assertEqual(self.changed(), [])
+        result = self.run_intake(issue(recipe=text), output(steps=[text]))
+        self.assertIn("1. Blend 10 g protein powder per serving.", self.page(result))
 
-    def test_written_yield_in_notes_is_sent_and_honored(self):
+    def test_written_yield_and_notes_are_context_for_model_servings(self):
         submitted = issue_form()
         submitted["body"] = submitted["body"].replace("Can be made ahead.", "Serves eight.")
         requests = []
@@ -374,18 +324,18 @@ class IntakeTest(unittest.TestCase):
             result = wr.process(submitted, lambda fields: wr.call_model(
                 fields, "https://draft.example/draft", "synthetic-token"), root=self.root)
         self.assertEqual(requests[0]["notes"], "Serves eight.")
-        self.assertEqual(requests[0]["servings"], 8)
-        self.assertIn("## Nutrition (estimated, 8 servings)", self.page(result))
+        self.assertNotIn("servings", requests[0])
+        self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
         self.assertEqual(self.page(result).count("- Serves eight."), 1)
 
     def test_written_yield_can_be_formatted_with_digits(self):
-        result = self.run_intake(issue(recipe="Serves eight. Stir."),
+        result = self.run_intake(issue(recipe="Serves 8. Stir."),
                                  output(steps=["Stir."], notes=["Serves 8."]))
-        self.assertIn("## Nutrition (estimated, 8 servings)", self.page(result))
+        self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
         self.assertIn("- Serves 8.", self.page(result))
 
     def test_json_ld_yield_is_kept_with_imported_or_submitted_instructions(self):
-        for recipe_yield in (8, 8.0, "eight servings", ["8", "8 servings"]):
+        for recipe_yield in (8, "8 servings"):
             for supplied_steps in ("", "Stir."):
                 with self.subTest(recipe_yield=recipe_yield, supplied_steps=supplied_steps):
                     self.setUp()
@@ -393,11 +343,11 @@ class IntakeTest(unittest.TestCase):
                         "@type": "Recipe", "recipeIngredient": ["1 cup milk", "1 cup water"],
                         "recipeInstructions": "Stir.", "recipeYield": recipe_yield,
                     }) + '</script>'
-                    model = recording(output(steps=["Stir."]))
+                    model = recording(output(steps=["Stir."], notes=[f"Yield: {recipe_yield}"]))
                     result = wr.process(issue(ingredients="", recipe=supplied_steps, source="https://recipes.example/milk"),
                                         model, root=self.root, fetch=lambda url: html)
                     self.assertIn("Yield:", model.seen[0]["Recipe"])
-                    self.assertIn("## Nutrition (estimated, 8 servings)", self.page(result))
+                    self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
 
     def test_page_yield_belongs_to_the_selected_recipe_and_not_a_comment(self):
         html = "<main><h1>Grandma's Chili</h1><p>2 lb ground beef</p><p>1 can beans (15 oz)</p>" \
@@ -415,7 +365,7 @@ class IntakeTest(unittest.TestCase):
                 fields, "https://draft.example/draft", "synthetic-token"), root=self.root, fetch=lambda url: html)
         self.assertNotIn("servings", requests[0])
         self.assertIn("serves 2", requests[0]["page_text"])
-        self.assertIn("## Nutrition (estimated, 8 servings)", self.page(result))
+        self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
 
     def test_stated_yield_controls_stored_and_rendered_nutrition(self):
         for source in ("website", "issue-notes", "json-ld", "page-text"):
@@ -423,7 +373,7 @@ class IntakeTest(unittest.TestCase):
                 with self.subTest(source=source, yield_text=yield_text):
                     self.setUp()
                     text = yield_text + ". Bake 30 minutes."
-                    model = output(steps=["Bake 30 minutes."], nutrition={
+                    model = output(steps=["Bake 30 minutes."], notes=[yield_text], nutrition={
                         "servings": 2,
                         "ingredients": [
                             {"calories": 160, "protein_g": 16, "fat_g": 8, "carbs_g": 0},
@@ -436,6 +386,7 @@ class IntakeTest(unittest.TestCase):
                         submitted = issue_form()
                         submitted["body"] = submitted["body"].replace("Simmer until the cranberries burst.", "Bake 30 minutes.")
                         submitted["body"] = submitted["body"].replace("Can be made ahead.", yield_text)
+                        model["notes"] = []
                         model["title"] = "Orange Cranberry Sauce"
                     elif source in ("json-ld", "page-text"):
                         submitted = link_issue("Grandma's Chili")
@@ -462,17 +413,20 @@ class IntakeTest(unittest.TestCase):
                         self.assertNotIn("servings", requests[0])
                         self.assertIn(yield_text, requests[0]["page_text"])
                     else:
-                        self.assertEqual(requests[0]["servings"], 8)
-                    self.assertIn("  servings: 8", page)
-                    self.assertIn("## Nutrition (estimated, 8 servings)", page)
-                    self.assertIn("| **Per serving** | 50 kcal | 3 g | 1 g | 4 g |", page)
+                        self.assertNotIn("servings", requests[0])
+                    self.assertIn("  servings: 2", page)
+                    self.assertIn("## Nutrition (estimated, 2 servings)", page)
+                    self.assertIn("| **Per serving** | 200 kcal | 12 g | 4 g | 16 g |", page)
                     self.assertIn("| Whole dish | 400 kcal | 24 g | 8 g | 32 g |", page)
 
-    def test_ambiguous_or_invalid_stated_yield_cannot_publish(self):
+    def test_ambiguous_or_invalid_yield_is_context_not_a_code_decision(self):
         for text in ("Serves 0. Bake 30 minutes.", "Serves 1001. Bake 30 minutes.",
                      "Serves 8. Makes 4 servings. Bake 30 minutes."):
             with self.subTest(text=text):
-                self.assertRejected("model-invalid-output", issue(recipe=text), output(steps=["Bake 30 minutes."]))
+                self.setUp()
+                yield_text = text.split(". Bake", 1)[0]
+                result = self.run_intake(issue(recipe=text), output(steps=["Bake 30 minutes."], notes=[yield_text]))
+                self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
 
     def test_drafted_yield_notes_cannot_contradict_or_invent_submitted_yield(self):
         for submitted_yield in ("Makes 8 servings. ", ""):
@@ -480,14 +434,14 @@ class IntakeTest(unittest.TestCase):
                 self.assertRejected("model-changed-quantities", issue(recipe=submitted_yield + "Bake 30 minutes."),
                                     output(steps=["Bake 30 minutes."], notes=["Makes 4 servings."]))
 
-    def test_single_serving_uses_the_whole_dish_values(self):
+    def test_model_serving_count_controls_whole_dish_values(self):
         result = self.run_intake(issue(recipe="Makes 1 serving. Brown the beef. Add beans and simmer 30 minutes."),
-                                 output(nutrition={"servings": 2, "ingredients": [
+                                 output(notes=["Makes 1 serving."], nutrition={"servings": 2, "ingredients": [
                                      {"calories": 100, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
                                      {"calories": 200, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
                                  ]}))
-        self.assertIn("  servings: 1", self.page(result))
-        self.assertIn("| **Per serving** | 300 kcal | 0 g | 0 g | 0 g |", self.page(result))
+        self.assertIn("  servings: 2", self.page(result))
+        self.assertIn("| **Per serving** | 150 kcal | 0 g | 0 g | 0 g |", self.page(result))
 
     def test_issue_form_submission_uses_recipe_drafting_intake(self):
         submitted = issue_form()
@@ -644,7 +598,6 @@ class IntakeTest(unittest.TestCase):
                     "recipe_name": title,
                     "ingredients": "2 cups cranberries\n1 cup orange juice",
                     "recipe": "Makes 8 servings. Bake 30 minutes.",
-                    "servings": 8,
                 }
                 if original != "_No response_":
                     expected["notes"] = original

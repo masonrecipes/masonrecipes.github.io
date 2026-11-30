@@ -451,25 +451,37 @@ describe("recipe draft endpoint", () => {
     assert.ok(input.text.format.schema.properties.nutrition);
   });
 
-  it("passes stated servings to Luna and rejects a contradictory draft yield", async () => {
+  it("passes recipe yield and notes to Luna and accepts its serving estimate", async () => {
     for (const fromPage of [false, true]) {
-      for (const returnedServings of [8, 2]) {
-        const output = draftModelOutput();
-        output.nutrition.servings = returnedServings;
-        const body = { recipe_name: "Chili", ingredients: "2 lb beef\n1 can beans", recipe: "Cook.", servings: 8 };
-        if (fromPage) {
-          body.ingredients = "";
-          body.page_text = "Chili\n2 lb beef\n1 can beans\nMakes 8 servings. Cook.";
-          output.ingredients = ["2 lb beef", "1 can beans"];
-        }
-        const ai = aiReturning(completed(JSON.stringify(output)));
-        const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+      const output = draftModelOutput(fromPage ? { ingredients: ["2 lb beef", "1 can beans"] } : {});
+      output.nutrition.servings = 2;
+      const body = {
+        recipe_name: "Chili",
+        ingredients: fromPage ? "" : "2 lb beef\n1 can beans",
+        recipe: fromPage ? "" : "Makes 8 servings. Cook.",
+        notes: "Serves eight.",
+      };
+      if (fromPage) body.page_text = "Chili\n2 lb beef\n1 can beans\nMakes 8 servings. Cook.";
+      const ai = aiReturning(completed(JSON.stringify(output)));
+      const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
 
-        assert.equal(response.status, returnedServings === 8 ? 200 : 502);
-        assert.equal(JSON.parse(ai.run.calls[0][1].input[1].content).servings, 8);
-        assert.deepEqual(await response.json(), returnedServings === 8 ? output : { error: "model-invalid-output" });
-      }
+      assert.equal(response.status, 200);
+      const sent = JSON.parse(ai.run.calls[0][1].input[1].content);
+      assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.page_text, body.page_text);
+      assert.equal(sent.servings, undefined);
+      assert.equal((await response.json()).nutrition.servings, 2);
     }
+  });
+
+  it("rejects a draft request with a code-supplied servings count", async () => {
+    const ai = aiReturning(completed(JSON.stringify(draftModelOutput())));
+    const body = { recipe_name: "Chili", ingredients: "2 lb beef", recipe: "Cook.", servings: 8 };
+    const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "bad-request" });
+    assert.equal(ai.run.calls.length, 0);
   });
 
   it("emits the recipe style and nutrition instructions through both draft modes", async () => {
@@ -482,15 +494,11 @@ describe("recipe draft endpoint", () => {
 
       assert.equal(response.status, 200);
       const [, input] = ai.run.calls[0];
-      const instructions = input.input[0].content;
-      assert.equal(JSON.parse(input.input[1].content).notes, "Serves eight.");
-      assert.match(instructions, /and\/or/);
-      assert.match(instructions, fromPage ? /only the title, headnote and notes/ : /only the title, headnote, steps and notes/);
-      assert.match(instructions, fromPage ? /every ingredient line/ : /must never be output/);
-      assert.match(instructions, /one object for each ingredient\s+line/);
-      assert.match(instructions, /do not calculate whole-dish or per-serving totals/i);
-      assert.match(instructions, /copy the\s+selected recipe's stated yield verbatim/);
-      if (fromPage) assert.match(instructions, /copy every complete instruction sentence/);
+      const sent = JSON.parse(input.input[1].content);
+      assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.page_text, body.page_text);
+      assert.match(input.input[0].content, /estimate a positive serving count using recipe yield and notes as context/i);
+      if (fromPage) assert.match(input.input[0].content, /preserve any\s+existing nutrition text for the selected recipe exactly as written in output notes/i);
     }
   });
 
