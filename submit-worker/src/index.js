@@ -297,7 +297,7 @@ function isDraftRecipe(value, schema = DRAFT_SCHEMA) {
 }
 
 // Mirrors MAX_LENGTHS here and MAX_PAGE_TEXT in .github/scripts/link_import.py.
-const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000, notes: 4_000 };
+const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000, notes: 4_000, yield: 4_000 };
 
 // The draft request is untrusted recipe text: exactly the known string fields, capped.
 function isDraftRequest(data) {
@@ -368,6 +368,7 @@ async function draftRecipe(request, env) {
       recipe: data.recipe,
       ...(data.page_text ? { page_text: data.page_text } : {}),
       ...(data.notes ? { notes: data.notes } : {}),
+      ...(data.yield ? { yield: data.yield } : {}),
     };
     // Ingredients come from the submission; only a page-text-only import asks the model to copy them.
     const schema = fromPage ? PAGE_DRAFT_SCHEMA : DRAFT_SCHEMA;

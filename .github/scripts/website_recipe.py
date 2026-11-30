@@ -53,6 +53,7 @@ MAX_LENGTHS = {
     "Recipe": 12_000,
     "Submitted By": 80,
     "Source link": 2_048,
+    "Yield": 4_000,
 }
 REQUIRED = ["Recipe Name", "Ingredients", "Recipe", "Submitted By"]
 OPTIONAL = ["Source link"]
@@ -175,9 +176,9 @@ def import_link(fields, fetch):
         fields["Ingredients"] = fields["Ingredients"] or found[0]
         fields["Recipe"] = fields["Recipe"] or found[1]
         if found[2]:
-            fields["Recipe"] += "\n" + found[2]
+            fields["Yield"] = found[2]
         # Same limits as typed text, so a huge page cannot flood the model.
-        if any(len(fields[k]) > MAX_LENGTHS[k] for k in ("Ingredients", "Recipe")):
+        if any(len(fields.get(k, "")) > MAX_LENGTHS[k] for k in ("Ingredients", "Recipe", "Yield")):
             raise IntakeError("field-too-long")
         return "schema.org Recipe data"
     # No recipe data: the model reads the page text, as untrusted data.
@@ -258,6 +259,8 @@ def model_input(fields):
         data["page_text"] = fields["Page text"]
     if fields.get("Notes"):
         data["notes"] = fields["Notes"]
+    if fields.get("Yield"):
+        data["yield"] = fields["Yield"]
     return data
 
 
@@ -445,7 +448,7 @@ def render_nutrition(nutrition):
     return lines
 
 
-def validate_output(output, fields, page_imported=False):
+def validate_output(output, fields):
     """Return a cleaned recipe dict, or raise IntakeError. Never trusts the model."""
     keys = PAGE_OUTPUT_KEYS if from_page(fields) else OUTPUT_KEYS
     if not isinstance(output, dict) or set(output) != keys:
@@ -492,9 +495,12 @@ def validate_output(output, fields, page_imported=False):
 
     model_text = "\n".join(steps + notes)
     submitted = fields["Recipe"] + "\n" + fields.get("Notes", "")
-    if page_imported:
-        source_text = fields.get("Page text") or fields["Recipe"]
-        if numbers(title) - numbers(fields["Recipe Name"] + "\n" + source_text):
+    if fields.get("Page text"):
+        if numbers(title) - numbers(fields["Recipe Name"] + "\n" + fields["Page text"]):
+            raise IntakeError("model-changed-quantities")
+        # A page carries other numbers (menus, comments), so every model-written
+        # number must appear in the submitted steps or page text at least as often.
+        if numbers(model_text) - numbers(submitted + "\n" + fields["Page text"]):
             raise IntakeError("model-changed-quantities")
     elif numbers(title) != numbers(fields["Recipe Name"]) or numbers(model_text) != numbers(submitted):
         raise IntakeError("model-changed-quantities")
@@ -665,7 +671,7 @@ def process(issue, model, root=".", fetch=link_import.fetch_page):
         review_notes.append(PAGE_INGREDIENTS_NOTE)
 
     try:
-        recipe = validate_output(model(fields), fields, page_imported=imported is not None)
+        recipe = validate_output(model(fields), fields)
     except IntakeError as error:
         # The model found no recipe in the page text: ask the submitter for the text.
         if str(error) == "model-empty-recipe" and fields.get("Page text"):

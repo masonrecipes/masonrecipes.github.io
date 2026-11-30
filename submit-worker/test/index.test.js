@@ -460,6 +460,7 @@ describe("recipe draft endpoint", () => {
         ingredients: fromPage ? "" : "2 lb beef\n1 can beans",
         recipe: fromPage ? "" : "Makes 8 servings. Cook.",
         notes: "Serves eight.",
+        yield: "Yield: 8 servings",
       };
       if (fromPage) body.page_text = "Chili\n2 lb beef\n1 can beans\nMakes 8 servings. Cook.";
       const ai = aiReturning(completed(JSON.stringify(output)));
@@ -468,6 +469,7 @@ describe("recipe draft endpoint", () => {
       assert.equal(response.status, 200);
       const sent = JSON.parse(ai.run.calls[0][1].input[1].content);
       assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.yield, "Yield: 8 servings");
       assert.equal(sent.page_text, body.page_text);
       assert.equal(sent.servings, undefined);
       assert.equal((await response.json()).nutrition.servings, 2);
@@ -488,7 +490,7 @@ describe("recipe draft endpoint", () => {
     for (const fromPage of [false, true]) {
       const output = draftModelOutput(fromPage ? { ingredients: ["1 cup milk"] } : {});
       const ai = aiReturning(completed(JSON.stringify(output)));
-      const body = { recipe_name: "Milk", ingredients: fromPage ? "" : "1 cup milk", recipe: "Stir.", notes: "Serves eight." };
+      const body = { recipe_name: "Milk", ingredients: fromPage ? "" : "1 cup milk", recipe: "Stir.", notes: "Serves eight.", yield: "Yield: 8 servings" };
       if (fromPage) body.page_text = "Milk\n1 cup milk\nStir.\nServes eight.\nComment: serves two.";
       const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
 
@@ -496,8 +498,10 @@ describe("recipe draft endpoint", () => {
       const [, input] = ai.run.calls[0];
       const sent = JSON.parse(input.input[1].content);
       assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.yield, "Yield: 8 servings");
       assert.equal(sent.page_text, body.page_text);
       assert.match(input.input[0].content, /estimate a positive serving count using recipe yield and notes as context/i);
+      assert.match(input.input[0].content, /The yield field is context for nutrition only/i);
       if (fromPage) assert.match(input.input[0].content, /preserve any\s+existing nutrition text for the selected recipe exactly as written in output notes/i);
     }
   });
@@ -646,6 +650,7 @@ describe("recipe draft endpoint", () => {
       "ingredients too long": JSON.stringify({ ...valid, ingredients: "a".repeat(12_001) }),
       "page text too long": JSON.stringify({ ...valid, page_text: "a".repeat(40_001) }),
       "notes too long": JSON.stringify({ ...valid, notes: "a".repeat(4_001) }),
+      "yield too long": JSON.stringify({ ...valid, yield: "a".repeat(4_001) }),
       "non-string notes": JSON.stringify({ ...valid, notes: 8 }),
       "string servings": JSON.stringify({ ...valid, servings: "8" }),
       "boolean servings": JSON.stringify({ ...valid, servings: true }),

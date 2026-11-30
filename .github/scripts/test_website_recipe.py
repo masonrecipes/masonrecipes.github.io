@@ -279,15 +279,16 @@ class IntakeTest(unittest.TestCase):
                             fetch=lambda url: html)
         self.assertIn("1. Bake for 30 minutes.", self.page(result))
 
-    def test_linked_import_does_not_classify_nutrition_numbers_against_steps(self):
+    def test_linked_import_rejects_step_quantities_absent_from_the_page(self):
         html = "<p>2 lb ground beef</p><p>1 can beans (15 oz)</p><p>Bake 30 minutes.</p>" \
                "<p>Nutrition: 100 calories per serving.</p>"
         model = output(ingredients=["2 lb ground beef", "1 can beans (15 oz)"],
-                       steps=["Bake 100 minutes."])
+                       steps=["Bake 300 minutes."])
 
-        result = wr.process(link_issue("Grandma's Chili"), lambda fields: model, root=self.root,
-                            fetch=lambda url: html)
-        self.assertIn("1. Bake 100 minutes.", self.page(result))
+        with self.assertRaisesRegex(wr.IntakeError, "^model-changed-quantities$"):
+            wr.process(link_issue("Grandma's Chili"), lambda fields: model, root=self.root,
+                       fetch=lambda url: html)
+        self.assertEqual(self.changed(), [])
 
     def test_nutrition_numbers_cannot_mask_changed_cooking_quantities(self):
         text = "Bake 30 minutes. Nutrition: 100 calories per serving, 4 g protein."
@@ -334,7 +335,7 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
         self.assertIn("- Serves 8.", self.page(result))
 
-    def test_json_ld_yield_is_kept_with_imported_or_submitted_instructions(self):
+    def test_json_ld_yield_is_passed_separately_to_the_model(self):
         for recipe_yield in (8, "8 servings"):
             for supplied_steps in ("", "Stir."):
                 with self.subTest(recipe_yield=recipe_yield, supplied_steps=supplied_steps):
@@ -343,10 +344,11 @@ class IntakeTest(unittest.TestCase):
                         "@type": "Recipe", "recipeIngredient": ["1 cup milk", "1 cup water"],
                         "recipeInstructions": "Stir.", "recipeYield": recipe_yield,
                     }) + '</script>'
-                    model = recording(output(steps=["Stir."], notes=[f"Yield: {recipe_yield}"]))
+                    model = recording(output(steps=["Stir."]))
                     result = wr.process(issue(ingredients="", recipe=supplied_steps, source="https://recipes.example/milk"),
                                         model, root=self.root, fetch=lambda url: html)
-                    self.assertIn("Yield:", model.seen[0]["Recipe"])
+                    self.assertEqual(model.seen[0]["Recipe"], "Stir.")
+                    self.assertEqual(model.seen[0]["Yield"], f"Yield: {recipe_yield}")
                     self.assertIn("## Nutrition (estimated, 2 servings)", self.page(result))
 
     def test_page_yield_belongs_to_the_selected_recipe_and_not_a_comment(self):
@@ -393,8 +395,9 @@ class IntakeTest(unittest.TestCase):
                         if source == "json-ld":
                             html = '<script type="application/ld+json">' + json.dumps({
                                 "@type": "Recipe", "recipeIngredient": ["2 lb ground beef", "1 can beans (15 oz)"],
-                                "recipeInstructions": text,
+                                "recipeInstructions": "Bake 30 minutes.", "recipeYield": yield_text,
                             }) + '</script>'
+                            model["notes"] = []
                         else:
                             model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
                             model["notes"] = [yield_text]
@@ -412,6 +415,9 @@ class IntakeTest(unittest.TestCase):
                     if source == "page-text":
                         self.assertNotIn("servings", requests[0])
                         self.assertIn(yield_text, requests[0]["page_text"])
+                    elif source == "json-ld":
+                        self.assertEqual(requests[0]["yield"], "Yield: " + yield_text)
+                        self.assertEqual(requests[0]["recipe"], "Bake 30 minutes.")
                     else:
                         self.assertNotIn("servings", requests[0])
                     self.assertIn("  servings: 2", page)
@@ -918,7 +924,9 @@ Potato Topping:
                          "1 cup butter, softened\n2 large eggs\n2 cups chocolate chips")
         self.assertEqual(model.seen[0]["Recipe"],
                          "Heat oven to 375°F.\nBeat butter and eggs, then stir in flour, soda and salt.\n"
-                         "Fold in chips and bake 10 minutes.\nYield: 24 cookies")
+                         "Fold in chips and bake 10 minutes.")
+        self.assertEqual(model.seen[0]["Yield"], "Yield: 24 cookies")
+        self.assertEqual(wr.model_input(model.seen[0])["yield"], "Yield: 24 cookies")
         self.assertNotIn("Page text", model.seen[0])
         page = self.page(result)
         self.assertIn("- 2 1/4 cups all-purpose flour\n", page)
