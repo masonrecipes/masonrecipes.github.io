@@ -182,6 +182,7 @@ extra_javascript:
 
 extra_css:
   - stylesheets/recipe-submission.css
+  - stylesheets/nutrition.css
 
 markdown_extensions:
   - pymdownx.emoji:

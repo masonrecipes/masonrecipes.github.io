@@ -12,7 +12,7 @@ const DRAFT_REPOSITORY = "masonrecipes/masonrecipes.github.io";
 const DRAFT_REF = "refs/heads/main";
 const CLOCK_SKEW_SECONDS = 60;
 const JWKS_TTL_MS = 60 * 60 * 1000;
-const DRAFT_MODEL = "openai/gpt-5.6-luna";
+const DRAFT_MODEL = "openai/gpt-6-luna";
 const MAX_OUTPUT_TOKENS = 8_000;
 
 // Mirrors CATEGORIES in .github/scripts/website_recipe.py, which picks the folder and tags.
@@ -28,16 +28,36 @@ const CATEGORIES = [
 ];
 
 const STRING_LIST = { type: "array", items: { type: "string" } };
+const NUTRIENTS = ["calories", "protein_g", "fat_g", "carbs_g"];
+const NUTRIENT_VALUE = { type: "number", minimum: 0, maximum: 1_000_000 };
+const NUTRITION_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["servings", "ingredients"],
+  properties: {
+    servings: { type: "integer", minimum: 1, maximum: 1000 },
+    ingredients: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: NUTRIENTS,
+        properties: Object.fromEntries(NUTRIENTS.map((nutrient) => [nutrient, NUTRIENT_VALUE])),
+      },
+    },
+  },
+};
 const DRAFT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["title", "category", "steps", "notes", "warnings"],
+  required: ["title", "category", "steps", "notes", "warnings", "nutrition"],
   properties: {
     title: { type: "string" },
     category: { type: "string", enum: CATEGORIES },
     steps: STRING_LIST,
     notes: STRING_LIST,
     warnings: STRING_LIST,
+    nutrition: NUTRITION_SCHEMA,
   },
 };
 const PAGE_DRAFT_SCHEMA = {
@@ -243,6 +263,15 @@ function isStringList(value) {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
+function isNutrition(value) {
+  return hasExactKeys(value, ["servings", "ingredients"])
+    && Number.isInteger(value.servings) && value.servings >= 1 && value.servings <= 1000
+    && Array.isArray(value.ingredients)
+    && value.ingredients.every((item) => hasExactKeys(item, NUTRIENTS)
+      && NUTRIENTS.every((nutrient) => typeof item[nutrient] === "number" && Number.isFinite(item[nutrient])
+        && item[nutrient] >= 0 && item[nutrient] <= 1_000_000));
+}
+
 // Checks the model output against RECIPE_SCHEMA. The Action validates it again.
 function isRecipe(value) {
   return hasExactKeys(value, RECIPE_SCHEMA.required)
@@ -263,11 +292,12 @@ function isDraftRecipe(value, schema = DRAFT_SCHEMA) {
     && CATEGORIES.includes(value.category)
     && isStringList(value.steps)
     && isStringList(value.notes)
-    && isStringList(value.warnings);
+    && isStringList(value.warnings)
+    && isNutrition(value.nutrition);
 }
 
 // Mirrors MAX_LENGTHS here and MAX_PAGE_TEXT in .github/scripts/link_import.py.
-const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000 };
+const DRAFT_FIELD_LIMITS = { recipe_name: 120, ingredients: 12_000, recipe: 12_000, page_text: 40_000, notes: 4_000, yield: 4_000 };
 
 // The draft request is untrusted recipe text: exactly the known string fields, capped.
 function isDraftRequest(data) {
@@ -331,13 +361,16 @@ async function draftRecipe(request, env) {
   if (!isDraftRequest(data)) return Response.json({ error: "bad-request" }, { status: 400 });
 
   try {
+    const fromPage = Boolean(data.page_text?.trim()) && !data.ingredients.trim();
     const modelData = {
       recipe_name: data.recipe_name,
+      ...(!fromPage ? { ingredients: data.ingredients } : {}),
       recipe: data.recipe,
       ...(data.page_text ? { page_text: data.page_text } : {}),
+      ...(data.notes ? { notes: data.notes } : {}),
+      ...(data.yield ? { yield: data.yield } : {}),
     };
     // Ingredients come from the submission; only a page-text-only import asks the model to copy them.
-    const fromPage = Boolean(data.page_text?.trim()) && !data.ingredients.trim();
     const schema = fromPage ? PAGE_DRAFT_SCHEMA : DRAFT_SCHEMA;
     return Response.json(await askLuna(env, data, {
       instructions: fromPage ? PAGE_DRAFT_INSTRUCTIONS : DRAFT_INSTRUCTIONS,
@@ -435,7 +468,12 @@ function recipeFromJsonLd(page) {
     const raw = recipe.recipeIngredient ?? [];
     const ingredients = (Array.isArray(raw) ? raw : [raw]).map(plain).filter(Boolean);
     const steps = flattenSteps(recipe.recipeInstructions, []);
-    if (ingredients.length && steps.length) return { title: plain(recipe.name), ingredients, steps };
+    if (ingredients.length && steps.length) {
+      const yields = Array.isArray(recipe.recipeYield) ? recipe.recipeYield : [recipe.recipeYield];
+      steps.push(...yields.filter((value) => typeof value === "string" || typeof value === "number")
+        .map((value) => plain(String(value))).filter(Boolean).map((value) => `Yield: ${value}`));
+      return { title: plain(recipe.name), ingredients, steps };
+    }
   }
   return null;
 }
@@ -633,7 +671,7 @@ async function readRecipe(payload, env, fetcher) {
     recipe: "",
     page_text: visibleText(page),
   });
-  return { title: recipe.title, ingredients: flattenGroups(recipe.ingredient_groups), steps: recipe.steps };
+  return { title: recipe.title, ingredients: flattenGroups(recipe.ingredient_groups), steps: [...recipe.steps, ...recipe.notes] };
 }
 
 async function fillFromLink(request, payload, origin, env, fetcher) {

@@ -10,12 +10,13 @@ const pathValue = [binPath, process.env.PATH].filter(Boolean).join(path.delimite
 
 module.exports = defineConfig({
   testDir: __dirname,
+  globalTeardown: require.resolve("./cleanup-fixture.js"),
   use: {
     baseURL: "http://127.0.0.1:8000",
     browserName: "chromium",
   },
   webServer: {
-    command: "zensical serve --dev-addr 127.0.0.1:8000",
+    command: "python3 tests/e2e/serve-with-nutrition-fixture.py",
     cwd: root,
     env: { ...process.env, PATH: pathValue, PYTHONPATH: pythonPath },
     url: "http://127.0.0.1:8000/",

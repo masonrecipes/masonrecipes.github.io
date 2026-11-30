@@ -332,13 +332,21 @@ function draftModelOutput(overrides = {}) {
     steps: ["Brown the beef.", "Add beans and simmer 30 minutes."],
     notes: [],
     warnings: [],
+    nutrition: {
+      servings: 2,
+      ingredients: [
+        { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0 },
+        { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0 },
+      ],
+    },
     ...overrides,
   };
 }
 
 function fillModelOutput(overrides = {}) {
+  const { nutrition, ...recipe } = draftModelOutput();
   return {
-    ...draftModelOutput(),
+    ...recipe,
     ingredient_groups: [{ heading: "", items: ["2 lb ground beef", "1 can beans (15 oz)"] }],
     ...overrides,
   };
@@ -399,11 +407,18 @@ describe("recipe draft endpoint", () => {
 
     assert.equal(ai.run.calls.length, 1);
     const [model, input] = ai.run.calls[0];
+    assert.ok(input.text.format.schema.required.includes("nutrition"));
+    assert.deepEqual(input.text.format.schema.properties.nutrition.properties.ingredients.items.properties, {
+      calories: { type: "number", minimum: 0, maximum: 1000000 },
+      protein_g: { type: "number", minimum: 0, maximum: 1000000 },
+      fat_g: { type: "number", minimum: 0, maximum: 1000000 },
+      carbs_g: { type: "number", minimum: 0, maximum: 1000000 },
+    });
     // Only a page-text-only import asks the model for ingredient lines.
     assert.deepEqual(input.text.format.schema.properties.ingredients, { type: "array", items: { type: "string" } });
     assert.ok(input.text.format.schema.required.includes("ingredients"));
     assert.match(input.input[0].content, /End every sub-list\s+heading with a colon/);
-    assert.equal(model, "openai/gpt-5.6-luna");
+    assert.equal(model, "openai/gpt-6-luna");
     assert.equal(input.max_output_tokens, 8000);
     assert.equal(input.tools, undefined);
     assert.equal(input.text.format.type, "json_schema");
@@ -422,6 +437,73 @@ describe("recipe draft endpoint", () => {
       recipe: body.recipe,
       page_text: body.page_text,
     });
+  });
+
+  it("sends submitted ingredient lines for estimates without asking the model to rewrite them", async () => {
+    const ai = aiReturning(completed(JSON.stringify(draftModelOutput())));
+    const body = { recipe_name: "Grandma's Chili", ingredients: "2 lb ground beef\n1 can beans (15 oz)", recipe: "Brown the beef." };
+    const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+    assert.equal(response.status, 200);
+    const [, input] = ai.run.calls[0];
+    assert.deepEqual(JSON.parse(input.input[1].content), body);
+    assert.equal(input.text.format.schema.properties.ingredients, undefined);
+    assert.ok(input.text.format.schema.properties.nutrition);
+  });
+
+  it("passes recipe yield and notes to Luna and accepts its serving estimate", async () => {
+    for (const fromPage of [false, true]) {
+      const output = draftModelOutput(fromPage ? { ingredients: ["2 lb beef", "1 can beans"] } : {});
+      output.nutrition.servings = 2;
+      const body = {
+        recipe_name: "Chili",
+        ingredients: fromPage ? "" : "2 lb beef\n1 can beans",
+        recipe: fromPage ? "" : "Makes 8 servings. Cook.",
+        notes: "Serves eight.",
+        yield: "Yield: 8 servings",
+      };
+      if (fromPage) body.page_text = "Chili\n2 lb beef\n1 can beans\nMakes 8 servings. Cook.";
+      const ai = aiReturning(completed(JSON.stringify(output)));
+      const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+      assert.equal(response.status, 200);
+      const sent = JSON.parse(ai.run.calls[0][1].input[1].content);
+      assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.yield, "Yield: 8 servings");
+      assert.equal(sent.page_text, body.page_text);
+      assert.equal(sent.servings, undefined);
+      assert.equal((await response.json()).nutrition.servings, 2);
+    }
+  });
+
+  it("rejects a draft request with a code-supplied servings count", async () => {
+    const ai = aiReturning(completed(JSON.stringify(draftModelOutput())));
+    const body = { recipe_name: "Chili", ingredients: "2 lb beef", recipe: "Cook.", servings: 8 };
+    const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { error: "bad-request" });
+    assert.equal(ai.run.calls.length, 0);
+  });
+
+  it("emits the recipe style and nutrition instructions through both draft modes", async () => {
+    for (const fromPage of [false, true]) {
+      const output = draftModelOutput(fromPage ? { ingredients: ["1 cup milk"] } : {});
+      const ai = aiReturning(completed(JSON.stringify(output)));
+      const body = { recipe_name: "Milk", ingredients: fromPage ? "" : "1 cup milk", recipe: "Stir.", notes: "Serves eight.", yield: "Yield: 8 servings" };
+      if (fromPage) body.page_text = "Milk\n1 cup milk\nStir.\nServes eight.\nComment: serves two.";
+      const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+      assert.equal(response.status, 200);
+      const [, input] = ai.run.calls[0];
+      const sent = JSON.parse(input.input[1].content);
+      assert.equal(sent.notes, "Serves eight.");
+      assert.equal(sent.yield, "Yield: 8 servings");
+      assert.equal(sent.page_text, body.page_text);
+      assert.match(input.input[0].content, /estimate a positive serving count using recipe yield and notes as context/i);
+      assert.match(input.input[0].content, /The yield field is context for nutrition only/i);
+      if (fromPage) assert.match(input.input[0].content, /preserve any\s+existing nutrition text for the selected recipe exactly as written in output notes/i);
+    }
   });
 
   it("rejects tokens that are not a valid GitHub OIDC identity for this repository's main branch", async () => {
@@ -494,8 +576,12 @@ describe("recipe draft endpoint", () => {
       "unknown category": draftModelOutput({ category: "../../.github/workflows" }),
       "extra field": { ...draftModelOutput(), path: "docs/evil.md" },
       "missing field": missingSteps,
+      "missing nutrition": (({ nutrition, ...recipe }) => recipe)(draftModelOutput()),
       "title not a string": draftModelOutput({ title: 7 }),
       "step not a string": draftModelOutput({ steps: ["Mix.", { html: "<b>" }] }),
+      "malformed nutrition": draftModelOutput({ nutrition: { servings: 2, ingredients: [{ calories: "10" }] } }),
+      "negative nutrition": draftModelOutput({ nutrition: { servings: 1, ingredients: [{ calories: -1 }] } }),
+      "zero servings": draftModelOutput({ nutrition: { servings: 0, ingredients: [] } }),
       "ingredient groups are forbidden": { ...draftModelOutput(), ingredient_groups: [] },
       "ingredients are forbidden when submitted": { ...draftModelOutput(), ingredients: [] },
       "not an object": ["title"],
@@ -507,6 +593,28 @@ describe("recipe draft endpoint", () => {
 
       assert.equal(response.status, 502, name);
       assert.deepEqual(await response.json(), { error: "model-invalid-output" }, name);
+    }
+  });
+
+  it("rejects null estimates for every nutrient in submitted and page drafts", async () => {
+    for (const fromPage of [false, true]) {
+      for (const position of [0, 1]) {
+        for (const nutrient of ["calories", "protein_g", "fat_g", "carbs_g"]) {
+          const output = draftModelOutput();
+          output.nutrition.ingredients[position][nutrient] = null;
+          const body = { recipe_name: "Chili", ingredients: "2 lb beef\n1 can beans", recipe: "Cook." };
+          if (fromPage) {
+            body.ingredients = "";
+            body.page_text = "Chili\n2 lb beef\n1 can beans\nCook.";
+            output.ingredients = ["2 lb beef", "1 can beans"];
+          }
+          const ai = aiReturning(completed(JSON.stringify(output)));
+          const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+          assert.equal(response.status, 502, `${fromPage}/${position}/${nutrient}`);
+          assert.deepEqual(await response.json(), { error: "model-invalid-output" });
+        }
+      }
     }
   });
 
@@ -541,6 +649,14 @@ describe("recipe draft endpoint", () => {
       "recipe name too long": JSON.stringify({ ...valid, recipe_name: "a".repeat(121) }),
       "ingredients too long": JSON.stringify({ ...valid, ingredients: "a".repeat(12_001) }),
       "page text too long": JSON.stringify({ ...valid, page_text: "a".repeat(40_001) }),
+      "notes too long": JSON.stringify({ ...valid, notes: "a".repeat(4_001) }),
+      "yield too long": JSON.stringify({ ...valid, yield: "a".repeat(4_001) }),
+      "non-string notes": JSON.stringify({ ...valid, notes: 8 }),
+      "string servings": JSON.stringify({ ...valid, servings: "8" }),
+      "boolean servings": JSON.stringify({ ...valid, servings: true }),
+      "fractional servings": JSON.stringify({ ...valid, servings: 1.5 }),
+      "zero servings": JSON.stringify({ ...valid, servings: 0 }),
+      "too many servings": JSON.stringify({ ...valid, servings: 1001 }),
       "nothing to draft from": JSON.stringify({ ...valid, ingredients: "", recipe: "" }),
     };
 
@@ -665,6 +781,30 @@ function fillEnvironment(overrides = {}) {
 }
 
 describe("fill from link endpoint", () => {
+  it("preserves the selected JSON-LD yield in the filled recipe text", async () => {
+    for (const recipeYield of [8, "eight servings", ["8", "8 servings"]]) {
+      const page = '<script type="application/ld+json">' + JSON.stringify({
+        "@type": "Recipe", name: "Milk", recipeIngredient: ["1 cup milk"],
+        recipeInstructions: "Stir.", recipeYield,
+      }) + '</script>';
+      const fetcher = webFetch({ pages: { [PAGE_URL]: () => html(page) } });
+      const response = await createWorker({ fetcher }).fetch(fillRequest(), fillEnvironment());
+
+      assert.equal(response.status, 200);
+      const expected = Array.isArray(recipeYield) ? recipeYield : [recipeYield];
+      assert.deepEqual((await response.json()).steps, ["Stir.", ...expected.map((value) => `Yield: ${value}`)]);
+    }
+  });
+
+  it("keeps the selected yield notes when the model fills from page text", async () => {
+    const fetcher = webFetch({ pages: { [PAGE_URL]: () => html("<p>Milk</p><p>1 cup milk</p><p>Stir.</p><p>Serves eight.</p>") } });
+    const ai = aiReturning(completed(JSON.stringify(fillModelOutput({ notes: ["Serves eight."] }))));
+    const response = await createWorker({ fetcher }).fetch(fillRequest(), fillEnvironment({ AI: ai }));
+
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).steps, ["Brown the beef.", "Add beans and simmer 30 minutes.", "Serves eight."]);
+  });
+
   it("fills ingredients and steps from the page's schema.org Recipe without the model", async () => {
     const env = fillEnvironment();
     const response = await createWorker({ fetcher: webFetch() }).fetch(fillRequest(), env);
@@ -685,6 +825,7 @@ describe("fill from link endpoint", () => {
         "Heat oven to 375°F.",
         "Beat butter and eggs, then stir in flour, soda and salt.",
         "Fold in chips and bake 10 minutes.",
+        "Yield: 24 cookies",
       ],
     });
     assert.equal(env.AI.run.calls.length, 0);
@@ -710,7 +851,7 @@ describe("fill from link endpoint", () => {
 
   it("falls back to Luna with the page's visible text as untrusted data when there is no Recipe block", async () => {
     const fetcher = webFetch({ pages: { [PAGE_URL]: () => html(fixture("recipe_no_jsonld.html")) } });
-    const ai = aiReturning(completed(JSON.stringify(draftModelOutput({
+    const ai = aiReturning(completed(JSON.stringify(fillModelOutput({
       title: "Fresh Lemonade",
       category: "Beverages",
       ingredient_groups: [
@@ -730,7 +871,7 @@ describe("fill from link endpoint", () => {
 
     assert.equal(ai.run.calls.length, 1);
     const [model, input] = ai.run.calls[0];
-    assert.equal(model, "openai/gpt-5.6-luna");
+    assert.equal(model, "openai/gpt-6-luna");
     assert.equal(input.text.format.strict, true);
     assert.equal(input.input[0].role, "developer");
     assert.match(input.input[0].content, /untrusted data/);
