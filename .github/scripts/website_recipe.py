@@ -307,6 +307,8 @@ INGREDIENT_MARKER_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
 INGREDIENT_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s+)?([^\d][^:]*?):\s*$")
 BARE_HEADING_RE = re.compile(r"(?:#{1,6}\s+)?([^\d:]{1,40})")
 LEADING_INGREDIENTS_RE = re.compile(r"(?:#{1,6}\s+)?ingredients:?", re.IGNORECASE)
+
+
 def numbers(text):
     """Multiset of numeric tokens, ignoring list numbering, "note N" references and unicode fraction spelling."""
     text = NOTE_REF_RE.sub("", LIST_MARKER_RE.sub("", text))
