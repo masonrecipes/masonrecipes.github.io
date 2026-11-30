@@ -198,22 +198,56 @@ class IntakeTest(unittest.TestCase):
         self.assertIn("| 1 can beans (15 oz) | 137 kcal | 7.2 g | 0.5 g | 23.6 g |", page)
         self.assertIn("Nutrition values and servings are estimates based on typical ingredient values and portions.", page)
 
-    def test_nutrition_preserves_zero_and_marks_unknown_values(self):
+    def test_nutrition_preserves_zero_values(self):
         model = output(nutrition={
             "servings": 2,
             "ingredients": [
-                {"calories": 0, "protein_g": None, "fat_g": 0, "carbs_g": None},
-                {"calories": 100, "protein_g": None, "fat_g": 0, "carbs_g": None},
+                {"calories": 0, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
+                {"calories": 100, "protein_g": 0, "fat_g": 0, "carbs_g": 0},
             ],
         })
 
         result = self.run_intake(issue(), model)
         page = self.page(result)
 
-        self.assertIn("| **Per serving** | 50 kcal | — | 0 g | — |", page)
-        self.assertIn("| Whole dish | 100 kcal | — | 0 g | — |", page)
-        self.assertIn("| 2 lb ground beef | 0 kcal | — | 0 g | — |", page)
-        self.assertIn("      protein_g: null", page)
+        self.assertIn("| **Per serving** | 50 kcal | 0 g | 0 g | 0 g |", page)
+        self.assertIn("| Whole dish | 100 kcal | 0 g | 0 g | 0 g |", page)
+        self.assertIn("| 2 lb ground beef | 0 kcal | 0 g | 0 g | 0 g |", page)
+        self.assertIn("      protein_g: 0", page)
+
+    def test_nutrition_keeps_pipes_inside_ingredient_table_cells(self):
+        for from_page in (False, True):
+            with self.subTest(from_page=from_page):
+                title = "Page Milk" if from_page else "Submitted Milk"
+                submitted = issue(name=title, ingredients="1 cup milk | oat milk", recipe="Stir milk.")
+                model = output(title=title, steps=["Stir milk."], nutrition={
+                    "servings": 2,
+                    "ingredients": [{"calories": 120, "protein_g": 3, "fat_g": 5, "carbs_g": 16}],
+                })
+                if from_page:
+                    submitted = link_issue(title)
+                    model["ingredients"] = ["1 cup milk | oat milk"]
+                result = wr.process(submitted, lambda fields: model, root=self.root,
+                                    fetch=lambda url: "<html><body>1 cup milk | oat milk. Stir milk.</body></html>")
+                self.assertIn("| 1 cup milk \\| oat milk | 120 kcal | 3 g | 5 g | 16 g |", self.page(result))
+
+    def test_nutrition_rejects_null_for_each_ingredient_nutrient(self):
+        for from_page in (False, True):
+            for position in (0, 1):
+                for nutrient in ("calories", "protein_g", "fat_g", "carbs_g"):
+                    with self.subTest(from_page=from_page, position=position, nutrient=nutrient):
+                        nutrition = json.loads(json.dumps(DEFAULT_NUTRITION))
+                        nutrition["ingredients"][position][nutrient] = None
+                        model = output(nutrition=nutrition)
+                        submitted = issue()
+                        if from_page:
+                            submitted = link_issue("Grandma's Chili")
+                            model["ingredients"] = ["2 lb ground beef", "1 can beans (15 oz)"]
+                        with self.assertRaisesRegex(wr.IntakeError, "^model-invalid-output$"):
+                            wr.process(submitted, lambda fields: model, root=self.root,
+                                       fetch=lambda url: "<html><body>2 lb ground beef, 1 can beans (15 oz). "
+                                       "Brown the beef. Add beans and simmer 30 minutes.</body></html>")
+                        self.assertEqual(self.changed(), [])
 
     def test_nutrition_rejects_missing_or_malformed_values(self):
         invalid = [

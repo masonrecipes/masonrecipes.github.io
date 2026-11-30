@@ -39,7 +39,7 @@ ${ingredientRule}
   image caption or other copy the submission does not contain.
 - nutrition: provide an estimated positive serving count and one object for each ingredient
   line, in the same order as the recipe. Each object has calories, protein_g, fat_g and
-  carbs_g. Use nonnegative numbers or null only when a value cannot be estimated. Use
+  carbs_g. Use nonnegative numeric estimates for every value. Use
   typical ingredient values and do not calculate whole-dish or per-serving totals; code
   calculates those from these ingredient values. Do not put nutrition values in notes.
 - warnings: short notes for the human reviewer about anything unclear, missing,

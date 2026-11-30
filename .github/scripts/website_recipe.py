@@ -374,17 +374,12 @@ def nutrition_data(value, ingredient_names):
 
     rows = []
     totals = {nutrient: Decimal(0) for nutrient in NUTRIENTS}
-    known = {nutrient: True for nutrient in NUTRIENTS}
     for name, item in zip(ingredient_names, items):
         if not isinstance(item, dict) or set(item) != set(NUTRIENTS):
             raise IntakeError("model-invalid-output")
         row = {"ingredient": name}
         for nutrient in NUTRIENTS:
             raw = item[nutrient]
-            if raw is None:
-                row[nutrient] = None
-                known[nutrient] = False
-                continue
             if isinstance(raw, bool) or not isinstance(raw, (int, float)) or not math.isfinite(raw) or raw < 0:
                 raise IntakeError("model-invalid-output")
             try:
@@ -397,20 +392,17 @@ def nutrition_data(value, ingredient_names):
             totals[nutrient] += number
         rows.append(row)
 
-    whole = {key: totals[key] if known[key] else None for key in NUTRIENTS}
-    per_serving = {key: value / servings if value is not None else None for key, value in whole.items()}
+    per_serving = {key: value / servings for key, value in totals.items()}
     return {
         "servings": servings,
         "ingredients": rows,
-        "whole_dish": whole,
+        "whole_dish": totals,
         "per_serving": per_serving,
         "assumptions": NUTRITION_ASSUMPTION,
     }
 
 
 def nutrition_number(value, nutrient):
-    if value is None:
-        return "—"
     places = Decimal("1") if nutrient == "calories" else Decimal("0.1")
     rounded = value.quantize(places, rounding=ROUND_HALF_UP)
     return format(rounded.normalize(), "f")
@@ -420,10 +412,10 @@ def nutrition_front_matter(nutrition):
     lines = ["nutrition:", f"  servings: {nutrition['servings']}", "  ingredients:"]
     for row in nutrition["ingredients"]:
         lines += [f"    - ingredient: {yaml_str(row['ingredient'])}"]
-        lines += [f"      {key}: {'null' if row[key] is None else format(row[key], 'f')}" for key in NUTRIENTS]
+        lines += [f"      {key}: {format(row[key], 'f')}" for key in NUTRIENTS]
     for heading in ("whole_dish", "per_serving"):
         lines += [f"  {heading}:"]
-        lines += [f"    {key}: {'null' if nutrition[heading][key] is None else format(nutrition[heading][key], 'f')}"
+        lines += [f"    {key}: {format(nutrition[heading][key], 'f')}"
                   for key in NUTRIENTS]
     return lines
 
@@ -432,14 +424,14 @@ def render_nutrition(nutrition):
     headers = ("Calories", "Protein", "Fat", "Carbs")
 
     def values(row):
-        return ["—" if row[key] is None else nutrition_number(row[key], key)
+        return [nutrition_number(row[key], key)
                 + (" kcal" if key == "calories" else " g") for key in NUTRIENTS]
 
     def table(rows, first_heading, escape_labels=False):
         columns = [first_heading, *headers]
         lines = ["| " + " | ".join(columns) + " |", "|---|" + "|".join("---:" for _ in headers) + "|"]
         for label, row in rows:
-            cells = [md_text(label) if escape_labels else label] + values(row)
+            cells = [md_text(label).replace("|", "\\|") if escape_labels else label] + values(row)
             lines.append("| " + " | ".join(cells) + " |")
         return lines
 

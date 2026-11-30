@@ -335,7 +335,7 @@ function draftModelOutput(overrides = {}) {
     nutrition: {
       servings: 2,
       ingredients: [
-        { calories: 0, protein_g: null, fat_g: 0, carbs_g: 0 },
+        { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0 },
         { calories: 0, protein_g: 0, fat_g: 0, carbs_g: 0 },
       ],
     },
@@ -409,10 +409,10 @@ describe("recipe draft endpoint", () => {
     const [model, input] = ai.run.calls[0];
     assert.ok(input.text.format.schema.required.includes("nutrition"));
     assert.deepEqual(input.text.format.schema.properties.nutrition.properties.ingredients.items.properties, {
-      calories: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
-      protein_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
-      fat_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
-      carbs_g: { anyOf: [{ type: "number", minimum: 0, maximum: 1000000 }, { type: "null" }] },
+      calories: { type: "number", minimum: 0, maximum: 1000000 },
+      protein_g: { type: "number", minimum: 0, maximum: 1000000 },
+      fat_g: { type: "number", minimum: 0, maximum: 1000000 },
+      carbs_g: { type: "number", minimum: 0, maximum: 1000000 },
     });
     // Only a page-text-only import asks the model for ingredient lines.
     assert.deepEqual(input.text.format.schema.properties.ingredients, { type: "array", items: { type: "string" } });
@@ -538,6 +538,28 @@ describe("recipe draft endpoint", () => {
 
       assert.equal(response.status, 502, name);
       assert.deepEqual(await response.json(), { error: "model-invalid-output" }, name);
+    }
+  });
+
+  it("rejects null estimates for every nutrient in submitted and page drafts", async () => {
+    for (const fromPage of [false, true]) {
+      for (const position of [0, 1]) {
+        for (const nutrient of ["calories", "protein_g", "fat_g", "carbs_g"]) {
+          const output = draftModelOutput();
+          output.nutrition.ingredients[position][nutrient] = null;
+          const body = { recipe_name: "Chili", ingredients: "2 lb beef\n1 can beans", recipe: "Cook." };
+          if (fromPage) {
+            body.ingredients = "";
+            body.page_text = "Chili\n2 lb beef\n1 can beans\nCook.";
+            output.ingredients = ["2 lb beef", "1 can beans"];
+          }
+          const ai = aiReturning(completed(JSON.stringify(output)));
+          const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+          assert.equal(response.status, 502, `${fromPage}/${position}/${nutrient}`);
+          assert.deepEqual(await response.json(), { error: "model-invalid-output" });
+        }
+      }
     }
   });
 

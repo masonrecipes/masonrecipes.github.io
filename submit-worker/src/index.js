@@ -29,10 +29,7 @@ const CATEGORIES = [
 
 const STRING_LIST = { type: "array", items: { type: "string" } };
 const NUTRIENTS = ["calories", "protein_g", "fat_g", "carbs_g"];
-const NUTRIENT_VALUE = { anyOf: [
-  { type: "number", minimum: 0, maximum: 1_000_000 },
-  { type: "null" },
-] };
+const NUTRIENT_VALUE = { type: "number", minimum: 0, maximum: 1_000_000 };
 const NUTRITION_SCHEMA = {
   type: "object",
   additionalProperties: false,
@@ -271,9 +268,8 @@ function isNutrition(value) {
     && Number.isInteger(value.servings) && value.servings >= 1 && value.servings <= 1000
     && Array.isArray(value.ingredients)
     && value.ingredients.every((item) => hasExactKeys(item, NUTRIENTS)
-      && NUTRIENTS.every((nutrient) => item[nutrient] === null
-        || (typeof item[nutrient] === "number" && Number.isFinite(item[nutrient])
-          && item[nutrient] >= 0 && item[nutrient] <= 1_000_000)));
+      && NUTRIENTS.every((nutrient) => typeof item[nutrient] === "number" && Number.isFinite(item[nutrient])
+        && item[nutrient] >= 0 && item[nutrient] <= 1_000_000));
 }
 
 // Checks the model output against RECIPE_SCHEMA. The Action validates it again.
@@ -297,7 +293,7 @@ function isDraftRecipe(value, schema = DRAFT_SCHEMA) {
     && isStringList(value.steps)
     && isStringList(value.notes)
     && isStringList(value.warnings)
-    && (!schema.properties.nutrition || isNutrition(value.nutrition));
+    && isNutrition(value.nutrition);
 }
 
 // Mirrors MAX_LENGTHS here and MAX_PAGE_TEXT in .github/scripts/link_import.py.
