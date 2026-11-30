@@ -440,7 +440,8 @@ def render_nutrition(nutrition):
             lines.append("| " + " | ".join(cells) + " |")
         return lines
 
-    lines = [f"## Nutrition (estimated, {nutrition['servings']} servings)", ""]
+    serving_label = "serving" if nutrition["servings"] == 1 else "servings"
+    lines = [f"## Nutrition (estimated, {nutrition['servings']} {serving_label})", ""]
     lines += table([("**Per serving**", nutrition["per_serving"]), ("Whole dish", nutrition["whole_dish"])], "Serving")
     lines += ["", '<details markdown="1">', "<summary>Ingredient breakdown</summary>", ""]
     lines += table([(row["ingredient"], row) for row in nutrition["ingredients"]], "Ingredient", escape_labels=True)
