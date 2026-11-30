@@ -254,6 +254,9 @@ def model_input(fields):
     }
     if fields.get("Page text"):
         data["page_text"] = fields["Page text"]
+    servings = stated_servings(fields)
+    if servings is not None:
+        data["servings"] = servings
     return data
 
 
@@ -300,6 +303,17 @@ INGREDIENT_MARKER_RE = re.compile(r"^\s*(?:[-*•]|\d+[.)])\s+")
 INGREDIENT_HEADING_RE = re.compile(r"^\s*(?:#{1,6}\s+)?([^\d][^:]*?):\s*$")
 BARE_HEADING_RE = re.compile(r"(?:#{1,6}\s+)?([^\d:]{1,40})")
 LEADING_INGREDIENTS_RE = re.compile(r"(?:#{1,6}\s+)?ingredients:?", re.IGNORECASE)
+SERVINGS_RE = re.compile(
+    r"\b(?:serves|servings?\s*:)\s*(\d+)\b"
+    r"|\b(?:makes|yields?)\s+(\d+)\s+(?:servings?|portions?|slices?)\b"
+    r"|\b(\d+)\s+servings?\b", re.IGNORECASE)
+NUTRITION_CONTEXT_RE = re.compile(
+    r"\bnutrition(?:al)?\b|\bper\s+(?:serving|slice|portion)\b|\bwhole\s+(?:dish|pan)\b", re.IGNORECASE)
+NUTRITION_VALUE_RE = re.compile(
+    r"\b\d+(?:,\d{3})*(?:\.\d+)?\s*(?:(?:kcal|calories|cal)\b"
+    r"|(?:g|grams?)\s+(?:protein|fat|carbs|carbohydrates)\b)"
+    r"|\b(?:calories|protein|fat|carbs|carbohydrates)\s*:\s*\d+(?:,\d{3})*(?:\.\d+)?\s*(?:g\b)?",
+    re.IGNORECASE)
 
 
 def numbers(text):
@@ -308,6 +322,25 @@ def numbers(text):
     text = text.translate(str.maketrans(UNICODE_FRACTIONS))
     text = text.replace("⁄", "/")  # fraction slash
     return collections.Counter(NUMBER_RE.findall(text))
+
+
+def stated_servings(fields):
+    text = "\n".join(fields.get(key, "") for key in ("Recipe", "Notes"))
+    if from_page(fields):
+        text += "\n" + fields["Page text"]
+    counts = {int(next(group for group in match.groups() if group is not None))
+              for match in SERVINGS_RE.finditer(text)}
+    if len(counts) > 1 or any(not 1 <= count <= 1000 for count in counts):
+        raise IntakeError("model-invalid-output")
+    return next(iter(counts), None)
+
+
+def cooking_numbers(text):
+    sentences = re.split(r"(?<=[.!?;])\s+|\n+", text)
+    return numbers("\n".join(
+        SERVINGS_RE.sub("", NUTRITION_VALUE_RE.sub("", sentence)
+                        if NUTRITION_CONTEXT_RE.search(sentence) else sentence)
+        for sentence in sentences))
 
 
 def ingredient_heading(line, following):
@@ -361,7 +394,7 @@ NUTRIENTS = ("calories", "protein_g", "fat_g", "carbs_g")
 NUTRITION_ASSUMPTION = "Nutrition values and servings are estimates based on typical ingredient values and portions."
 
 
-def nutrition_data(value, ingredient_names):
+def nutrition_data(value, ingredient_names, submitted_servings=None):
     """Validate ingredient estimates and calculate totals using decimal arithmetic."""
     if not isinstance(value, dict) or set(value) != {"servings", "ingredients"}:
         raise IntakeError("model-invalid-output")
@@ -369,6 +402,8 @@ def nutrition_data(value, ingredient_names):
     items = value["ingredients"]
     if isinstance(servings, bool) or not isinstance(servings, int) or not 1 <= servings <= 1000:
         raise IntakeError("model-invalid-output")
+    if submitted_servings is not None:
+        servings = submitted_servings
     if not isinstance(items, list) or len(items) != len(ingredient_names):
         raise IntakeError("model-invalid-output")
 
@@ -473,7 +508,9 @@ def validate_output(output, fields):
         if numbers(ingredients) - numbers(fields["Page text"]):
             raise IntakeError("model-changed-quantities")
     groups, first_person = ingredient_groups(ingredients)
-    nutrition = nutrition_data(output["nutrition"], [item for group in groups for item in group["items"]])
+    submitted_servings = stated_servings(fields)
+    nutrition = nutrition_data(output["nutrition"], [item for group in groups for item in group["items"]],
+                               submitted_servings)
     steps = [recipe_style.normalize_text(step) for step in text_list(output["steps"])]
     notes = [recipe_style.normalize_text(note) for note in text_list(output["notes"])]
     notes += [recipe_style.normalize_text(note)
@@ -489,15 +526,20 @@ def validate_output(output, fields):
         raise IntakeError("model-unsafe-markup")
 
     model_text = "\n".join(steps + notes)
+    published_servings = stated_servings({"Recipe": model_text})
+    if published_servings is not None and published_servings != submitted_servings:
+        raise IntakeError("model-changed-quantities")
     submitted = fields["Recipe"] + "\n" + fields.get("Notes", "")
+    if numbers(model_text) - numbers(submitted + "\n" + fields.get("Page text", "")):
+        raise IntakeError("model-changed-quantities")
     if fields.get("Page text"):
         if numbers(title) - numbers(fields["Recipe Name"] + "\n" + fields["Page text"]):
             raise IntakeError("model-changed-quantities")
         # A page carries other numbers (menus, comments), so every model-written
         # number must appear in the submitted steps or page text at least as often.
-        if numbers(model_text) - numbers(submitted + "\n" + fields["Page text"]):
+        if cooking_numbers(model_text) - cooking_numbers(submitted + "\n" + fields["Page text"]):
             raise IntakeError("model-changed-quantities")
-    elif numbers(title) != numbers(fields["Recipe Name"]) or numbers(model_text) != numbers(submitted):
+    elif numbers(title) != numbers(fields["Recipe Name"]) or cooking_numbers(model_text) != cooking_numbers(submitted):
         raise IntakeError("model-changed-quantities")
 
     return {

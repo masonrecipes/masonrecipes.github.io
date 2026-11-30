@@ -451,6 +451,27 @@ describe("recipe draft endpoint", () => {
     assert.ok(input.text.format.schema.properties.nutrition);
   });
 
+  it("passes stated servings to Luna and rejects a contradictory draft yield", async () => {
+    for (const fromPage of [false, true]) {
+      for (const returnedServings of [8, 2]) {
+        const output = draftModelOutput();
+        output.nutrition.servings = returnedServings;
+        const body = { recipe_name: "Chili", ingredients: "2 lb beef\n1 can beans", recipe: "Cook.", servings: 8 };
+        if (fromPage) {
+          body.ingredients = "";
+          body.page_text = "Chili\n2 lb beef\n1 can beans\nMakes 8 servings. Cook.";
+          output.ingredients = ["2 lb beef", "1 can beans"];
+        }
+        const ai = aiReturning(completed(JSON.stringify(output)));
+        const response = await draftWorker().fetch(draftRequest(await oidcToken(), body), { ...environment(), AI: ai });
+
+        assert.equal(response.status, returnedServings === 8 ? 200 : 502);
+        assert.equal(JSON.parse(ai.run.calls[0][1].input[1].content).servings, 8);
+        assert.deepEqual(await response.json(), returnedServings === 8 ? output : { error: "model-invalid-output" });
+      }
+    }
+  });
+
   it("rejects tokens that are not a valid GitHub OIDC identity for this repository's main branch", async () => {
     const seconds = Math.floor(NOW / 1000);
     const unsigned = async (header) => {
@@ -594,6 +615,11 @@ describe("recipe draft endpoint", () => {
       "recipe name too long": JSON.stringify({ ...valid, recipe_name: "a".repeat(121) }),
       "ingredients too long": JSON.stringify({ ...valid, ingredients: "a".repeat(12_001) }),
       "page text too long": JSON.stringify({ ...valid, page_text: "a".repeat(40_001) }),
+      "string servings": JSON.stringify({ ...valid, servings: "8" }),
+      "boolean servings": JSON.stringify({ ...valid, servings: true }),
+      "fractional servings": JSON.stringify({ ...valid, servings: 1.5 }),
+      "zero servings": JSON.stringify({ ...valid, servings: 0 }),
+      "too many servings": JSON.stringify({ ...valid, servings: 1001 }),
       "nothing to draft from": JSON.stringify({ ...valid, ingredients: "", recipe: "" }),
     };
 
