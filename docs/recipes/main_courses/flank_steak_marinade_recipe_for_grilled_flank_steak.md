@@ -18,7 +18,7 @@ source: "https://www.chilipeppermadness.com/recipes/flank-steak-marinade/"
 - 2 Tbsp white vinegar, or use apple cider vinegar
 - 2 Tbsp Worcestershire sauce
 - 1 Tbsp honey, or use brown sugar
-- 1 Tbsp spicy brown mustard, or use dijon mustard
+- 1 Tbsp spicy brown mustard, or use Dijon mustard
 - 4 cloves garlic, minced
 - 1 Tbsp hot sauce, or more to taste
 - 1 tsp cayenne

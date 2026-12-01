@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import recipe_style as style  # noqa: E402
+import website_recipe  # noqa: E402
 
 
 REPO = Path(__file__).resolve().parents[2]
@@ -89,9 +90,29 @@ class RecipeStyleTest(unittest.TestCase):
         self.assertEqual(style.normalize_title("lexington bbq sauce"), "Lexington BBQ Sauce")
 
     def test_proper_nouns_in_ingredients_keep_their_capitals(self):
+        for submitted, expected in (
+            ("2 cups Shredded Mexican-blend Cheese", "2 cups shredded Mexican-blend cheese"),
+            ("1 Tbsp Dijon Mustard", "1 Tbsp Dijon mustard"),
+            ("1 cup Sugar", "1 cup sugar"),
+        ):
+            for line in (submitted, submitted.lower(), submitted.upper()):
+                with self.subTest(line=line):
+                    self.assertEqual(style.normalize_ingredient(line), expected)
+                    self.assertEqual(
+                        website_recipe.ingredient_groups(f"Ingredients\nSauce:\n- {line}"),
+                        ([{"heading": "Sauce", "items": [expected]}], []),
+                    )
+                    self.assertEqual(
+                        style.normalize_markdown(
+                            f"# Test Recipe\n\n## Ingredients\n\n- {line}\n\n"
+                            f"### Sauce\n\n- {line}\n\n## Instructions\n\n1. Mix.\n"
+                        ),
+                        f"# Test Recipe\n\n## Ingredients\n\n- {expected}\n\n"
+                        f"### Sauce\n\n- {expected}\n\n## Instructions\n\n1. Mix.\n",
+                    )
         self.assertEqual(
-            style.normalize_ingredient("2 cups Shredded Mexican-blend Cheese"),
-            "2 cups shredded Mexican-blend cheese",
+            style.normalize_text("Mix dijon mustard with mexican-blend cheese."),
+            "Mix Dijon mustard with Mexican-blend cheese.",
         )
 
     def test_preparation_comma_is_added_only_when_the_line_has_none(self):
