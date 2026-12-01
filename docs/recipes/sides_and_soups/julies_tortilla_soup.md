@@ -32,4 +32,4 @@ source:
 2. While cooking, prepare your jalapeno.
 3. Add your chicken broth to the pot.
 4. Add ingredients.
-5. Serve with avocado slices, mexican cheese, sour cream, and fritos.
+5. Serve with avocado slices, Mexican cheese, sour cream, and fritos.

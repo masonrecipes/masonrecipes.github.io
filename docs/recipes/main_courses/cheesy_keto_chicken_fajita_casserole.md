@@ -26,7 +26,7 @@ Makes Four Servings
 - 1/4 cup raw onion (white, yellow, or red), chopped
 - 1/4 cup green pepper
 - 1/4 cup red pepper
-- 1 cup grated mexican cheese
+- 1 cup grated Mexican cheese
 
 ### Garnish
 
