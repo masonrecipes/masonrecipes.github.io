@@ -88,6 +88,12 @@ class RecipeStyleTest(unittest.TestCase):
         self.assertEqual(style.normalize_ingredient("2 Tablespoons WORCESTERSHIRE Sauce"), "2 Tbsp Worcestershire sauce")
         self.assertEqual(style.normalize_title("lexington bbq sauce"), "Lexington BBQ Sauce")
 
+    def test_proper_nouns_in_ingredients_keep_their_capitals(self):
+        self.assertEqual(
+            style.normalize_ingredient("2 cups Shredded Mexican-blend Cheese"),
+            "2 cups shredded Mexican-blend cheese",
+        )
+
     def test_preparation_comma_is_added_only_when_the_line_has_none(self):
         self.assertEqual(style.normalize_ingredient("1 Onion Diced"), "1 onion, diced")
         self.assertEqual(style.normalize_ingredient("2 large eggs, lightly beaten"), "2 large eggs, lightly beaten")
