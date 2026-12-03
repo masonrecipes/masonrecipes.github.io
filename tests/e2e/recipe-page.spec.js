@@ -117,7 +117,7 @@ test("nutrition tables use the available width and keep the key labels readable"
     return {
       available: scrollBox.clientWidth,
       content: scrollBox.clientWidth - parseFloat(inset.paddingLeft) - parseFloat(inset.paddingRight),
-      used: element.getBoundingClientRect().width,
+      used: element.tHead.rows[0].getBoundingClientRect().width,
       scroll: scrollBox.scrollWidth,
     };
   });
@@ -133,8 +133,15 @@ test("nutrition tables use the available width and keep the key labels readable"
       const calories = breakdown.getByRole("columnheader", { name: "Calories (kcal)", exact: true });
       expect.soft(await lineCount(calories), `breakdown calories header lines at ${width}px`).toBe(1);
     }
+    if (width === 1440) {
+      const ingredient = breakdown.getByRole("cell", { name: "2 lb ground beef with Worcestershire sauce", exact: true });
+      expect.soft(await lineCount(ingredient), "desktop ingredient uses one line").toBe(1);
+    }
     if (width >= 414 && width <= 767) {
       expect.soft(summaryWidths.content - summaryWidths.used, `unused summary width at ${width}px`).toBeLessThanOrEqual(2);
+    }
+    if (width >= 600 && width <= 767) {
+      expect.soft(breakdownWidths.content - breakdownWidths.used, `unused breakdown width at ${width}px`).toBeLessThanOrEqual(2);
     }
     if (width <= 480) {
       const cell = breakdown.getByRole("cell", { name: "1950", exact: true });

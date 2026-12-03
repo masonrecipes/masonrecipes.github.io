@@ -4,6 +4,7 @@
   }
 
   .md-typeset h2[id^="nutrition"] + :is(.md-typeset__scrollwrap, .md-typeset__table) table:not([class]) {
+    display: table;
     width: 100%;
   }
 
@@ -35,6 +36,7 @@
   }
 
   .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) {
+    display: table;
     width: 100%;
   }
 
@@ -44,7 +46,8 @@
 }
 
 @media (min-width: 768px) {
-  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) th:not(:first-child) {
-    min-width: 4.5rem;
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) :is(th, td):not(:first-child) {
+    min-width: 0;
+    padding-inline: 0.75em;
   }
 }
