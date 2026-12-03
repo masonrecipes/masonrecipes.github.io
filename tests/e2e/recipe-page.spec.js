@@ -91,3 +91,68 @@ test("nutrition tables fit from phone to small tablet widths without wrapping va
   if (laterPadding !== beforePadding) layoutFailures.push(`later Notes table padding differs: ${beforePadding} vs ${laterPadding}`);
   expect.soft(layoutFailures).toEqual([]);
 });
+
+test("nutrition tables use the available width and keep the key labels readable", async ({ page }) => {
+  await page.goto("/recipes/breakfast/e2e_nutrition_sample/");
+  await page.getByText("Ingredient breakdown").click();
+  const [summary, breakdown] = await page.getByRole("article").getByRole("table").all();
+  await expect(breakdown).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const lineCount = (cell) => cell.evaluate((element) => {
+    const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const lines = new Set();
+    for (let node = text.nextNode(); node; node = text.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0) lines.add(Math.round(rect.top));
+      }
+    }
+    return lines.size;
+  });
+  const widths = (table) => table.evaluate((element) => {
+    const scrollBox = element.closest(".md-typeset__scrollwrap");
+    const inset = getComputedStyle(element.closest(".md-typeset__table"));
+    return {
+      available: scrollBox.clientWidth,
+      content: scrollBox.clientWidth - parseFloat(inset.paddingLeft) - parseFloat(inset.paddingRight),
+      used: element.tHead.rows[0].getBoundingClientRect().width,
+      scroll: scrollBox.scrollWidth,
+    };
+  });
+
+  for (const width of [320, 360, 375, 390, 414, 430, 480, 481, 500, 540, 568, 600, 640, 700, 767, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    const summaryWidths = await widths(summary);
+    const breakdownWidths = await widths(breakdown);
+    expect.soft(summaryWidths.scroll, `summary fits at ${width}px`).toBe(summaryWidths.available);
+    expect.soft(breakdownWidths.scroll, `breakdown fits at ${width}px`).toBe(breakdownWidths.available);
+
+    if (width >= 767) {
+      const calories = breakdown.getByRole("columnheader", { name: "Calories (kcal)", exact: true });
+      expect.soft(await lineCount(calories), `breakdown calories header lines at ${width}px`).toBe(1);
+    }
+    if (width === 1440) {
+      const ingredient = breakdown.getByRole("cell", { name: "2 lb ground beef with Worcestershire sauce", exact: true });
+      expect.soft(await lineCount(ingredient), "desktop ingredient uses one line").toBe(1);
+    }
+    if (width >= 414 && width <= 767) {
+      expect.soft(summaryWidths.content - summaryWidths.used, `unused summary width at ${width}px`).toBeLessThanOrEqual(2);
+    }
+    if (width >= 600 && width <= 767) {
+      expect.soft(breakdownWidths.content - breakdownWidths.used, `unused breakdown width at ${width}px`).toBeLessThanOrEqual(2);
+    }
+    if (width <= 480) {
+      const cell = breakdown.getByRole("cell", { name: "1950", exact: true });
+      const fontSize = await cell.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+      expect.soft(fontSize, `breakdown value font size at ${width}px`).toBeGreaterThanOrEqual(11.5);
+    }
+    if (width <= 390) {
+      for (const name of ["Per serving", "Whole dish"]) {
+        const label = summary.getByRole("cell", { name, exact: true });
+        expect.soft(await lineCount(label), `${name} lines at ${width}px`).toBe(1);
+      }
+    }
+  }
+});
