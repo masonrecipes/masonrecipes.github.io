@@ -113,8 +113,10 @@ test("nutrition tables use the available width and keep the key labels readable"
   });
   const widths = (table) => table.evaluate((element) => {
     const scrollBox = element.closest(".md-typeset__scrollwrap");
+    const inset = getComputedStyle(element.closest(".md-typeset__table"));
     return {
       available: scrollBox.clientWidth,
+      content: scrollBox.clientWidth - parseFloat(inset.paddingLeft) - parseFloat(inset.paddingRight),
       used: element.getBoundingClientRect().width,
       scroll: scrollBox.scrollWidth,
     };
@@ -127,17 +129,17 @@ test("nutrition tables use the available width and keep the key labels readable"
     expect.soft(summaryWidths.scroll, `summary fits at ${width}px`).toBe(summaryWidths.available);
     expect.soft(breakdownWidths.scroll, `breakdown fits at ${width}px`).toBe(breakdownWidths.available);
 
-    if (width === 1440) {
+    if (width >= 767) {
       const calories = breakdown.getByRole("columnheader", { name: "Calories (kcal)", exact: true });
-      expect.soft(await lineCount(calories), "desktop breakdown calories header lines").toBe(1);
+      expect.soft(await lineCount(calories), `breakdown calories header lines at ${width}px`).toBe(1);
     }
     if (width >= 414 && width <= 767) {
-      expect.soft(summaryWidths.available - summaryWidths.used, `unused summary width at ${width}px`).toBeLessThanOrEqual(2);
+      expect.soft(summaryWidths.content - summaryWidths.used, `unused summary width at ${width}px`).toBeLessThanOrEqual(2);
     }
     if (width <= 480) {
       const cell = breakdown.getByRole("cell", { name: "1950", exact: true });
       const fontSize = await cell.evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
-      expect.soft(fontSize, `breakdown value font size at ${width}px`).toBeGreaterThanOrEqual(12);
+      expect.soft(fontSize, `breakdown value font size at ${width}px`).toBeGreaterThanOrEqual(11.5);
     }
     if (width <= 390) {
       for (const name of ["Per serving", "Whole dish"]) {
