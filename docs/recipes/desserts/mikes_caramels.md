@@ -33,15 +33,25 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.5
+    - ingredient: "1 tsp extra butter retained from greasing (assumed)"
+      calories: 33.9
+      protein_g: 0.0
+      fat_g: 3.8
+      carbs_g: 0.0
+    - ingredient: "1/16 tsp salt (assumed dash)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
   whole_dish:
-    calories: 5567.5
+    calories: 5601.4
     protein_g: 33.8
-    fat_g: 219.3
+    fat_g: 223.1
     carbs_g: 913.8
   per_serving:
-    calories: 115.9895833333333333333333333
+    calories: 116.6958333333333333333333333
     protein_g: 0.7041666666666666666666666667
-    fat_g: 4.56875
+    fat_g: 4.647916666666666666666666667
     carbs_g: 19.0375
 ---
 
@@ -72,8 +82,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 116 | 0.7 | 4.6 | 19 |
-| Whole dish | 5568 | 33.8 | 219.3 | 913.8 |
+| **Per serving** | 117 | 0.7 | 4.6 | 19 |
+| Whole dish | 5601 | 33.8 | 223.1 | 913.8 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -85,7 +95,9 @@ nutrition:
 | 1 cup light corn syrup | 928 | 0 | 0.7 | 251.9 |
 | 1, 14-ounce can (1½ cups) sweetened condensed milk | 1274 | 31.4 | 34.5 | 216 |
 | 1 tsp vanilla | 12 | 0 | 0 | 0.5 |
+| 1 tsp extra butter retained from greasing (assumed) | 34 | 0 | 3.8 | 0 |
+| 1/16 tsp salt (assumed dash) | 0 | 0 | 0 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The stated 2½ lb batch is divided into about 48 pieces. Package weights take precedence over volume equivalents.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The stated 2½ lb batch is divided into about 48 pieces. Package weights take precedence over volume equivalents. Includes an estimated 1 tsp extra butter retained from greasing the pan. Includes the dash of salt from the directions, estimated at 1/16 tsp.

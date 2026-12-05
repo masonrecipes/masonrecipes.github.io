@@ -83,15 +83,20 @@ nutrition:
       protein_g: 8.6
       fat_g: 9.5
       carbs_g: 12.7
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 6949.7
+    calories: 6989.5
     protein_g: 66.4
-    fat_g: 324.8
+    fat_g: 329.3
     carbs_g: 996.9
   per_serving:
-    calories: 434.35625
+    calories: 436.84375
     protein_g: 4.15
-    fat_g: 20.3
+    fat_g: 20.58125
     carbs_g: 62.30625
 ---
 
@@ -137,8 +142,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 434 | 4.2 | 20.3 | 62.3 |
-| Whole dish | 6950 | 66.4 | 324.8 | 996.9 |
+| **Per serving** | 437 | 4.2 | 20.6 | 62.3 |
+| Whole dish | 6990 | 66.4 | 329.3 | 996.9 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -160,7 +165,8 @@ nutrition:
 | 1/2 tsp salt | 0 | 0 | 0 | 0 |
 | 1 tsp vanilla | 12 | 0 | 0 | 0.5 |
 | 1/2 cup evaporated milk | 169 | 8.6 | 9.5 | 12.7 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

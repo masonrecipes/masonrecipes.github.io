@@ -85,4 +85,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses drained chicken and ranch dressing.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses drained chicken and ranch dressing. Celery and crackers served alongside are excluded.

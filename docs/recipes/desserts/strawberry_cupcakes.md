@@ -6,7 +6,7 @@ tags:
 author: Brittany Mason
 source:
 nutrition:
-  servings: 18
+  servings: 12
   ingredients:
     - ingredient: "10 Tbsp butter, room temperature"
       calories: 1018.1
@@ -74,10 +74,10 @@ nutrition:
     fat_g: 338.6
     carbs_g: 533.8
   per_serving:
-    calories: 298.6555555555555555555555556
-    protein_g: 3.622222222222222222222222222
-    fat_g: 18.81111111111111111111111111
-    carbs_g: 29.65555555555555555555555556
+    calories: 447.9833333333333333333333333
+    protein_g: 5.433333333333333333333333333
+    fat_g: 28.21666666666666666666666667
+    carbs_g: 44.48333333333333333333333333
 ---
 
 # Strawberry Cupcakes
@@ -120,11 +120,11 @@ nutrition:
 2. In a large bowl combine cream cheese, sugar, salt, and vanilla.
 3. Beat until smooth, then fold in whipped cream.
 
-## Nutrition (estimated, 18 servings)
+## Nutrition (estimated, 12 servings)
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 299 | 3.6 | 18.8 | 29.7 |
+| **Per serving** | 448 | 5.4 | 28.2 | 44.5 |
 | Whole dish | 5376 | 65.2 | 338.6 | 533.8 |
 
 <details markdown="1">
@@ -147,4 +147,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. Uses the 12 cupcake cups specified in the directions, with all frosting included. Paper liners are assumed.

@@ -134,4 +134,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The suggested avocado, cheese, sour cream and corn chips are separate toppings.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The suggested avocado, cheese, sour cream and corn chips are separate toppings. The suggested avocado, cheese, sour cream and corn chips served alongside are excluded.

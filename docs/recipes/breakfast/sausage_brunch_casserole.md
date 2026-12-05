@@ -52,15 +52,20 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.0
       carbs_g: 0.6
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 3531.8
+    calories: 3571.6
     protein_g: 173.4
-    fat_g: 209.7
+    fat_g: 214.2
     carbs_g: 236.8
   per_serving:
-    calories: 441.475
+    calories: 446.45
     protein_g: 21.675
-    fat_g: 26.2125
+    fat_g: 26.775
     carbs_g: 29.6
 ---
 
@@ -92,8 +97,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 441 | 21.7 | 26.2 | 29.6 |
-| Whole dish | 3532 | 173.4 | 209.7 | 236.8 |
+| **Per serving** | 446 | 21.7 | 26.8 | 29.6 |
+| Whole dish | 3572 | 173.4 | 214.2 | 236.8 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -109,7 +114,8 @@ nutrition:
 | 1/2 tsp dry mustard | 5 | 0.3 | 0.4 | 0.3 |
 | 1 onion, chopped | 44 | 1.2 | 0.1 | 10.3 |
 | salt and pepper | 3 | 0.1 | 0 | 0.6 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses one 30 oz bag of hash browns and the sausage option.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses one 30 oz bag of hash browns and the sausage option. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

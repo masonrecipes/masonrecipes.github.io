@@ -53,15 +53,20 @@ nutrition:
       protein_g: 0.2
       fat_g: 0.1
       carbs_g: 1.5
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 3208.2
+    calories: 3248.0
     protein_g: 187.8
-    fat_g: 215.5
+    fat_g: 220.0
     carbs_g: 144.1
   per_serving:
-    calories: 534.7
+    calories: 541.3333333333333333333333333
     protein_g: 31.3
-    fat_g: 35.91666666666666666666666667
+    fat_g: 36.66666666666666666666666667
     carbs_g: 24.01666666666666666666666667
 ---
 
@@ -91,8 +96,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 535 | 31.3 | 35.9 | 24 |
-| Whole dish | 3208 | 187.8 | 215.5 | 144.1 |
+| **Per serving** | 541 | 31.3 | 36.7 | 24 |
+| Whole dish | 3248 | 187.8 | 220 | 144.1 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -108,7 +113,8 @@ nutrition:
 | 1 tsp garlic powder | 10 | 0.5 | 0 | 2.3 |
 | 1 tsp coarse salt | 0 | 0 | 0 | 0 |
 | 1 tsp freshly ground black pepper | 6 | 0.2 | 0.1 | 1.5 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes roughly 60% edible meat from 3¾ lb bone-in ribs and uses the half amount of molasses noted in the recipe.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes roughly 60% edible meat from 3¾ lb bone-in ribs and uses the half amount of molasses noted in the recipe. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

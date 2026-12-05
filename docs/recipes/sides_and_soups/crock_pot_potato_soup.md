@@ -28,16 +28,26 @@ nutrition:
       protein_g: 14.0
       fat_g: 78.2
       carbs_g: 12.5
+    - ingredient: "1 cup shredded Cheddar topping (assumed)"
+      calories: 456.7
+      protein_g: 25.9
+      fat_g: 37.7
+      carbs_g: 3.8
+    - ingredient: "8 slices cooked bacon topping (assumed)"
+      calories: 299.5
+      protein_g: 21.7
+      fat_g: 22.5
+      carbs_g: 1.1
   whole_dish:
-    calories: 1910.9
-    protein_g: 59.1
-    fat_g: 101.4
-    carbs_g: 200.3
+    calories: 2667.1
+    protein_g: 106.7
+    fat_g: 161.6
+    carbs_g: 205.2
   per_serving:
-    calories: 238.8625
-    protein_g: 7.3875
-    fat_g: 12.675
-    carbs_g: 25.0375
+    calories: 333.3875
+    protein_g: 13.3375
+    fat_g: 20.2
+    carbs_g: 25.65
 ---
 
 # Crock Pot Potato Soup
@@ -61,8 +71,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 239 | 7.4 | 12.7 | 25 |
-| Whole dish | 1911 | 59.1 | 101.4 | 200.3 |
+| **Per serving** | 333 | 13.3 | 20.2 | 25.7 |
+| Whole dish | 2667 | 106.7 | 161.6 | 205.2 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -73,7 +83,9 @@ nutrition:
 | 2 lb frozen hash browns | 744 | 18.7 | 5.6 | 160.7 |
 | 1 can cream of chicken soup | 275 | 7.3 | 17.6 | 21.8 |
 | 8 oz of cream cheese | 795 | 14 | 78.2 | 12.5 |
+| 1 cup shredded Cheddar topping (assumed) | 457 | 25.9 | 37.7 | 3.8 |
+| 8 slices cooked bacon topping (assumed) | 300 | 21.7 | 22.5 | 1.1 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes toppings from the directions, estimated at 1 cup shredded Cheddar and 8 cooked bacon slices.

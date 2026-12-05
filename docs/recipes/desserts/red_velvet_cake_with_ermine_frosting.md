@@ -108,15 +108,20 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.0
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 8909.8
+    calories: 8949.6
     protein_g: 77.1
-    fat_g: 542.2
+    fat_g: 546.7
     carbs_g: 963.5
   per_serving:
-    calories: 556.8625
+    calories: 559.35
     protein_g: 4.81875
-    fat_g: 33.8875
+    fat_g: 34.16875
     carbs_g: 60.21875
 ---
 
@@ -167,8 +172,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 557 | 4.8 | 33.9 | 60.2 |
-| Whole dish | 8910 | 77.1 | 542.2 | 963.5 |
+| **Per serving** | 559 | 4.8 | 34.2 | 60.2 |
+| Whole dish | 8950 | 77.1 | 546.7 | 963.5 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -195,10 +200,11 @@ nutrition:
 | 1½ cups unsalted butter (room temperature) | 2438 | 2.9 | 275.8 | 0.2 |
 | 1½ tsps vanilla extract/essence | 18 | 0 | 0 | 0.8 |
 | ⅛ tsp salt | 0 | 0 | 0 | 0 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.
 
 ## Notes
 

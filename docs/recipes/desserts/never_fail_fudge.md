@@ -48,15 +48,20 @@ nutrition:
       protein_g: 24.1
       fat_g: 26.8
       carbs_g: 35.5
+    - ingredient: "1 tsp extra butter retained from greasing (assumed)"
+      calories: 33.9
+      protein_g: 0.0
+      fat_g: 3.8
+      carbs_g: 0.0
   whole_dish:
-    calories: 10451.9
+    calories: 10485.8
     protein_g: 88.5
-    fat_g: 406.1
+    fat_g: 409.9
     carbs_g: 1771.2
   per_serving:
-    calories: 130.64875
+    calories: 131.0725
     protein_g: 1.10625
-    fat_g: 5.07625
+    fat_g: 5.12375
     carbs_g: 22.14
 ---
 
@@ -86,7 +91,7 @@ nutrition:
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
 | **Per serving** | 131 | 1.1 | 5.1 | 22.1 |
-| Whole dish | 10452 | 88.5 | 406.1 | 1771.2 |
+| Whole dish | 10486 | 88.5 | 409.9 | 1771.2 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -101,7 +106,8 @@ nutrition:
 | pinch of salt | 0 | 0 | 0 | 0 |
 | 4 ½ cups sugar | 3483 | 0 | 0 | 899.8 |
 | tall can of evaporated milk | 474 | 24.1 | 26.8 | 35.5 |
+| 1 tsp extra butter retained from greasing (assumed) | 34 | 0 | 3.8 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes two 8 oz jars of marshmallow creme, a 12.5 oz can of evaporated milk and walnuts.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes two 8 oz jars of marshmallow creme, a 12.5 oz can of evaporated milk and walnuts. Includes an estimated 1 tsp extra butter retained from greasing the pan.

@@ -58,16 +58,21 @@ nutrition:
       protein_g: 0.7
       fat_g: 0.1
       carbs_g: 3.6
+    - ingredient: "1 tsp seasoned salt (assumed)"
+      calories: 3.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.7
   whole_dish:
-    calories: 4293.0
+    calories: 4296.0
     protein_g: 356.3
     fat_g: 286.0
-    carbs_g: 53.9
+    carbs_g: 54.6
   per_serving:
-    calories: 429.3
+    calories: 429.6
     protein_g: 35.63
     fat_g: 28.6
-    carbs_g: 5.39
+    carbs_g: 5.46
 ---
 
 # Sherry's Sunday Roast
@@ -98,8 +103,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 429 | 35.6 | 28.6 | 5.4 |
-| Whole dish | 4293 | 356.3 | 286 | 53.9 |
+| **Per serving** | 430 | 35.6 | 28.6 | 5.5 |
+| Whole dish | 4296 | 356.3 | 286 | 54.6 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -116,7 +121,8 @@ nutrition:
 | 3 Tbsp mustard | 27 | 1.7 | 1.5 | 2.6 |
 | 2 Tbsp Worcestershire | 26 | 0 | 0 | 6.5 |
 | 4 tsp minced garlic | 16 | 0.7 | 0.1 | 3.6 |
+| 1 tsp seasoned salt (assumed) | 3 | 0 | 0 | 0.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1 tsp seasoned salt for the extra seasoning in the directions.

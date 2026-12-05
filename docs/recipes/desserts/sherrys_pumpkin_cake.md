@@ -83,16 +83,26 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.5
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
+    - ingredient: "1 Tbsp extra flour retained from dusting (assumed)"
+      calories: 27.3
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 5.7
   whole_dish:
-    calories: 6656.0
-    protein_g: 69.5
-    fat_g: 387.8
-    carbs_g: 751.6
+    calories: 6723.1
+    protein_g: 70.3
+    fat_g: 392.4
+    carbs_g: 757.3
   per_serving:
-    calories: 416.0
-    protein_g: 4.34375
-    fat_g: 24.2375
-    carbs_g: 46.975
+    calories: 420.19375
+    protein_g: 4.39375
+    fat_g: 24.525
+    carbs_g: 47.33125
 ---
 
 # Sherry’s Pumpkin Cake
@@ -142,8 +152,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 416 | 4.3 | 24.2 | 47 |
-| Whole dish | 6656 | 69.5 | 387.8 | 751.6 |
+| **Per serving** | 420 | 4.4 | 24.5 | 47.3 |
+| Whole dish | 6723 | 70.3 | 392.4 | 757.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -165,7 +175,9 @@ nutrition:
 | 1 1/2 cups powder sugar | 700 | 0 | 0 | 179.6 |
 | 1 (8 oz) package cream cheese cut into 8 pieces, soft | 795 | 14 | 78.2 | 12.5 |
 | 1 tsp vanilla extract | 12 | 0 | 0 | 0.5 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
+| 1 Tbsp extra flour retained from dusting (assumed) | 27 | 0.8 | 0.1 | 5.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate. Includes an estimated 1 Tbsp extra flour retained from dusting.

@@ -47,16 +47,26 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.3
+    - ingredient: "1/2 tsp salt (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/2 tsp black pepper (assumed)"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
   whole_dish:
-    calories: 5522.3
-    protein_g: 166.1
+    calories: 5525.2
+    protein_g: 166.2
     fat_g: 355.9
-    carbs_g: 412.9
+    carbs_g: 413.6
   per_serving:
-    calories: 552.23
-    protein_g: 16.61
+    calories: 552.52
+    protein_g: 16.62
     fat_g: 35.59
-    carbs_g: 41.29
+    carbs_g: 41.36
 ---
 
 # Mike’s Amish Aunts Sausage Gravy
@@ -89,8 +99,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 552 | 16.6 | 35.6 | 41.3 |
-| Whole dish | 5522 | 166.1 | 355.9 | 412.9 |
+| **Per serving** | 553 | 16.6 | 35.6 | 41.4 |
+| Whole dish | 5525 | 166.2 | 355.9 | 413.6 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -105,10 +115,12 @@ nutrition:
 | ¼ tsp nutmeg | 3 | 0 | 0.2 | 0.3 |
 | biscuits | 2118 | 42 | 97.8 | 267.6 |
 | ¼ tsp poultry seasoning | 1 | 0 | 0 | 0.3 |
+| 1/2 tsp salt (assumed) | 0 | 0 | 0 | 0 |
+| 1/2 tsp black pepper (assumed) | 3 | 0.1 | 0 | 0.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 7 cups of milk and one medium biscuit per serving.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 7 cups of milk and one medium biscuit per serving. Counts the full sausage before draining, including the retained drippings. Assumes ½ tsp each salt and black pepper; optional hot sauce is excluded.
 
 ## Tips
 

@@ -98,16 +98,31 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 119.7
+    - ingredient: "2 Tbsp butter for glaze (assumed)"
+      calories: 203.6
+      protein_g: 0.2
+      fat_g: 23.0
+      carbs_g: 0.0
+    - ingredient: "2 Tbsp flour for kneading (assumed)"
+      calories: 54.6
+      protein_g: 1.6
+      fat_g: 0.2
+      carbs_g: 11.4
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 3999.7
-    protein_g: 56.5
-    fat_g: 136.1
-    carbs_g: 650.4
+    calories: 4297.7
+    protein_g: 58.3
+    fat_g: 163.8
+    carbs_g: 661.8
   per_serving:
-    calories: 499.9625
-    protein_g: 7.0625
-    fat_g: 17.0125
-    carbs_g: 81.3
+    calories: 537.2125
+    protein_g: 7.2875
+    fat_g: 20.475
+    carbs_g: 82.725
 ---
 
 # Sherry’s Cinnamon Rolls
@@ -178,8 +193,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 500 | 7.1 | 17 | 81.3 |
-| Whole dish | 4000 | 56.5 | 136.1 | 650.4 |
+| **Per serving** | 537 | 7.3 | 20.5 | 82.7 |
+| Whole dish | 4298 | 58.3 | 163.8 | 661.8 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -204,7 +219,10 @@ nutrition:
 | 1/2 tsp vanilla extract | 6 | 0 | 0 | 0.3 |
 | 1/8 tsp salt | 0 | 0 | 0 | 0 |
 | 1 c powdered sugar, sifted | 467 | 0 | 0 | 119.7 |
+| 2 Tbsp butter for glaze (assumed) | 204 | 0.2 | 23 | 0 |
+| 2 Tbsp flour for kneading (assumed) | 55 | 1.6 | 0.2 | 11.4 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions.
+Nutrition values and servings are estimates based on typical ingredient values and portions. Includes the butter mentioned in the glaze directions, estimated at an additional 2 Tbsp, and 2 Tbsp flour retained from kneading and rolling. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

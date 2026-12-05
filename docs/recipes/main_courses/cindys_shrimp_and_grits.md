@@ -57,16 +57,46 @@ nutrition:
       protein_g: 61.8
       fat_g: 4.6
       carbs_g: 4.1
+    - ingredient: "1 cup dry quick grits (assumed)"
+      calories: 520.0
+      protein_g: 12.0
+      fat_g: 2.0
+      carbs_g: 116.0
+    - ingredient: "2 Tbsp butter for grits (assumed)"
+      calories: 203.6
+      protein_g: 0.2
+      fat_g: 23.0
+      carbs_g: 0.0
+    - ingredient: "1/2 cup half-and-half for grits (assumed)"
+      calories: 158.7
+      protein_g: 3.8
+      fat_g: 13.9
+      carbs_g: 5.2
+    - ingredient: "1 cup shredded Cheddar for grits (assumed)"
+      calories: 456.7
+      protein_g: 25.9
+      fat_g: 37.7
+      carbs_g: 3.8
+    - ingredient: "1/2 tsp garlic powder for grits (assumed)"
+      calories: 5.0
+      protein_g: 0.2
+      fat_g: 0.0
+      carbs_g: 1.1
+    - ingredient: "1/4 tsp salt for grits (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
   whole_dish:
-    calories: 824.8
-    protein_g: 65.1
-    fat_g: 51.6
-    carbs_g: 25.0
+    calories: 2168.8
+    protein_g: 107.2
+    fat_g: 128.2
+    carbs_g: 151.1
   per_serving:
-    calories: 206.2
-    protein_g: 16.275
-    fat_g: 12.9
-    carbs_g: 6.25
+    calories: 542.2
+    protein_g: 26.8
+    fat_g: 32.05
+    carbs_g: 37.775
 ---
 
 # Cindy’s Shrimp and Grits
@@ -102,8 +132,8 @@ Shrimp and Grits recipe is my super easy go-to dinner at the beach. You can comb
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 206 | 16.3 | 12.9 | 6.3 |
-| Whole dish | 825 | 65.1 | 51.6 | 25 |
+| **Per serving** | 542 | 26.8 | 32.1 | 37.8 |
+| Whole dish | 2169 | 107.2 | 128.2 | 151.1 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -120,7 +150,13 @@ Shrimp and Grits recipe is my super easy go-to dinner at the beach. You can comb
 | the juice of a whole lemon | 10 | 0.2 | 0.1 | 3.1 |
 | 1/2 tsp black pepper | 3 | 0.1 | 0 | 0.7 |
 | 1 lb peeled, cleaned and deveined shrimp | 322 | 61.8 | 4.6 | 4.1 |
+| 1 cup dry quick grits (assumed) | 520 | 12 | 2 | 116 |
+| 2 Tbsp butter for grits (assumed) | 204 | 0.2 | 23 | 0 |
+| 1/2 cup half-and-half for grits (assumed) | 159 | 3.8 | 13.9 | 5.2 |
+| 1 cup shredded Cheddar for grits (assumed) | 457 | 25.9 | 37.7 | 3.8 |
+| 1/2 tsp garlic powder for grits (assumed) | 5 | 0.2 | 0 | 1.1 |
+| 1/4 tsp salt for grits (assumed) | 0 | 0 | 0 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The directions call for grits and bread without quantities. These totals cover the listed shrimp ingredients.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1 cup dry quick grits cooked in water, plus 2 Tbsp butter, ½ cup half-and-half, 1 cup shredded Cheddar, ½ tsp garlic powder and ¼ tsp salt in the grits. Grits use the [Quaker nutrition label](https://resources.finalsite.net/images/v1760050531/pcsborg/ztitodchymtten0jchdw/Grits_Quick_8-5lb_Enriched_White_Hominy_Corn_488ct_Quaker-PepsiCo_04378.pdf). Uses 1 Tbsp hot sauce and 1¾ Tbsp Worcestershire in the shrimp mixture. French bread served alongside is excluded.

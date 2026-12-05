@@ -68,16 +68,31 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.0
+    - ingredient: "4 lb boneless pork shoulder (assumed)"
+      calories: 3828.0
+      protein_g: 308.4
+      fat_g: 290.3
+      carbs_g: 0.0
+    - ingredient: "4 Tbsp lard"
+      calories: 460.8
+      protein_g: 0.0
+      fat_g: 51.2
+      carbs_g: 0.0
+    - ingredient: "1/2 tsp black pepper (assumed)"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
   whole_dish:
-    calories: 232.6
-    protein_g: 12.0
-    fat_g: 2.4
-    carbs_g: 46.3
+    calories: 4524.3
+    protein_g: 320.5
+    fat_g: 343.9
+    carbs_g: 47.0
   per_serving:
-    calories: 29.075
-    protein_g: 1.5
-    fat_g: 0.3
-    carbs_g: 5.7875
+    calories: 565.5375
+    protein_g: 40.0625
+    fat_g: 42.9875
+    carbs_g: 5.875
 ---
 
 # Pork Carnitas
@@ -114,8 +129,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 29 | 1.5 | 0.3 | 5.8 |
-| Whole dish | 233 | 12 | 2.4 | 46.3 |
+| **Per serving** | 566 | 40.1 | 43 | 5.9 |
+| Whole dish | 4524 | 320.5 | 343.9 | 47 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -134,7 +149,10 @@ nutrition:
 | 1 medium white onion, quartered | 44 | 1.2 | 0.1 | 10.3 |
 | 6 cloves garlic, peeled | 27 | 1.1 | 0.1 | 6 |
 | 2 bay leaves | 0 | 0 | 0 | 0 |
+| 4 lb boneless pork shoulder (assumed) | 3828 | 308.4 | 290.3 | 0 |
+| 4 Tbsp lard | 461 | 0 | 51.2 | 0 |
+| 1/2 tsp black pepper (assumed) | 3 | 0.1 | 0 | 0.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. These figures cover the listed broth mixture. The directions call for pork and lard but the ingredient list omits both.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 4 lb boneless pork shoulder and ½ tsp black pepper, and includes the 4 Tbsp lard used in the directions. The full cooking mixture is counted before discarding aromatics or liquid. Optional tortillas, chips, cilantro, jalapenos, tomatoes, guacamole and pork rinds are excluded.

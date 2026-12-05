@@ -83,16 +83,26 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.1
+    - ingredient: "1/2 tsp salt for rub (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/2 tsp black pepper for rub (assumed)"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
   whole_dish:
-    calories: 6857.6
-    protein_g: 390.1
+    calories: 6860.5
+    protein_g: 390.2
     fat_g: 459.6
-    carbs_g: 285.1
+    carbs_g: 285.8
   per_serving:
-    calories: 571.4666666666666666666666667
-    protein_g: 32.50833333333333333333333333
+    calories: 571.7083333333333333333333333
+    protein_g: 32.51666666666666666666666667
     fat_g: 38.3
-    carbs_g: 23.75833333333333333333333333
+    carbs_g: 23.81666666666666666666666667
 ---
 
 # Smoked Meatloaf
@@ -137,8 +147,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 571 | 32.5 | 38.3 | 23.8 |
-| Whole dish | 6858 | 390.1 | 459.6 | 285.1 |
+| **Per serving** | 572 | 32.5 | 38.3 | 23.8 |
+| Whole dish | 6861 | 390.2 | 459.6 | 285.8 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -160,7 +170,9 @@ nutrition:
 | 1-1/2 cups ketchup | 412 | 4.2 | 0.4 | 111.8 |
 | 1/4 cup packed brown sugar | 209 | 0.1 | 0 | 53.9 |
 | 2 tsp apple cider vinegar | 2 | 0 | 0 | 0.1 |
+| 1/2 tsp salt for rub (assumed) | 0 | 0 | 0 | 0 |
+| 1/2 tsp black pepper for rub (assumed) | 3 | 0.1 | 0 | 0.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 2% milk and includes the optional pepper.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 2% milk and includes the optional pepper. Uses the salt-and-pepper rub option, estimated at an additional ½ tsp each.

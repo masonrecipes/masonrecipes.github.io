@@ -135,7 +135,7 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the metric quantities and a light syrup comparable to light corn syrup.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the metric quantities and a light syrup comparable to light corn syrup. Decorations are unspecified and excluded.
 
 ## Notes
 

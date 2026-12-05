@@ -83,15 +83,20 @@ nutrition:
       protein_g: 142.8
       fat_g: 52.4
       carbs_g: 0.0
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 1750.2
+    calories: 1790.0
     protein_g: 155.9
-    fat_g: 108.9
+    fat_g: 113.4
     carbs_g: 40.3
   per_serving:
-    calories: 437.55
+    calories: 447.5
     protein_g: 38.975
-    fat_g: 27.225
+    fat_g: 28.35
     carbs_g: 10.075
 ---
 
@@ -131,8 +136,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 438 | 39 | 27.2 | 10.1 |
-| Whole dish | 1750 | 155.9 | 108.9 | 40.3 |
+| **Per serving** | 448 | 39 | 28.4 | 10.1 |
+| Whole dish | 1790 | 155.9 | 113.4 | 40.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -154,10 +159,11 @@ nutrition:
 | 1/2 tsp cumin | 4 | 0.2 | 0.2 | 0.5 |
 | salt and pepper to taste | 3 | 0.1 | 0 | 0.6 |
 | 1\.5 lb flank steak | 1054 | 142.8 | 52.4 | 0 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the full marinade before grilling. Some of it may be discarded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the full marinade before grilling. Some of it may be discarded. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.
 
 Source: [Original recipe](https://www.chilipeppermadness.com/recipes/flank-steak-marinade/)
 

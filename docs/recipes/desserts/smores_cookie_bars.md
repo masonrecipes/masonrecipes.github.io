@@ -63,15 +63,20 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 367.7
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 8250.3
+    calories: 8290.1
     protein_g: 85.0
-    fat_g: 326.0
+    fat_g: 330.5
     carbs_g: 1254.3
   per_serving:
-    calories: 343.7625
+    calories: 345.4208333333333333333333333
     protein_g: 3.541666666666666666666666667
-    fat_g: 13.58333333333333333333333333
+    fat_g: 13.77083333333333333333333333
     carbs_g: 52.2625
 ---
 
@@ -106,8 +111,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 344 | 3.5 | 13.6 | 52.3 |
-| Whole dish | 8250 | 85 | 326 | 1254.3 |
+| **Per serving** | 345 | 3.5 | 13.8 | 52.3 |
+| Whole dish | 8290 | 85 | 330.5 | 1254.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -125,10 +130,11 @@ nutrition:
 | 2 tsp vanilla | 24 | 0 | 0 | 1.1 |
 | 9 (1.5 oz) regular size chocolate bars | 2049 | 29.3 | 113.6 | 227.5 |
 | 16 oz marshmallow fluff(1 tub) | 1462 | 0 | 0 | 367.7 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.
 
 ## Notes
 

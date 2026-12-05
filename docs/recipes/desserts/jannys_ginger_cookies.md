@@ -63,16 +63,21 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.0
       carbs_g: 2.1
+    - ingredient: "1/4 cup sugar retained from rolling (assumed)"
+      calories: 193.5
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 50.0
   whole_dish:
-    calories: 3232.5
+    calories: 3426.0
     protein_g: 33.0
     fat_g: 145.5
-    carbs_g: 459.3
+    carbs_g: 509.3
   per_serving:
-    calories: 107.75
+    calories: 114.2
     protein_g: 1.1
     fat_g: 4.85
-    carbs_g: 15.31
+    carbs_g: 16.97666666666666666666666667
 ---
 
 # Janny’s Ginger Cookies
@@ -107,8 +112,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 108 | 1.1 | 4.9 | 15.3 |
-| Whole dish | 3233 | 33 | 145.5 | 459.3 |
+| **Per serving** | 114 | 1.1 | 4.9 | 17 |
+| Whole dish | 3426 | 33 | 145.5 | 509.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -126,7 +131,8 @@ nutrition:
 | 2 tsp ground ginger | 12 | 0.3 | 0.2 | 2.6 |
 | 1/4 tsp ground cloves | 1 | 0 | 0.1 | 0.3 |
 | 1 tsp cinnamon | 6 | 0.1 | 0 | 2.1 |
+| 1/4 cup sugar retained from rolling (assumed) | 194 | 0 | 0 | 50 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the listed sugars. Extra sugar for rolling is unspecified.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the listed sugars and includes an additional ¼ cup sugar retained from rolling the cookies.

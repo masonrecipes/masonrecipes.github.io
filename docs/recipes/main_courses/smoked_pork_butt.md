@@ -68,15 +68,20 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.2
       carbs_g: 0.5
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 7887.6
+    calories: 7927.4
     protein_g: 384.5
-    fat_g: 332.3
+    fat_g: 336.8
     carbs_g: 954.0
   per_serving:
-    calories: 657.3
+    calories: 660.6166666666666666666666667
     protein_g: 32.04166666666666666666666667
-    fat_g: 27.69166666666666666666666667
+    fat_g: 28.06666666666666666666666667
     carbs_g: 79.5
 ---
 
@@ -127,8 +132,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 657 | 32 | 27.7 | 79.5 |
-| Whole dish | 7888 | 384.5 | 332.3 | 954 |
+| **Per serving** | 661 | 32 | 28.1 | 79.5 |
+| Whole dish | 7927 | 384.5 | 336.8 | 954 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -147,7 +152,8 @@ nutrition:
 | ¾ tsp salt | 0 | 0 | 0 | 0 |
 | ½ tsp pepper | 3 | 0.1 | 0 | 0.7 |
 | ½ tsp red pepper flakes | 3 | 0.1 | 0.2 | 0.5 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the full listed sauce batch, including 12 cups of ketchup. Nutrition per plate will depend on how much sauce is served.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the full listed sauce batch, including 12 cups of ketchup. Nutrition per plate will depend on how much sauce is served. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

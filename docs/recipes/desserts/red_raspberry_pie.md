@@ -48,16 +48,21 @@ nutrition:
       protein_g: 0.5
       fat_g: 1.7
       carbs_g: 0.6
+    - ingredient: "1 double crust from Jan’s Pie Crust (two-thirds batch)"
+      calories: 2431.1
+      protein_g: 29.0
+      fat_g: 176.1
+      carbs_g: 183.4
   whole_dish:
-    calories: 834.1
-    protein_g: 6.7
-    fat_g: 20.3
-    carbs_g: 264.1
+    calories: 3265.2
+    protein_g: 35.7
+    fat_g: 196.4
+    carbs_g: 447.5
   per_serving:
-    calories: 104.2625
-    protein_g: 0.8375
-    fat_g: 2.5375
-    carbs_g: 33.0125
+    calories: 408.15
+    protein_g: 4.4625
+    fat_g: 24.55
+    carbs_g: 55.9375
 ---
 
 # Red Raspberry Pie
@@ -88,8 +93,8 @@ Original recipe yields 8 servings. Use with****[**Jan’s Pie Crust**](https://m
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 104 | 0.8 | 2.5 | 33 |
-| Whole dish | 834 | 6.7 | 20.3 | 264.1 |
+| **Per serving** | 408 | 4.5 | 24.6 | 55.9 |
+| Whole dish | 3265 | 35.7 | 196.4 | 447.5 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -104,7 +109,8 @@ Original recipe yields 8 servings. Use with****[**Jan’s Pie Crust**](https://m
 | 1/8 tsp salt | 0 | 0 | 0 | 0 |
 | 4 tsp butter | 136 | 0.2 | 15.4 | 0 |
 | 1 Tbsp half-and-half cream | 20 | 0.5 | 1.7 | 0.6 |
+| 1 double crust from Jan’s Pie Crust (two-thirds batch) | 2431 | 29 | 176.1 | 183.4 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. Uses the listed half-sugar, half-Swerve blend. Carbohydrate includes sugar alcohol. The separately linked pie crust is excluded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the listed half-sugar, half-Swerve blend. Carbohydrate includes sugar alcohol. Includes two-thirds of the linked Jan’s Pie Crust batch, which makes three single crusts, for the bottom and top crust.

@@ -63,15 +63,20 @@ nutrition:
       protein_g: 6.2
       fat_g: 14.0
       carbs_g: 8.4
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 7016.1
+    calories: 7055.9
     protein_g: 79.5
-    fat_g: 718.7
+    fat_g: 723.2
     carbs_g: 121.7
   per_serving:
-    calories: 194.8916666666666666666666667
+    calories: 195.9972222222222222222222222
     protein_g: 2.208333333333333333333333333
-    fat_g: 19.96388888888888888888888889
+    fat_g: 20.08888888888888888888888889
     carbs_g: 3.380555555555555555555555556
 ---
 
@@ -107,8 +112,8 @@ Servings: 36 squares
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 195 | 2.2 | 20 | 3.4 |
-| Whole dish | 7016 | 79.5 | 718.7 | 121.7 |
+| **Per serving** | 196 | 2.2 | 20.1 | 3.4 |
+| Whole dish | 7056 | 79.5 | 723.2 | 121.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -126,7 +131,8 @@ Servings: 36 squares
 | 1/4 tsp pure almond extract | 3 | 0 | 0 | 0.1 |
 | 1/4 tsp Himalayan salt | 0 | 0 | 0 | 0 |
 | 1/4 cup raw shelled pistachios, chopped | 174 | 6.2 | 14 | 8.4 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions.
+Nutrition values and servings are estimates based on typical ingredient values and portions. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

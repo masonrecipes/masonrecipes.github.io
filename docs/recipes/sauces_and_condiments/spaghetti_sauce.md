@@ -66,15 +66,20 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.4
+    - ingredient: "1 tsp oil for sautéing"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 2868.5
+    calories: 2908.3
     protein_g: 159.7
-    fat_g: 205.7
+    fat_g: 210.2
     carbs_g: 101.9
   per_serving:
-    calories: 239.0416666666666666666666667
+    calories: 242.3583333333333333333333333
     protein_g: 13.30833333333333333333333333
-    fat_g: 17.14166666666666666666666667
+    fat_g: 17.51666666666666666666666667
     carbs_g: 8.491666666666666666666666667
 ---
 
@@ -108,8 +113,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 239 | 13.3 | 17.1 | 8.5 |
-| Whole dish | 2869 | 159.7 | 205.7 | 101.9 |
+| **Per serving** | 242 | 13.3 | 17.5 | 8.5 |
+| Whole dish | 2908 | 159.7 | 210.2 | 101.9 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -127,7 +132,8 @@ nutrition:
 | mixed seasoning badiya or Italian seasoning | 4 | 0.1 | 0.1 | 0.6 |
 | thyme | 3 | 0.1 | 0.1 | 0.6 |
 | 2 dashes Worcestershire | 2 | 0 | 0 | 0.4 |
+| 1 tsp oil for sautéing | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses two 28 oz cans and estimates the unmeasured seasonings at about 1 tsp each.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses two 28 oz cans and estimates the unmeasured seasonings at about 1 tsp each. Includes the 1 tsp oil used to sauté the onion in the directions.

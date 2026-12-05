@@ -124,4 +124,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses drained beans and corn, two 14.5 oz cans of tomatoes and two 10 oz cans of tomatoes with chiles.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses drained beans and corn, two 14.5 oz cans of tomatoes and two 10 oz cans of tomatoes with chiles. Assumes one medium onion. The suggested sour cream, green onions, cheese and corn chips served alongside are excluded.

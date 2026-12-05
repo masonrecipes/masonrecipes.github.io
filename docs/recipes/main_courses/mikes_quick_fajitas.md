@@ -53,6 +53,11 @@ nutrition:
       protein_g: 38.9
       fat_g: 56.6
       carbs_g: 5.7
+    - ingredient: "1/2 tsp salt (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
   whole_dish:
     calories: 3254.4
     protein_g: 246.2
@@ -108,7 +113,8 @@ nutrition:
 | tortillas | 855 | 23.1 | 21.8 | 141.9 |
 | refried beans | 409 | 22.6 | 9.1 | 61.5 |
 | Cheddar or Monterey Jack cheese | 685 | 38.9 | 56.6 | 5.7 |
+| 1/2 tsp salt (assumed) | 0 | 0 | 0 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes four chicken breasts, 12 small flour tortillas, one 16 oz can of refried beans and 1½ cups Cheddar.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes four chicken breasts, 12 small flour tortillas, one 16 oz can of refried beans and 1½ cups Cheddar. Includes an assumed ½ tsp salt from the directions.

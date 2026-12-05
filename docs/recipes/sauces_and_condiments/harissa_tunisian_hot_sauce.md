@@ -53,15 +53,20 @@ nutrition:
       protein_g: 0.0
       fat_g: 41.0
       carbs_g: 0.0
+    - ingredient: "2 Tbsp extra olive oil to cover paste (assumed)"
+      calories: 238.7
+      protein_g: 0.0
+      fat_g: 27.0
+      carbs_g: 0.0
   whole_dish:
-    calories: 653.4
+    calories: 892.1
     protein_g: 12.3
-    fat_g: 48.8
+    fat_g: 75.8
     carbs_g: 55.3
   per_serving:
-    calories: 40.8375
+    calories: 55.75625
     protein_g: 0.76875
-    fat_g: 3.05
+    fat_g: 4.7375
     carbs_g: 3.45625
 ---
 
@@ -95,8 +100,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 41 | 0.8 | 3.1 | 3.5 |
-| Whole dish | 653 | 12.3 | 48.8 | 55.3 |
+| **Per serving** | 56 | 0.8 | 4.7 | 3.5 |
+| Whole dish | 892 | 12.3 | 75.8 | 55.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -112,7 +117,8 @@ nutrition:
 | 1 tsp dried mint leaf | 1 | 0.1 | 0 | 0.3 |
 | juice of 1 lemon | 10 | 0.2 | 0.1 | 3.1 |
 | 3 Tbsp + extra-virgin olive oil | 362 | 0 | 41 | 0 |
+| 2 Tbsp extra olive oil to cover paste (assumed) | 239 | 0 | 27 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 3 Tbsp olive oil. One serving is about 1 Tbsp.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 3 Tbsp olive oil in the paste plus an estimated 2 Tbsp to cover it for storage, all counted after mixing before use. One serving is about 1 Tbsp.

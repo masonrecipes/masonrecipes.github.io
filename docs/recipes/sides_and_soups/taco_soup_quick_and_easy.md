@@ -97,4 +97,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1½ lb edible rotisserie chicken, two 16 oz salsa jars and a 12 oz bag of corn.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1½ lb edible rotisserie chicken, two 16 oz salsa jars and a 12 oz bag of corn. Cheese, chips, sour cream, avocado and other suggested accompaniments are excluded.

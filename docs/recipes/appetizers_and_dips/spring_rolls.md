@@ -57,16 +57,26 @@ nutrition:
       protein_g: 25.2
       fat_g: 4.2
       carbs_g: 196.0
+    - ingredient: "1/4 cup absorbed frying oil (assumed)"
+      calories: 477.2
+      protein_g: 0.0
+      fat_g: 54.0
+      carbs_g: 0.0
+    - ingredient: "1 Tbsp additional cornstarch for slurry and dusting (assumed)"
+      calories: 30.5
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 7.3
   whole_dish:
-    calories: 2568.1
+    calories: 3075.8
     protein_g: 92.0
-    fat_g: 114.8
-    carbs_g: 287.2
+    fat_g: 168.8
+    carbs_g: 294.5
   per_serving:
-    calories: 256.81
+    calories: 307.58
     protein_g: 9.2
-    fat_g: 11.48
-    carbs_g: 28.72
+    fat_g: 16.88
+    carbs_g: 29.45
 ---
 
 # Spring Rolls
@@ -103,8 +113,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 257 | 9.2 | 11.5 | 28.7 |
-| Whole dish | 2568 | 92 | 114.8 | 287.2 |
+| **Per serving** | 308 | 9.2 | 16.9 | 29.5 |
+| Whole dish | 3076 | 92 | 168.8 | 294.5 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -121,7 +131,9 @@ nutrition:
 | 2 Tbsp chopped fresh cilantro | 1 | 0 | 0 | 0.1 |
 | 2 tsp cornstarch + some for slurry. | 31 | 0 | 0 | 7.3 |
 | spring roll wrappers | 924 | 25.2 | 4.2 | 196 |
+| 1/4 cup absorbed frying oil (assumed) | 477 | 0 | 54 | 0 |
+| 1 Tbsp additional cornstarch for slurry and dusting (assumed) | 31 | 0 | 0 | 7.3 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes about 20 wrappers, with two rolls per serving. Frying oil and dipping sauces are outside the ingredient list.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 20 wrappers, two rolls per serving, ¼ cup frying oil absorbed across the batch, and 1 Tbsp additional cornstarch for slurry and dusting. Uses 2 oz dry cellophane noodles for half a package. Sesame soy dipping sauce and sriracha served alongside are excluded.

@@ -43,16 +43,31 @@ nutrition:
       protein_g: 5.0
       fat_g: 18.5
       carbs_g: 6.9
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
+    - ingredient: "1 Tbsp extra flour retained from dusting (assumed)"
+      calories: 27.3
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 5.7
+    - ingredient: "1 Tbsp sugar sprinkled on top (assumed)"
+      calories: 48.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 12.5
   whole_dish:
-    calories: 1893.9
-    protein_g: 31.5
-    fat_g: 90.3
-    carbs_g: 242.0
+    calories: 2009.4
+    protein_g: 32.3
+    fat_g: 94.9
+    carbs_g: 260.2
   per_serving:
-    calories: 270.5571428571428571428571429
-    protein_g: 4.5
-    fat_g: 12.9
-    carbs_g: 34.57142857142857142857142857
+    calories: 287.0571428571428571428571429
+    protein_g: 4.614285714285714285714285714
+    fat_g: 13.55714285714285714285714286
+    carbs_g: 37.17142857142857142857142857
 ---
 
 # Strawberry Scones
@@ -90,8 +105,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 271 | 4.5 | 12.9 | 34.6 |
-| Whole dish | 1894 | 31.5 | 90.3 | 242 |
+| **Per serving** | 287 | 4.6 | 13.6 | 37.2 |
+| Whole dish | 2009 | 32.3 | 94.9 | 260.2 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -105,7 +120,10 @@ nutrition:
 | ¼ tsp salt | 0 | 0 | 0 | 0 |
 | 6 Tbsp butter, in cubes, slightly softened | 610 | 0.7 | 68.9 | 0.1 |
 | ⅔ cup half-and-half, cream, or cold buttermilk | 211 | 5 | 18.5 | 6.9 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
+| 1 Tbsp extra flour retained from dusting (assumed) | 27 | 0.8 | 0.1 | 5.7 |
+| 1 Tbsp sugar sprinkled on top (assumed) | 48 | 0 | 0 | 12.5 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. Uses half-and-half and seven wedges from the stated range of six to eight.
+Nutrition values and servings are estimates based on typical ingredient values and portions. Uses half-and-half and seven wedges from the stated range of six to eight. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate. Includes an estimated 1 Tbsp extra flour retained from dusting. Includes an estimated 1 Tbsp additional sugar sprinkled on top.

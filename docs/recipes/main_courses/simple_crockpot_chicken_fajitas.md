@@ -37,16 +37,31 @@ nutrition:
       protein_g: 12.3
       fat_g: 0.0
       carbs_g: 3.4
+    - ingredient: "1 tsp chili powder (assumed)"
+      calories: 7.6
+      protein_g: 0.4
+      fat_g: 0.4
+      carbs_g: 1.3
+    - ingredient: "1 tsp salt (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1 tsp poultry seasoning (assumed)"
+      calories: 3.6
+      protein_g: 0.1
+      fat_g: 0.1
+      carbs_g: 0.6
   whole_dish:
-    calories: 2446.7
-    protein_g: 388.0
-    fat_g: 49.2
-    carbs_g: 97.7
+    calories: 2457.9
+    protein_g: 388.5
+    fat_g: 49.7
+    carbs_g: 99.6
   per_serving:
-    calories: 244.67
-    protein_g: 38.8
-    fat_g: 4.92
-    carbs_g: 9.77
+    calories: 245.79
+    protein_g: 38.85
+    fat_g: 4.97
+    carbs_g: 9.96
 ---
 
 # Simple Crockpot Chicken Fajitas
@@ -75,8 +90,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 245 | 38.8 | 4.9 | 9.8 |
-| Whole dish | 2447 | 388 | 49.2 | 97.7 |
+| **Per serving** | 246 | 38.9 | 5 | 10 |
+| Whole dish | 2458 | 388.5 | 49.7 | 99.6 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -89,10 +104,13 @@ nutrition:
 | 1 small can of chipotle peppers | 168 | 5.9 | 5.9 | 23.8 |
 | 4 large bell peppers, sliced | 131 | 5.6 | 1.1 | 30.4 |
 | 32 oz chicken broth | 64 | 12.3 | 0 | 3.4 |
+| 1 tsp chili powder (assumed) | 8 | 0.4 | 0.4 | 1.3 |
+| 1 tsp salt (assumed) | 0 | 0 | 0 | 0 |
+| 1 tsp poultry seasoning (assumed) | 4 | 0.1 | 0.1 | 0.6 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the midpoint of 3 to 4 lb of chicken and a 7 oz can of chipotles.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses the midpoint of 3 to 4 lb of chicken and a 7 oz can of chipotles. Includes the seasonings in the directions, estimated at 1 tsp each chili powder, salt and poultry seasoning. The suggested burrito tortilla, cheese, sour cream and guacamole sauce are excluded.
 
 ## Notes
 

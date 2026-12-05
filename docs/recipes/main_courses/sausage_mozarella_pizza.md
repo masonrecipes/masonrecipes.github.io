@@ -104,16 +104,26 @@ nutrition:
       protein_g: 11.0
       fat_g: 26.4
       carbs_g: 0.7
+    - ingredient: "1 Tbsp extra flour retained from dusting (assumed)"
+      calories: 27.3
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 5.7
+    - ingredient: "1 tsp extra olive oil for coating bowl (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 4163.1
-    protein_g: 149.6
-    fat_g: 219.9
-    carbs_g: 396.8
+    calories: 4230.2
+    protein_g: 150.4
+    fat_g: 224.5
+    carbs_g: 402.5
   per_serving:
-    calories: 520.3875
-    protein_g: 18.7
-    fat_g: 27.4875
-    carbs_g: 49.6
+    calories: 528.775
+    protein_g: 18.8
+    fat_g: 28.0625
+    carbs_g: 50.3125
 ---
 
 # Sausage Mozzarella Pizza
@@ -185,8 +195,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 520 | 18.7 | 27.5 | 49.6 |
-| Whole dish | 4163 | 149.6 | 219.9 | 396.8 |
+| **Per serving** | 529 | 18.8 | 28.1 | 50.3 |
+| Whole dish | 4230 | 150.4 | 224.5 | 402.5 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -212,7 +222,9 @@ nutrition:
 | sausage | 658 | 31.6 | 55.1 | 6.7 |
 | shredded mozzarella | 676 | 50.1 | 50 | 5.4 |
 | pepperoni | 287 | 11 | 26.4 | 0.7 |
+| 1 Tbsp extra flour retained from dusting (assumed) | 27 | 0.8 | 0.1 | 5.7 |
+| 1 tsp extra olive oil for coating bowl (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes a 28 oz can of tomatoes, 8 oz sausage, 2 cups shredded mozzarella and 2 oz pepperoni.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes a 28 oz can of tomatoes, 8 oz sausage, 2 cups shredded mozzarella and 2 oz pepperoni. Includes an estimated 1 Tbsp extra flour retained from dusting. Includes 1 tsp extra olive oil retained from coating the bowl.

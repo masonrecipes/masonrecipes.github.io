@@ -120,4 +120,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The figures cover the filling. Rolls are mentioned only in the directions.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Hamburger buns and the optional pickle served alongside are excluded.

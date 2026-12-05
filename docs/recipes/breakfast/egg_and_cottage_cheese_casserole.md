@@ -51,16 +51,26 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.0
       carbs_g: 0.6
+    - ingredient: "8 slices cooked bacon (assumed)"
+      calories: 299.5
+      protein_g: 21.7
+      fat_g: 22.5
+      carbs_g: 1.1
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 6330.8
-    protein_g: 377.7
-    fat_g: 482.0
-    carbs_g: 110.9
+    calories: 6670.1
+    protein_g: 399.4
+    fat_g: 509.0
+    carbs_g: 112.0
   per_serving:
-    calories: 527.5666666666666666666666667
-    protein_g: 31.475
-    fat_g: 40.16666666666666666666666667
-    carbs_g: 9.241666666666666666666666667
+    calories: 555.8416666666666666666666667
+    protein_g: 33.28333333333333333333333333
+    fat_g: 42.41666666666666666666666667
+    carbs_g: 9.333333333333333333333333333
 ---
 
 # Egg and Cottage Cheese Casserole
@@ -90,8 +100,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 528 | 31.5 | 40.2 | 9.2 |
-| Whole dish | 6331 | 377.7 | 482 | 110.9 |
+| **Per serving** | 556 | 33.3 | 42.4 | 9.3 |
+| Whole dish | 6670 | 399.4 | 509 | 112 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -107,10 +117,12 @@ nutrition:
 | 1 tsp baking powder | 2 | 0 | 0 | 1.1 |
 | ½ cup butter, melted (optional) | 810 | 1 | 91.7 | 0.1 |
 | seasoning salt and black pepper | 3 | 0.1 | 0 | 0.6 |
+| 8 slices cooked bacon (assumed) | 300 | 21.7 | 22.5 | 1.1 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the optional butter.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the optional butter. Includes the bacon mentioned in the directions, estimated at 8 cooked slices, in addition to the listed sausage. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.
 
 ## Notes
 

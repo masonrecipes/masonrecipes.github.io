@@ -94,4 +94,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Carbohydrate includes sugar alcohol.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Carbohydrate includes sugar alcohol. Whipped cream served alongside is excluded.

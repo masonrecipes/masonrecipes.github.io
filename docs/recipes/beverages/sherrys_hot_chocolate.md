@@ -91,4 +91,4 @@ Store in an air tight container.
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses about 3½ Tbsp mix per mug. Carbohydrate includes sugar alcohol. Optional toppings are separate.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses about 3½ Tbsp mix per mug. Carbohydrate includes sugar alcohol. Optional toppings are separate. The optional whipped cream, vanilla, chocolate and cinnamon extras are excluded.

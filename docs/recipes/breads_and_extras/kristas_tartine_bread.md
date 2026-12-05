@@ -58,15 +58,20 @@ nutrition:
       protein_g: 1.9
       fat_g: 0.4
       carbs_g: 15.2
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 4012.1
+    calories: 4051.9
     protein_g: 134.6
-    fat_g: 19.5
+    fat_g: 24.0
     carbs_g: 814.2
   per_serving:
-    calories: 167.1708333333333333333333333
+    calories: 168.8291666666666666666666667
     protein_g: 5.608333333333333333333333333
-    fat_g: 0.8125
+    fat_g: 1.0
     carbs_g: 33.925
 ---
 
@@ -111,8 +116,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 167 | 5.6 | 0.8 | 33.9 |
-| Whole dish | 4012 | 134.6 | 19.5 | 814.2 |
+| **Per serving** | 169 | 5.6 | 1 | 33.9 |
+| Whole dish | 4052 | 134.6 | 24 | 814.2 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -129,7 +134,8 @@ nutrition:
 | 100 grams whole wheat flour | 340 | 13.2 | 2.5 | 72 |
 | 20 grams salt | 0 | 0 | 0 | 0 |
 | 50/50 mixture of whole wheat and rice flour for dusting | 71 | 1.9 | 0.4 | 15.2 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The dough makes two loaves, estimated at 12 slices each. Only the flour in the 200 g of levain used is counted. The transfer of that levain adds no extra nutrition.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The dough makes two loaves, estimated at 12 slices each. Only the flour in the 200 g of levain used is counted. The transfer of that levain adds no extra nutrition. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

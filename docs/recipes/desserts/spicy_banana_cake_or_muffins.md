@@ -66,16 +66,26 @@ nutrition:
       protein_g: 12.6
       fat_g: 9.5
       carbs_g: 0.7
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
+    - ingredient: "1 Tbsp extra flour retained from dusting (assumed)"
+      calories: 27.3
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 5.7
   whole_dish:
-    calories: 2705.7
-    protein_g: 52.5
-    fat_g: 143.7
-    carbs_g: 307.6
+    calories: 2772.8
+    protein_g: 53.3
+    fat_g: 148.3
+    carbs_g: 313.3
   per_serving:
-    calories: 225.475
-    protein_g: 4.375
-    fat_g: 11.975
-    carbs_g: 25.63333333333333333333333333
+    calories: 231.0666666666666666666666667
+    protein_g: 4.441666666666666666666666667
+    fat_g: 12.35833333333333333333333333
+    carbs_g: 26.10833333333333333333333333
 ---
 
 # Spicy Banana Cake or Muffins
@@ -112,8 +122,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 225 | 4.4 | 12 | 25.6 |
-| Whole dish | 2706 | 52.5 | 143.7 | 307.6 |
+| **Per serving** | 231 | 4.4 | 12.4 | 26.1 |
+| Whole dish | 2773 | 53.3 | 148.3 | 313.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -131,7 +141,9 @@ nutrition:
 | 2/3 cup buttermilk (if you do not have this, use 1 cup milk with 1 Tbsp vinegar) | 65 | 5.4 | 1.7 | 7.8 |
 | 1 1/4 cups mashed bananas | 250 | 3.1 | 0.9 | 64.2 |
 | 2 eggs, unbeaten | 143 | 12.6 | 9.5 | 0.7 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
+| 1 Tbsp extra flour retained from dusting (assumed) | 27 | 0.8 | 0.1 | 5.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate. Includes an estimated 1 Tbsp extra flour retained from dusting.

@@ -53,16 +53,21 @@ nutrition:
       protein_g: 0.3
       fat_g: 28.4
       carbs_g: 0.0
+    - ingredient: "1 unbaked 9-inch pie shell (assumed)"
+      calories: 737.8
+      protein_g: 9.0
+      fat_g: 48.4
+      carbs_g: 66.5
   whole_dish:
-    calories: 1532.8
-    protein_g: 9.3
-    fat_g: 30.2
-    carbs_g: 322.2
+    calories: 2270.6
+    protein_g: 18.3
+    fat_g: 78.6
+    carbs_g: 388.7
   per_serving:
-    calories: 191.6
-    protein_g: 1.1625
-    fat_g: 3.775
-    carbs_g: 40.275
+    calories: 283.825
+    protein_g: 2.2875
+    fat_g: 9.825
+    carbs_g: 48.5875
 ---
 
 # Peach Crumb Pie
@@ -97,8 +102,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 192 | 1.2 | 3.8 | 40.3 |
-| Whole dish | 1533 | 9.3 | 30.2 | 322.2 |
+| **Per serving** | 284 | 2.3 | 9.8 | 48.6 |
+| Whole dish | 2271 | 18.3 | 78.6 | 388.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -114,7 +119,8 @@ nutrition:
 | 1/4 cup flour | 109 | 3.1 | 0.3 | 22.9 |
 | 1/2 tsp cinnamon | 3 | 0.1 | 0 | 1 |
 | 2 1/2 Tbsp soft butter | 251 | 0.3 | 28.4 | 0 |
+| 1 unbaked 9-inch pie shell (assumed) | 738 | 9 | 48.4 | 66.5 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The pie shell appears only in the directions and is excluded from these ingredient totals.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes one standard 9-inch pastry shell, estimated at about 180 g, as used in the directions.

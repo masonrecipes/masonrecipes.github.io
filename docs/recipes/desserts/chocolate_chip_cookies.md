@@ -58,15 +58,20 @@ nutrition:
       protein_g: 14.3
       fat_g: 102.0
       carbs_g: 217.3
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 11172.9
+    calories: 11212.7
     protein_g: 114.8
-    fat_g: 529.3
+    fat_g: 533.8
     carbs_g: 1556.7
   per_serving:
-    calories: 155.1791666666666666666666667
+    calories: 155.7319444444444444444444444
     protein_g: 1.594444444444444444444444444
-    fat_g: 7.351388888888888888888888889
+    fat_g: 7.413888888888888888888888889
     carbs_g: 21.62083333333333333333333333
 ---
 
@@ -102,8 +107,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 155 | 1.6 | 7.4 | 21.6 |
-| Whole dish | 11173 | 114.8 | 529.3 | 1556.7 |
+| **Per serving** | 156 | 1.6 | 7.4 | 21.6 |
+| Whole dish | 11213 | 114.8 | 533.8 | 1556.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -120,7 +125,8 @@ nutrition:
 | 1 Tbsp soda | 0 | 0 | 0 | 0 |
 | 6 cups flour | 2621 | 74.4 | 7.1 | 549.4 |
 | 1 package chocolate chips | 1632 | 14.3 | 102 | 217.3 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes a 12 oz package of chocolate chips.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes a 12 oz package of chocolate chips. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

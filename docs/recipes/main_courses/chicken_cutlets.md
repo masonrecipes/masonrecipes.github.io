@@ -28,15 +28,20 @@ nutrition:
       protein_g: 6.5
       fat_g: 6.4
       carbs_g: 3.2
+    - ingredient: "1 1/2 lb boneless skinless chicken breast (assumed)"
+      calories: 816.3
+      protein_g: 153.1
+      fat_g: 17.9
+      carbs_g: 0.0
   whole_dish:
-    calories: 375.0
-    protein_g: 34.1
-    fat_g: 14.2
+    calories: 1191.3
+    protein_g: 187.2
+    fat_g: 32.1
     carbs_g: 27.8
   per_serving:
-    calories: 93.75
-    protein_g: 8.525
-    fat_g: 3.55
+    calories: 297.825
+    protein_g: 46.8
+    fat_g: 8.025
     carbs_g: 6.95
 ---
 
@@ -61,8 +66,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 94 | 8.5 | 3.6 | 7 |
-| Whole dish | 375 | 34.1 | 14.2 | 27.8 |
+| **Per serving** | 298 | 46.8 | 8 | 7 |
+| Whole dish | 1191 | 187.2 | 32.1 | 27.8 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -73,7 +78,8 @@ nutrition:
 | Greek yogurt | 116 | 10.8 | 6 | 4.8 |
 | 1/4 cup nutritional yeast | 108 | 15 | 1.5 | 9 |
 | 1/4 cup Parmesan cheese | 97 | 6.5 | 6.4 | 3.2 |
+| 1 1/2 lb boneless skinless chicken breast (assumed) | 816 | 153.1 | 17.9 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Estimates the coating only, using ½ cup Greek yogurt. The directions mention chicken but give no quantity.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1½ lb boneless skinless chicken breast and ½ cup Greek yogurt; includes all of the coating.

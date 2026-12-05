@@ -83,16 +83,21 @@ nutrition:
       protein_g: 1.5
       fat_g: 11.6
       carbs_g: 2.8
+    - ingredient: "1/4 cup coriander leaves for garnish (assumed)"
+      calories: 0.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.1
   whole_dish:
-    calories: 1990.0
-    protein_g: 137.0
+    calories: 1990.9
+    protein_g: 137.1
     fat_g: 149.0
-    carbs_g: 28.6
+    carbs_g: 28.7
   per_serving:
-    calories: 497.5
-    protein_g: 34.25
+    calories: 497.725
+    protein_g: 34.275
     fat_g: 37.25
-    carbs_g: 7.15
+    carbs_g: 7.175
 ---
 
 # Cheesy Keto Chicken Fajita Casserole
@@ -142,7 +147,7 @@ Makes Four Servings
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
 | **Per serving** | 498 | 34.3 | 37.3 | 7.2 |
-| Whole dish | 1990 | 137 | 149 | 28.6 |
+| Whole dish | 1991 | 137.1 | 149 | 28.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -164,7 +169,8 @@ Makes Four Servings
 | 1/2 avocado | 109 | 1.4 | 10 | 5.8 |
 | jalapeno, sliced | 4 | 0.1 | 0.1 | 0.9 |
 | sour cream | 119 | 1.5 | 11.6 | 2.8 |
+| 1/4 cup coriander leaves for garnish (assumed) | 1 | 0.1 | 0 | 0.1 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. Includes the garnishes and assumes ¼ cup sour cream.
+Nutrition values and servings are estimates based on typical ingredient values and portions. Includes the garnishes and assumes ¼ cup sour cream. Also includes ¼ cup coriander leaves from the directions; assumes one jalapeno and 2½ chicken breasts, about 435 g total.

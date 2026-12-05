@@ -88,16 +88,51 @@ nutrition:
       protein_g: 2.4
       fat_g: 3.0
       carbs_g: 5.1
+    - ingredient: "1 Tbsp garam masala (assumed)"
+      calories: 25.0
+      protein_g: 1.0
+      fat_g: 1.0
+      carbs_g: 4.0
+    - ingredient: "1 (28 oz) can crushed tomatoes (assumed)"
+      calories: 127.0
+      protein_g: 6.3
+      fat_g: 2.0
+      carbs_g: 27.6
+    - ingredient: "2 tsp sugar (assumed)"
+      calories: 32.3
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 8.3
+    - ingredient: "1 cup heavy cream (assumed)"
+      calories: 809.2
+      protein_g: 6.7
+      fat_g: 85.9
+      carbs_g: 6.7
+    - ingredient: "1/2 cup whole-milk yogurt for sauce (assumed)"
+      calories: 74.8
+      protein_g: 4.3
+      fat_g: 4.0
+      carbs_g: 5.7
+    - ingredient: "1 tsp salt for sauce (assumed)"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/4 cup cilantro (assumed)"
+      calories: 0.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.1
   whole_dish:
-    calories: 2025.2
-    protein_g: 220.3
-    fat_g: 104.4
-    carbs_g: 46.3
+    calories: 3094.4
+    protein_g: 238.7
+    fat_g: 197.3
+    carbs_g: 98.7
   per_serving:
-    calories: 337.5333333333333333333333333
-    protein_g: 36.71666666666666666666666667
-    fat_g: 17.4
-    carbs_g: 7.716666666666666666666666667
+    calories: 515.7333333333333333333333333
+    protein_g: 39.78333333333333333333333333
+    fat_g: 32.88333333333333333333333333
+    carbs_g: 16.45
 ---
 
 # Chicken Tikka Masala
@@ -148,8 +183,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 338 | 36.7 | 17.4 | 7.7 |
-| Whole dish | 2025 | 220.3 | 104.4 | 46.3 |
+| **Per serving** | 516 | 39.8 | 32.9 | 16.5 |
+| Whole dish | 3094 | 238.7 | 197.3 | 98.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -172,7 +207,14 @@ nutrition:
 | 3 serrano chiles, seeded and diced | 6 | 0.3 | 0.1 | 1.2 |
 | 2 Tbsp tomato paste | 26 | 1.4 | 0.2 | 6.1 |
 | 2 tsp each cumin seed, must seed, fennel seed | 50 | 2.4 | 3 | 5.1 |
+| 1 Tbsp garam masala (assumed) | 25 | 1 | 1 | 4 |
+| 1 (28 oz) can crushed tomatoes (assumed) | 127 | 6.3 | 2 | 27.6 |
+| 2 tsp sugar (assumed) | 32 | 0 | 0 | 8.3 |
+| 1 cup heavy cream (assumed) | 809 | 6.7 | 85.9 | 6.7 |
+| 1/2 cup whole-milk yogurt for sauce (assumed) | 75 | 4.3 | 4 | 5.7 |
+| 1 tsp salt for sauce (assumed) | 0 | 0 | 0 | 0 |
+| 1/4 cup cilantro (assumed) | 1 | 0.1 | 0 | 0.1 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The figures cover the listed ingredients. Extra sauce ingredients and rice appear only in the directions.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes the sauce uses 1 Tbsp garam masala, one 28 oz can crushed tomatoes, 2 tsp sugar, 1 cup heavy cream, an additional ½ cup whole-milk yogurt, 1 tsp salt and ¼ cup cilantro. The full chicken marinade is counted before discarding any unused mixture. Basmati rice served alongside is excluded.

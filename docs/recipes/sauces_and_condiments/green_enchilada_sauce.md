@@ -39,9 +39,9 @@ nutrition:
       fat_g: 0.1
       carbs_g: 7.6
     - ingredient: "oil for frying"
-      calories: 238.7
+      calories: 954.4
       protein_g: 0.0
-      fat_g: 27.0
+      fat_g: 108.0
       carbs_g: 0.0
     - ingredient: "salt and pepper to taste"
       calories: 2.5
@@ -49,14 +49,14 @@ nutrition:
       fat_g: 0.0
       carbs_g: 0.6
   whole_dish:
-    calories: 1523.7
+    calories: 2239.4
     protein_g: 73.0
-    fat_g: 65.5
+    fat_g: 146.5
     carbs_g: 171.0
   per_serving:
-    calories: 63.4875
+    calories: 93.30833333333333333333333333
     protein_g: 3.041666666666666666666666667
-    fat_g: 2.729166666666666666666666667
+    fat_g: 6.104166666666666666666666667
     carbs_g: 7.125
 ---
 
@@ -90,8 +90,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 63 | 3 | 2.7 | 7.1 |
-| Whole dish | 1524 | 73 | 65.5 | 171 |
+| **Per serving** | 93 | 3 | 6.1 | 7.1 |
+| Whole dish | 2239 | 73 | 146.5 | 171 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -104,9 +104,9 @@ nutrition:
 | chicken stock to cover (2-3 quarts) | 852 | 59.6 | 28.4 | 83.5 |
 | 2 bunches fresh cilantro. | 14 | 1.3 | 0.3 | 2.2 |
 | juice of 3 limes | 23 | 0.4 | 0.1 | 7.6 |
-| oil for frying | 239 | 0 | 27 | 0 |
+| oil for frying | 954 | 0 | 108 | 0 |
 | salt and pepper to taste | 3 | 0.1 | 0 | 0.6 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 2½ quarts stock before reduction. One serving is about ¼ cup of sauce.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 2½ quarts stock before reduction. One serving is about ¼ cup of sauce. Assumes four frying batches with 2 Tbsp oil each, ½ cup oil total, all incorporated into the sauce. Tacos, chips, enchiladas and tamales served alongside are excluded.

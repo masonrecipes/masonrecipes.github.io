@@ -58,16 +58,21 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.5
+    - ingredient: "2 Tbsp powdered sugar for sprinkling (assumed)"
+      calories: 58.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 15.0
   whole_dish:
-    calories: 4700.1
+    calories: 4758.5
     protein_g: 55.2
     fat_g: 206.0
-    carbs_g: 674.6
+    carbs_g: 689.6
   per_serving:
-    calories: 195.8375
+    calories: 198.2708333333333333333333333
     protein_g: 2.3
     fat_g: 8.583333333333333333333333333
-    carbs_g: 28.10833333333333333333333333
+    carbs_g: 28.73333333333333333333333333
 ---
 
 # Lemon Bars
@@ -99,8 +104,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 196 | 2.3 | 8.6 | 28.1 |
-| Whole dish | 4700 | 55.2 | 206 | 674.6 |
+| **Per serving** | 198 | 2.3 | 8.6 | 28.7 |
+| Whole dish | 4759 | 55.2 | 206 | 689.6 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -117,10 +122,11 @@ nutrition:
 | 4 eggs | 286 | 25.1 | 19 | 1.4 |
 | 1/2 tsp salt | 0 | 0 | 0 | 0 |
 | 1/2 Tbsp lemon zest | 1 | 0 | 0 | 0.5 |
+| 2 Tbsp powdered sugar for sprinkling (assumed) | 58 | 0 | 0 | 15 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the final sprinkling of powdered sugar, estimated at an additional 2 Tbsp.
 
 ## Notes
 

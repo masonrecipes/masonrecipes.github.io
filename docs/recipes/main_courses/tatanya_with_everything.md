@@ -31,16 +31,26 @@ nutrition:
       protein_g: 2.6
       fat_g: 0.3
       carbs_g: 6.0
+    - ingredient: "1 (1 oz) packet dry ranch dressing mix"
+      calories: 78.4
+      protein_g: 1.7
+      fat_g: 0.6
+      carbs_g: 17.9
+    - ingredient: "1/2 cup sour cream"
+      calories: 237.6
+      protein_g: 3.0
+      fat_g: 23.2
+      carbs_g: 5.6
   whole_dish:
-    calories: 1612.7
-    protein_g: 63.7
-    fat_g: 127.8
-    carbs_g: 51.8
+    calories: 1928.7
+    protein_g: 68.4
+    fat_g: 151.6
+    carbs_g: 75.3
   per_serving:
-    calories: 403.175
-    protein_g: 15.925
-    fat_g: 31.95
-    carbs_g: 12.95
+    calories: 482.175
+    protein_g: 17.1
+    fat_g: 37.9
+    carbs_g: 18.825
 ---
 
 # Tatanya with Everything
@@ -65,8 +75,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 403 | 15.9 | 32 | 13 |
-| Whole dish | 1613 | 63.7 | 127.8 | 51.8 |
+| **Per serving** | 482 | 17.1 | 37.9 | 18.8 |
+| Whole dish | 1929 | 68.4 | 151.6 | 75.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -77,7 +87,9 @@ nutrition:
 | 1 cup chopped onions | 64 | 1.8 | 0.2 | 14.9 |
 | 1 cup chopped apples | 65 | 0.3 | 0.2 | 17.3 |
 | 1 cup chopped broccoli | 31 | 2.6 | 0.3 | 6 |
+| 1 (1 oz) packet dry ranch dressing mix | 78 | 1.7 | 0.6 | 17.9 |
+| 1/2 cup sour cream | 238 | 3 | 23.2 | 5.6 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the ranch packet and ½ cup sour cream in the directions; assumes a 1 oz packet of dry ranch dressing mix. Pasta served underneath is excluded.

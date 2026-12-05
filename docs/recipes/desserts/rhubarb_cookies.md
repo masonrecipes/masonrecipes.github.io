@@ -78,15 +78,20 @@ nutrition:
       protein_g: 17.8
       fat_g: 76.3
       carbs_g: 16.0
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 4437.2
+    calories: 4477.0
     protein_g: 58.6
-    fat_g: 208.5
+    fat_g: 213.0
     carbs_g: 621.9
   per_serving:
-    calories: 123.2555555555555555555555556
+    calories: 124.3611111111111111111111111
     protein_g: 1.627777777777777777777777778
-    fat_g: 5.791666666666666666666666667
+    fat_g: 5.916666666666666666666666667
     carbs_g: 17.275
 ---
 
@@ -125,8 +130,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 123 | 1.6 | 5.8 | 17.3 |
-| Whole dish | 4437 | 58.6 | 208.5 | 621.9 |
+| **Per serving** | 124 | 1.6 | 5.9 | 17.3 |
+| Whole dish | 4477 | 58.6 | 213 | 621.9 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -147,7 +152,8 @@ nutrition:
 | 1 cup raisins | 429 | 3.7 | 0.8 | 113.8 |
 | 1 cup chopped rhubarb | 26 | 1.1 | 0.2 | 5.5 |
 | 1 cup chopped nuts | 765 | 17.8 | 76.3 | 16 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes ½ cup shredded coconut and uses walnuts.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes ½ cup shredded coconut and uses walnuts. Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

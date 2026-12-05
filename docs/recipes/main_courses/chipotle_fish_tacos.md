@@ -53,16 +53,21 @@ nutrition:
       protein_g: 0.3
       fat_g: 0.3
       carbs_g: 1.2
+    - ingredient: "1 cup shredded cabbage (assumed)"
+      calories: 17.5
+      protein_g: 0.9
+      fat_g: 0.1
+      carbs_g: 4.1
   whole_dish:
-    calories: 1952.4
-    protein_g: 161.4
-    fat_g: 92.7
-    carbs_g: 120.1
+    calories: 1969.9
+    protein_g: 162.3
+    fat_g: 92.8
+    carbs_g: 124.2
   per_serving:
-    calories: 488.1
-    protein_g: 40.35
-    fat_g: 23.175
-    carbs_g: 30.025
+    calories: 492.475
+    protein_g: 40.575
+    fat_g: 23.2
+    carbs_g: 31.05
 ---
 
 # Chipotle Fish Tacos
@@ -96,8 +101,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 488 | 40.4 | 23.2 | 30 |
-| Whole dish | 1952 | 161.4 | 92.7 | 120.1 |
+| **Per serving** | 492 | 40.6 | 23.2 | 31.1 |
+| Whole dish | 1970 | 162.3 | 92.8 | 124.2 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -113,10 +118,11 @@ nutrition:
 | ½ cup plain yogurt | 75 | 4.3 | 4 | 5.7 |
 | 2 Tbsp mayo | 190 | 0.3 | 21 | 0.2 |
 | 2 tsp chipotle peppers in adobe sauce | 9 | 0.3 | 0.3 | 1.2 |
+| 1 cup shredded cabbage (assumed) | 18 | 0.9 | 0.1 | 4.1 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses cod and two tacos per serving.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses cod and two tacos per serving. Includes the cabbage from the directions, estimated at 1 cup shredded, and assumes juice from one lime.
 
 ## Tips
 

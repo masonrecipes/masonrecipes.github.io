@@ -131,4 +131,4 @@ nutrition:
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Carbohydrate includes the sugar alcohol in the assumed Swerve sweetener.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Carbohydrate includes the sugar alcohol in the assumed Swerve sweetener. The optional peanut butter and chocolate drizzle is excluded.

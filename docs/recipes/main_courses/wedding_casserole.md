@@ -58,16 +58,36 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.0
       carbs_g: 0.9
+    - ingredient: "1/2 cup slivered almonds"
+      calories: 312.7
+      protein_g: 11.4
+      fat_g: 26.9
+      carbs_g: 11.6
+    - ingredient: "3/4 stick butter for topping"
+      calories: 610.9
+      protein_g: 0.7
+      fat_g: 69.1
+      carbs_g: 0.1
+    - ingredient: "2 cups Rice Krispies cereal (assumed)"
+      calories: 200.0
+      protein_g: 4.0
+      fat_g: 0.0
+      carbs_g: 48.0
+    - ingredient: "1 tsp oil retained from greasing (assumed)"
+      calories: 39.8
+      protein_g: 0.0
+      fat_g: 4.5
+      carbs_g: 0.0
   whole_dish:
-    calories: 3402.2
-    protein_g: 180.4
-    fat_g: 226.0
-    carbs_g: 149.8
+    calories: 4565.6
+    protein_g: 196.5
+    fat_g: 326.5
+    carbs_g: 209.5
   per_serving:
-    calories: 425.275
-    protein_g: 22.55
-    fat_g: 28.25
-    carbs_g: 18.725
+    calories: 570.7
+    protein_g: 24.5625
+    fat_g: 40.8125
+    carbs_g: 26.1875
 ---
 
 # Wedding Casserole
@@ -100,8 +120,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 425 | 22.6 | 28.3 | 18.7 |
-| Whole dish | 3402 | 180.4 | 226 | 149.8 |
+| **Per serving** | 571 | 24.6 | 40.8 | 26.2 |
+| Whole dish | 4566 | 196.5 | 326.5 | 209.5 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -118,7 +138,11 @@ nutrition:
 | 1 can cream of chicken soup | 275 | 7.3 | 17.6 | 21.8 |
 | 1 cup mayonaise (not miracle whip) | 1496 | 2.1 | 164.7 | 1.3 |
 | 1 Tbsp grated onion | 4 | 0.1 | 0 | 0.9 |
+| 1/2 cup slivered almonds | 313 | 11.4 | 26.9 | 11.6 |
+| 3/4 stick butter for topping | 611 | 0.7 | 69.1 | 0.1 |
+| 2 cups Rice Krispies cereal (assumed) | 200 | 4 | 0 | 48 |
+| 1 tsp oil retained from greasing (assumed) | 40 | 0 | 4.5 | 0 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes half of a 12.5 oz can of evaporated milk and drained water chestnuts.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes half of a 12.5 oz can of evaporated milk and drained water chestnuts. Includes the ½ cup almonds and ¾ stick butter in the directions; assumes 2 cups Rice Krispies for the topping, using the [cereal nutrition label](https://smartlabel.wkkellogg.com/Product/Index?gtin=00038000199943). Includes an estimated 1 tsp oil retained from greasing the pan, bowl, sheet or grate.

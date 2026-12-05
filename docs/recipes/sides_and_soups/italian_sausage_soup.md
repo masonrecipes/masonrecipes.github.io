@@ -63,16 +63,21 @@ nutrition:
       protein_g: 18.2
       fat_g: 13.6
       carbs_g: 65.8
+    - ingredient: "1/4 cup grated Parmesan topping (assumed)"
+      calories: 94.5
+      protein_g: 6.4
+      fat_g: 6.3
+      carbs_g: 3.2
   whole_dish:
-    calories: 2884.2
-    protein_g: 138.5
-    fat_g: 183.7
-    carbs_g: 172.8
+    calories: 2978.7
+    protein_g: 144.9
+    fat_g: 190.0
+    carbs_g: 176.0
   per_serving:
-    calories: 360.525
-    protein_g: 17.3125
-    fat_g: 22.9625
-    carbs_g: 21.6
+    calories: 372.3375
+    protein_g: 18.1125
+    fat_g: 23.75
+    carbs_g: 22.0
 ---
 
 # Italian Sausage Soup
@@ -103,8 +108,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 361 | 17.3 | 23 | 21.6 |
-| Whole dish | 2884 | 138.5 | 183.7 | 172.8 |
+| **Per serving** | 372 | 18.1 | 23.8 | 22 |
+| Whole dish | 2979 | 144.9 | 190 | 176 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -122,7 +127,8 @@ nutrition:
 | 1 tsp dried oregano | 3 | 0.1 | 0 | 0.7 |
 | 1 tsp dried basil | 2 | 0.2 | 0 | 0.3 |
 | 8 oz cheese ravioli, cut into halves | 465 | 18.2 | 13.6 | 65.8 |
+| 1/4 cup grated Parmesan topping (assumed) | 95 | 6.4 | 6.3 | 3.2 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the Parmesan served on top, estimated at ¼ cup for the batch.

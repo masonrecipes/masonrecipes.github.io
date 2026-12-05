@@ -43,16 +43,21 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.6
+    - ingredient: "1 Tbsp extra flour retained from dusting (assumed)"
+      calories: 27.3
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 5.7
   whole_dish:
-    calories: 2176.1
-    protein_g: 75.2
-    fat_g: 51.7
-    carbs_g: 341.7
+    calories: 2203.4
+    protein_g: 76.0
+    fat_g: 51.8
+    carbs_g: 347.4
   per_serving:
-    calories: 272.0125
-    protein_g: 9.4
-    fat_g: 6.4625
-    carbs_g: 42.7125
+    calories: 275.425
+    protein_g: 9.5
+    fat_g: 6.475
+    carbs_g: 43.425
 ---
 
 # Homemade Noodles
@@ -81,8 +86,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 272 | 9.4 | 6.5 | 42.7 |
-| Whole dish | 2176 | 75.2 | 51.7 | 341.7 |
+| **Per serving** | 275 | 9.5 | 6.5 | 43.4 |
+| Whole dish | 2203 | 76 | 51.8 | 347.4 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -96,7 +101,8 @@ nutrition:
 | 2 Tbsp cream or vegetable oil | 102 | 0.9 | 10.8 | 0.9 |
 | 4 cups sifted flour | 1602 | 45.5 | 4.3 | 335.8 |
 | ½ tsp baking powder | 1 | 0 | 0 | 0.6 |
+| 1 Tbsp extra flour retained from dusting (assumed) | 27 | 0.8 | 0.1 | 5.7 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses cream and about 110 g per sifted cup of flour.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses cream and about 110 g per sifted cup of flour. Includes an estimated 1 Tbsp extra flour retained from dusting.
