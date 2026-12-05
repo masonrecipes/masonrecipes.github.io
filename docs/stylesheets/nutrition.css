@@ -18,6 +18,10 @@
   .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) td:not(:first-child) {
     white-space: nowrap;
   }
+
+  .md-typeset h2[id^="nutrition"] + .md-typeset__scrollwrap + details table:not([class]) td:first-child {
+    overflow-wrap: anywhere;
+  }
 }
 
 @media (max-width: 360px) {

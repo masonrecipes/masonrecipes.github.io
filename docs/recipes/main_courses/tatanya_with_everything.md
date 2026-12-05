@@ -41,16 +41,21 @@ nutrition:
       protein_g: 3.0
       fat_g: 23.2
       carbs_g: 5.6
+    - ingredient: "8 oz dry pasta (assumed)"
+      calories: 800
+      protein_g: 28
+      fat_g: 4
+      carbs_g: 168
   whole_dish:
-    calories: 1928.7
-    protein_g: 68.4
-    fat_g: 151.6
-    carbs_g: 75.3
+    calories: 2728.7
+    protein_g: 96.4
+    fat_g: 155.6
+    carbs_g: 243.3
   per_serving:
-    calories: 482.175
-    protein_g: 17.1
-    fat_g: 37.9
-    carbs_g: 18.825
+    calories: 682.175
+    protein_g: 24.1
+    fat_g: 38.9
+    carbs_g: 60.825
 ---
 
 # Tatanya with Everything
@@ -75,8 +80,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 482 | 17.1 | 37.9 | 18.8 |
-| Whole dish | 1929 | 68.4 | 151.6 | 75.3 |
+| **Per serving** | 682 | 24.1 | 38.9 | 60.8 |
+| Whole dish | 2729 | 96.4 | 155.6 | 243.3 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -89,7 +94,8 @@ nutrition:
 | 1 cup chopped broccoli | 31 | 2.6 | 0.3 | 6 |
 | 1 (1 oz) packet dry ranch dressing mix | 78 | 1.7 | 0.6 | 17.9 |
 | 1/2 cup sour cream | 238 | 3 | 23.2 | 5.6 |
+| 8 oz dry pasta (assumed) | 800 | 28 | 4 | 168 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the ranch packet and ½ cup sour cream in the directions; assumes a 1 oz packet of dry ranch dressing mix. Pasta served underneath is excluded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the ranch packet and ½ cup sour cream in the directions; assumes a 1 oz packet of dry ranch dressing mix. Includes 8 oz dry pasta, or 2 oz per serving, estimated with the [Barilla Spaghetti nutrition label](https://www.barilla.com/en-us/products/pasta/classic-blue-box/spaghetti).

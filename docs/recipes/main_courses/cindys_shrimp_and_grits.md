@@ -87,16 +87,21 @@ nutrition:
       protein_g: 0.0
       fat_g: 0.0
       carbs_g: 0.0
+    - ingredient: "1 (10 oz) loaf French bread (assumed)"
+      calories: 850
+      protein_g: 30
+      fat_g: 5
+      carbs_g: 165
   whole_dish:
-    calories: 2168.8
-    protein_g: 107.2
-    fat_g: 128.2
-    carbs_g: 151.1
+    calories: 3018.8
+    protein_g: 137.2
+    fat_g: 133.2
+    carbs_g: 316.1
   per_serving:
-    calories: 542.2
-    protein_g: 26.8
-    fat_g: 32.05
-    carbs_g: 37.775
+    calories: 754.7
+    protein_g: 34.3
+    fat_g: 33.3
+    carbs_g: 79.025
 ---
 
 # Cindy’s Shrimp and Grits
@@ -132,8 +137,8 @@ Shrimp and Grits recipe is my super easy go-to dinner at the beach. You can comb
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 542 | 26.8 | 32.1 | 37.8 |
-| Whole dish | 2169 | 107.2 | 128.2 | 151.1 |
+| **Per serving** | 755 | 34.3 | 33.3 | 79 |
+| Whole dish | 3019 | 137.2 | 133.2 | 316.1 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -156,7 +161,8 @@ Shrimp and Grits recipe is my super easy go-to dinner at the beach. You can comb
 | 1 cup shredded Cheddar for grits (assumed) | 457 | 25.9 | 37.7 | 3.8 |
 | 1/2 tsp garlic powder for grits (assumed) | 5 | 0.2 | 0 | 1.1 |
 | 1/4 tsp salt for grits (assumed) | 0 | 0 | 0 | 0 |
+| 1 (10 oz) loaf French bread (assumed) | 850 | 30 | 5 | 165 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1 cup dry quick grits cooked in water, plus 2 Tbsp butter, ½ cup half-and-half, 1 cup shredded Cheddar, ½ tsp garlic powder and ¼ tsp salt in the grits. Grits use the [Quaker nutrition label](https://resources.finalsite.net/images/v1760050531/pcsborg/ztitodchymtten0jchdw/Grits_Quick_8-5lb_Enriched_White_Hominy_Corn_488ct_Quaker-PepsiCo_04378.pdf). Uses 1 Tbsp hot sauce and 1¾ Tbsp Worcestershire in the shrimp mixture. French bread served alongside is excluded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes 1 cup dry quick grits cooked in water, plus 2 Tbsp butter, ½ cup half-and-half, 1 cup shredded Cheddar, ½ tsp garlic powder and ¼ tsp salt in the grits. Grits use the [Quaker nutrition label](https://resources.finalsite.net/images/v1760050531/pcsborg/ztitodchymtten0jchdw/Grits_Quick_8-5lb_Enriched_White_Hominy_Corn_488ct_Quaker-PepsiCo_04378.pdf). Uses 1 Tbsp hot sauce and 1¾ Tbsp Worcestershire in the shrimp mixture. Includes one 10 oz loaf of French bread, estimated with the [La Brea Bakery French Baguette nutrition label](https://www.labreabakery.com/breads/french-baguette).

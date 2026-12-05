@@ -58,16 +58,21 @@ nutrition:
       protein_g: 0.7
       fat_g: 0.8
       carbs_g: 2.7
+    - ingredient: "12 hamburger buns (assumed)"
+      calories: 1560
+      protein_g: 72
+      fat_g: 24
+      carbs_g: 276
   whole_dish:
-    calories: 3179.7
-    protein_g: 282.1
-    fat_g: 139.3
-    carbs_g: 195.6
+    calories: 4739.7
+    protein_g: 354.1
+    fat_g: 163.3
+    carbs_g: 471.6
   per_serving:
-    calories: 264.975
-    protein_g: 23.50833333333333333333333333
-    fat_g: 11.60833333333333333333333333
-    carbs_g: 16.3
+    calories: 394.975
+    protein_g: 29.50833333333333333333333333
+    fat_g: 13.60833333333333333333333333
+    carbs_g: 39.3
 ---
 
 # Stephanies Super Slow Sloppy Joes
@@ -99,8 +104,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 265 | 23.5 | 11.6 | 16.3 |
-| Whole dish | 3180 | 282.1 | 139.3 | 195.6 |
+| **Per serving** | 395 | 29.5 | 13.6 | 39.3 |
+| Whole dish | 4740 | 354.1 | 163.3 | 471.6 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -117,7 +122,8 @@ nutrition:
 | 3 Tbsp vinegar | 8 | 0 | 0 | 0 |
 | 3 Tbsp mustard | 27 | 1.7 | 1.5 | 2.6 |
 | 2 tsp chili powder | 15 | 0.7 | 0.8 | 2.7 |
+| 12 hamburger buns (assumed) | 1560 | 72 | 24 | 276 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Hamburger buns and the optional pickle served alongside are excluded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes 12 hamburger buns, one per serving, estimated with the [Martin’s Sandwich Potato Rolls nutrition label](https://potatorolls.com/products/sandwich-potato-rolls/). The optional pickle is excluded.

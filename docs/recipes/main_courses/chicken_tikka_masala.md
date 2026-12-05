@@ -123,16 +123,21 @@ nutrition:
       protein_g: 0.1
       fat_g: 0.0
       carbs_g: 0.1
+    - ingredient: "1 1/2 cups dry Basmati rice (assumed)"
+      calories: 960
+      protein_g: 24
+      fat_g: 0
+      carbs_g: 210
   whole_dish:
-    calories: 3094.4
-    protein_g: 238.7
+    calories: 4054.4
+    protein_g: 262.7
     fat_g: 197.3
-    carbs_g: 98.7
+    carbs_g: 308.7
   per_serving:
-    calories: 515.7333333333333333333333333
-    protein_g: 39.78333333333333333333333333
+    calories: 675.7333333333333333333333333
+    protein_g: 43.78333333333333333333333333
     fat_g: 32.88333333333333333333333333
-    carbs_g: 16.45
+    carbs_g: 51.45
 ---
 
 # Chicken Tikka Masala
@@ -183,8 +188,8 @@ nutrition:
 
 | Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
 |---|---:|---:|---:|---:|
-| **Per serving** | 516 | 39.8 | 32.9 | 16.5 |
-| Whole dish | 3094 | 238.7 | 197.3 | 98.7 |
+| **Per serving** | 676 | 43.8 | 32.9 | 51.5 |
+| Whole dish | 4054 | 262.7 | 197.3 | 308.7 |
 
 <details markdown="1">
 <summary>Ingredient breakdown</summary>
@@ -214,7 +219,8 @@ nutrition:
 | 1/2 cup whole-milk yogurt for sauce (assumed) | 75 | 4.3 | 4 | 5.7 |
 | 1 tsp salt for sauce (assumed) | 0 | 0 | 0 | 0 |
 | 1/4 cup cilantro (assumed) | 1 | 0.1 | 0 | 0.1 |
+| 1 1/2 cups dry Basmati rice (assumed) | 960 | 24 | 0 | 210 |
 
 </details>
 
-Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes the sauce uses 1 Tbsp garam masala, one 28 oz can crushed tomatoes, 2 tsp sugar, 1 cup heavy cream, an additional ½ cup whole-milk yogurt, 1 tsp salt and ¼ cup cilantro. The full chicken marinade is counted before discarding any unused mixture. Basmati rice served alongside is excluded.
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes the sauce uses 1 Tbsp garam masala, one 28 oz can crushed tomatoes, 2 tsp sugar, 1 cup heavy cream, an additional ½ cup whole-milk yogurt, 1 tsp salt and ¼ cup cilantro. The full chicken marinade is counted before discarding any unused mixture. Includes 1½ cups dry Basmati rice cooked in water, or ¼ cup dry per serving, estimated with the [Mahatma Basmati Rice nutrition label](https://mahatmarice.com/products/basmati-rice/).
