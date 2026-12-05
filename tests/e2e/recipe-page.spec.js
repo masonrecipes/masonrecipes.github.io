@@ -1,5 +1,19 @@
 const { expect, test } = require("@playwright/test");
 
+test("Red Velvet Cake ingredient breakdown fits a narrow phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/recipes/desserts/red_velvet_cake_with_ermine_frosting/");
+  await page.getByText("Ingredient breakdown", { exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  const table = page.locator("details table");
+  await expect(table).toBeVisible();
+  const { used, available } = await table.evaluate((element) => ({
+    used: element.getBoundingClientRect().width,
+    available: element.closest(".md-typeset__scrollwrap").getBoundingClientRect().width,
+  }));
+  expect(used).toBeLessThanOrEqual(available);
+});
+
 test("a family member can read a recipe page", async ({ page }) => {
   await page.goto("/recipes/breakfast/egg_and_cottage_cheese_casserole/");
 
@@ -10,7 +24,9 @@ test("a family member can read a recipe page", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Ingredients" })).toBeVisible();
-  await expect(page.getByText("10 large eggs, beaten", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: /^10 large eggs, beaten$/ }),
+  ).toBeVisible();
 });
 
 test("nutrition tables fit from phone to small tablet widths without wrapping values or styling later tables", async ({ page }) => {
