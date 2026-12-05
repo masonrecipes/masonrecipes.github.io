@@ -5,6 +5,94 @@ tags:
   - By Mike Beihl
 author: Mike Beihl
 source:
+nutrition:
+  servings: 12
+  ingredients:
+    - ingredient: "sauté large green pepper, chopped(opt)"
+      calories: 32.8
+      protein_g: 1.4
+      fat_g: 0.3
+      carbs_g: 7.6
+    - ingredient: "1 large onion, chopped"
+      calories: 60.0
+      protein_g: 1.7
+      fat_g: 0.2
+      carbs_g: 14.0
+    - ingredient: "2 tsp olive oil"
+      calories: 79.6
+      protein_g: 0.0
+      fat_g: 9.0
+      carbs_g: 0.0
+    - ingredient: "4 garlic cloves, minced"
+      calories: 17.9
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 4.0
+    - ingredient: "2 large eggs, lightly beaten"
+      calories: 143.0
+      protein_g: 12.6
+      fat_g: 9.5
+      carbs_g: 0.7
+    - ingredient: "1 cup 2% milk (reduce to 1/4 c cream + 1/4c water)"
+      calories: 122.0
+      protein_g: 8.1
+      fat_g: 4.8
+      carbs_g: 11.7
+    - ingredient: "6 slices bread, cubed"
+      calories: 399.0
+      protein_g: 13.3
+      fat_g: 5.0
+      carbs_g: 74.1
+    - ingredient: "1-1/2 cups shredded Cheddar cheese"
+      calories: 685.1
+      protein_g: 38.9
+      fat_g: 56.6
+      carbs_g: 5.7
+    - ingredient: "2 tsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1 tsp pepper"
+      calories: 5.8
+      protein_g: 0.2
+      fat_g: 0.1
+      carbs_g: 1.5
+    - ingredient: "2 lb ground beef"
+      calories: 2303.8
+      protein_g: 155.7
+      fat_g: 181.4
+      carbs_g: 0.0
+    - ingredient: "2 lb ground pork"
+      calories: 2385.4
+      protein_g: 153.1
+      fat_g: 192.2
+      carbs_g: 0.0
+    - ingredient: "1-1/2 cups ketchup"
+      calories: 412.1
+      protein_g: 4.2
+      fat_g: 0.4
+      carbs_g: 111.8
+    - ingredient: "1/4 cup packed brown sugar"
+      calories: 209.0
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 53.9
+    - ingredient: "2 tsp apple cider vinegar"
+      calories: 2.1
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.1
+  whole_dish:
+    calories: 6857.6
+    protein_g: 390.1
+    fat_g: 459.6
+    carbs_g: 285.1
+  per_serving:
+    calories: 571.4666666666666666666666667
+    protein_g: 32.50833333333333333333333333
+    fat_g: 38.3
+    carbs_g: 23.75833333333333333333333333
 ---
 
 # Smoked Meatloaf
@@ -44,3 +132,35 @@ source:
 10. Combine ketchup, brown sugar and vinegar in a small bowl and set aside.
 11. Increase temp to 375°. Then cook until internal temp reaches 155°, about 30 minutes more.
 12. Remove  loaves, then coat entire loaf with ketchup mixture and cook for 15 mins.
+
+## Nutrition (estimated, 12 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 571 | 32.5 | 38.3 | 23.8 |
+| Whole dish | 6858 | 390.1 | 459.6 | 285.1 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| sauté large green pepper, chopped(opt) | 33 | 1.4 | 0.3 | 7.6 |
+| 1 large onion, chopped | 60 | 1.7 | 0.2 | 14 |
+| 2 tsp olive oil | 80 | 0 | 9 | 0 |
+| 4 garlic cloves, minced | 18 | 0.8 | 0.1 | 4 |
+| 2 large eggs, lightly beaten | 143 | 12.6 | 9.5 | 0.7 |
+| 1 cup 2% milk (reduce to 1/4 c cream + 1/4c water) | 122 | 8.1 | 4.8 | 11.7 |
+| 6 slices bread, cubed | 399 | 13.3 | 5 | 74.1 |
+| 1-1/2 cups shredded Cheddar cheese | 685 | 38.9 | 56.6 | 5.7 |
+| 2 tsp salt | 0 | 0 | 0 | 0 |
+| 1 tsp pepper | 6 | 0.2 | 0.1 | 1.5 |
+| 2 lb ground beef | 2304 | 155.7 | 181.4 | 0 |
+| 2 lb ground pork | 2385 | 153.1 | 192.2 | 0 |
+| 1-1/2 cups ketchup | 412 | 4.2 | 0.4 | 111.8 |
+| 1/4 cup packed brown sugar | 209 | 0.1 | 0 | 53.9 |
+| 2 tsp apple cider vinegar | 2 | 0 | 0 | 0.1 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses 2% milk and includes the optional pepper.

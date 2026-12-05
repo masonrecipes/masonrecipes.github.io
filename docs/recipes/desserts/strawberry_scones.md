@@ -5,6 +5,54 @@ tags:
   - By Krista Rich
 author: Krista Rich
 source:
+nutrition:
+  servings: 7
+  ingredients:
+    - ingredient: "1 cup strawberries (or other fruit)"
+      calories: 48.6
+      protein_g: 1.0
+      fat_g: 0.5
+      carbs_g: 11.7
+    - ingredient: "3 Tbsp granulated sugar"
+      calories: 147.1
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 38.0
+    - ingredient: "2 cups all-purpose flour"
+      calories: 873.6
+      protein_g: 24.8
+      fat_g: 2.4
+      carbs_g: 183.1
+    - ingredient: "2 tsp baking powder"
+      calories: 4.2
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 2.2
+    - ingredient: "¼ tsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "6 Tbsp butter, in cubes, slightly softened"
+      calories: 609.5
+      protein_g: 0.7
+      fat_g: 68.9
+      carbs_g: 0.1
+    - ingredient: "⅔ cup half-and-half, cream, or cold buttermilk"
+      calories: 210.9
+      protein_g: 5.0
+      fat_g: 18.5
+      carbs_g: 6.9
+  whole_dish:
+    calories: 1893.9
+    protein_g: 31.5
+    fat_g: 90.3
+    carbs_g: 242.0
+  per_serving:
+    calories: 270.5571428571428571428571429
+    protein_g: 4.5
+    fat_g: 12.9
+    carbs_g: 34.57142857142857142857142857
 ---
 
 # Strawberry Scones
@@ -37,3 +85,27 @@ source:
 14. Cut the circle into 6-8 wedges, then transfer wedges to the cookie sheet, leaving at least ½ inch of space between them.
 15. Bake for 15 minutes.
 16. Sprinkle with sugar and bake for 5-10 more minutes or until the tops are beginning to brown (and spring back when you push them).
+
+## Nutrition (estimated, 7 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 271 | 4.5 | 12.9 | 34.6 |
+| Whole dish | 1894 | 31.5 | 90.3 | 242 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 1 cup strawberries (or other fruit) | 49 | 1 | 0.5 | 11.7 |
+| 3 Tbsp granulated sugar | 147 | 0 | 0 | 38 |
+| 2 cups all-purpose flour | 874 | 24.8 | 2.4 | 183.1 |
+| 2 tsp baking powder | 4 | 0 | 0 | 2.2 |
+| ¼ tsp salt | 0 | 0 | 0 | 0 |
+| 6 Tbsp butter, in cubes, slightly softened | 610 | 0.7 | 68.9 | 0.1 |
+| ⅔ cup half-and-half, cream, or cold buttermilk | 211 | 5 | 18.5 | 6.9 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. Uses half-and-half and seven wedges from the stated range of six to eight.

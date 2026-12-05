@@ -6,6 +6,114 @@ tags:
   - By David Beihl
 author: Sherry Beihl, David Beihl
 source:
+nutrition:
+  servings: 8
+  ingredients:
+    - ingredient: "3 1/3 cups all-purpose flour, plus extra for dusting"
+      calories: 1492.4
+      protein_g: 42.4
+      fat_g: 4.0
+      carbs_g: 312.9
+    - ingredient: "1/4 cup whole-wheat flour"
+      calories: 102.0
+      protein_g: 4.0
+      fat_g: 0.8
+      carbs_g: 21.6
+    - ingredient: "1 package quick-rise yeast"
+      calories: 22.8
+      protein_g: 2.8
+      fat_g: 0.5
+      carbs_g: 2.9
+    - ingredient: "1 Tbsp sugar"
+      calories: 48.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 12.5
+    - ingredient: "1 Tbsp kosher salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1 1/4 cups warm water, plus extra as needed"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "2 Tbsp olive oil, plus extra as needed"
+      calories: 238.7
+      protein_g: 0.0
+      fat_g: 27.0
+      carbs_g: 0.0
+    - ingredient: "1/4 cup olive oil"
+      calories: 477.4
+      protein_g: 0.0
+      fat_g: 54.0
+      carbs_g: 0.0
+    - ingredient: "5 cloves garlic, minced"
+      calories: 22.4
+      protein_g: 1.0
+      fat_g: 0.1
+      carbs_g: 5.0
+    - ingredient: "1 can crushed tomatoes"
+      calories: 127.0
+      protein_g: 6.3
+      fat_g: 2.0
+      carbs_g: 27.6
+    - ingredient: "1 tsp dried basil"
+      calories: 1.6
+      protein_g: 0.2
+      fat_g: 0.0
+      carbs_g: 0.3
+    - ingredient: "3/4 tsp dried oregano"
+      calories: 2.0
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.5
+    - ingredient: "1/4 tsp dried thyme"
+      calories: 0.7
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.2
+    - ingredient: "1/4 tsp freshly ground pepper"
+      calories: 1.5
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.4
+    - ingredient: "1 1/2 - 2 Tbsp red wind vinegar"
+      calories: 4.9
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.1
+    - ingredient: "kosher salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "sausage"
+      calories: 658.3
+      protein_g: 31.6
+      fat_g: 55.1
+      carbs_g: 6.7
+    - ingredient: "shredded mozzarella"
+      calories: 675.7
+      protein_g: 50.1
+      fat_g: 50.0
+      carbs_g: 5.4
+    - ingredient: "pepperoni"
+      calories: 287.3
+      protein_g: 11.0
+      fat_g: 26.4
+      carbs_g: 0.7
+  whole_dish:
+    calories: 4163.1
+    protein_g: 149.6
+    fat_g: 219.9
+    carbs_g: 396.8
+  per_serving:
+    calories: 520.3875
+    protein_g: 18.7
+    fat_g: 27.4875
+    carbs_g: 49.6
 ---
 
 # Sausage Mozzarella Pizza
@@ -72,3 +180,39 @@ source:
 3. Form the pizza dough into a circle.
 4. Add Sauce and decorate with ingredients.
 5. Add pizza into pizza oven, spinning every 5-10 seconds. Pizza should be done in 60 seconds.
+
+## Nutrition (estimated, 8 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 520 | 18.7 | 27.5 | 49.6 |
+| Whole dish | 4163 | 149.6 | 219.9 | 396.8 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 3 1/3 cups all-purpose flour, plus extra for dusting | 1492 | 42.4 | 4 | 312.9 |
+| 1/4 cup whole-wheat flour | 102 | 4 | 0.8 | 21.6 |
+| 1 package quick-rise yeast | 23 | 2.8 | 0.5 | 2.9 |
+| 1 Tbsp sugar | 48 | 0 | 0 | 12.5 |
+| 1 Tbsp kosher salt | 0 | 0 | 0 | 0 |
+| 1 1/4 cups warm water, plus extra as needed | 0 | 0 | 0 | 0 |
+| 2 Tbsp olive oil, plus extra as needed | 239 | 0 | 27 | 0 |
+| 1/4 cup olive oil | 477 | 0 | 54 | 0 |
+| 5 cloves garlic, minced | 22 | 1 | 0.1 | 5 |
+| 1 can crushed tomatoes | 127 | 6.3 | 2 | 27.6 |
+| 1 tsp dried basil | 2 | 0.2 | 0 | 0.3 |
+| 3/4 tsp dried oregano | 2 | 0.1 | 0 | 0.5 |
+| 1/4 tsp dried thyme | 1 | 0 | 0 | 0.2 |
+| 1/4 tsp freshly ground pepper | 2 | 0.1 | 0 | 0.4 |
+| 1 1/2 - 2 Tbsp red wind vinegar | 5 | 0 | 0 | 0.1 |
+| kosher salt | 0 | 0 | 0 | 0 |
+| sausage | 658 | 31.6 | 55.1 | 6.7 |
+| shredded mozzarella | 676 | 50.1 | 50 | 5.4 |
+| pepperoni | 287 | 11 | 26.4 | 0.7 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Assumes a 28 oz can of tomatoes, 8 oz sausage, 2 cups shredded mozzarella and 2 oz pepperoni.

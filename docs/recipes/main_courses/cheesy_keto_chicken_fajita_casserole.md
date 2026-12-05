@@ -5,6 +5,94 @@ tags:
   - By Mike Beihl
 author: Mike Beihl
 source:
+nutrition:
+  servings: 4
+  ingredients:
+    - ingredient: "2-3 skinless chicken breast, boneless"
+      calories: 522.0
+      protein_g: 97.9
+      fat_g: 11.4
+      carbs_g: 0.0
+    - ingredient: "3 Tbsp olive oil"
+      calories: 362.4
+      protein_g: 0.0
+      fat_g: 41.0
+      carbs_g: 0.0
+    - ingredient: "1/2 cup cream cheese spread"
+      calories: 406.0
+      protein_g: 7.1
+      fat_g: 40.0
+      carbs_g: 6.4
+    - ingredient: "1 1/2 tsp paprika"
+      calories: 9.7
+      protein_g: 0.5
+      fat_g: 0.4
+      carbs_g: 1.9
+    - ingredient: "1 tsp ground cumin"
+      calories: 7.9
+      protein_g: 0.4
+      fat_g: 0.5
+      carbs_g: 0.9
+    - ingredient: "1 tsp dried oregano"
+      calories: 2.7
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
+    - ingredient: "3/4 tsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/2 tsp black pepper"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
+    - ingredient: "1/4 cup raw onion (white, yellow, or red), chopped"
+      calories: 16.0
+      protein_g: 0.4
+      fat_g: 0.0
+      carbs_g: 3.7
+    - ingredient: "1/4 cup green pepper"
+      calories: 4.6
+      protein_g: 0.2
+      fat_g: 0.0
+      carbs_g: 1.1
+    - ingredient: "1/4 cup red pepper"
+      calories: 6.0
+      protein_g: 0.2
+      fat_g: 0.1
+      carbs_g: 1.4
+    - ingredient: "1 cup grated Mexican cheese"
+      calories: 418.1
+      protein_g: 27.1
+      fat_g: 33.9
+      carbs_g: 2.3
+    - ingredient: "1/2 avocado"
+      calories: 108.8
+      protein_g: 1.4
+      fat_g: 10.0
+      carbs_g: 5.8
+    - ingredient: "jalapeno, sliced"
+      calories: 4.1
+      protein_g: 0.1
+      fat_g: 0.1
+      carbs_g: 0.9
+    - ingredient: "sour cream"
+      calories: 118.8
+      protein_g: 1.5
+      fat_g: 11.6
+      carbs_g: 2.8
+  whole_dish:
+    calories: 1990.0
+    protein_g: 137.0
+    fat_g: 149.0
+    carbs_g: 28.6
+  per_serving:
+    calories: 497.5
+    protein_g: 34.25
+    fat_g: 37.25
+    carbs_g: 7.15
 ---
 
 # Cheesy Keto Chicken Fajita Casserole
@@ -48,3 +136,35 @@ Makes Four Servings
 10. Bake for 25-30 minutes, or until the cheese is golden and bubbly.
 11. Let the casserole cool for 10 minutes.
 12. Garnish it with sliced avocado, coriander leaves, and sliced jalapenos. Serve immediately.
+
+## Nutrition (estimated, 4 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 498 | 34.3 | 37.3 | 7.2 |
+| Whole dish | 1990 | 137 | 149 | 28.6 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 2-3 skinless chicken breast, boneless | 522 | 97.9 | 11.4 | 0 |
+| 3 Tbsp olive oil | 362 | 0 | 41 | 0 |
+| 1/2 cup cream cheese spread | 406 | 7.1 | 40 | 6.4 |
+| 1 1/2 tsp paprika | 10 | 0.5 | 0.4 | 1.9 |
+| 1 tsp ground cumin | 8 | 0.4 | 0.5 | 0.9 |
+| 1 tsp dried oregano | 3 | 0.1 | 0 | 0.7 |
+| 3/4 tsp salt | 0 | 0 | 0 | 0 |
+| 1/2 tsp black pepper | 3 | 0.1 | 0 | 0.7 |
+| 1/4 cup raw onion (white, yellow, or red), chopped | 16 | 0.4 | 0 | 3.7 |
+| 1/4 cup green pepper | 5 | 0.2 | 0 | 1.1 |
+| 1/4 cup red pepper | 6 | 0.2 | 0.1 | 1.4 |
+| 1 cup grated Mexican cheese | 418 | 27.1 | 33.9 | 2.3 |
+| 1/2 avocado | 109 | 1.4 | 10 | 5.8 |
+| jalapeno, sliced | 4 | 0.1 | 0.1 | 0.9 |
+| sour cream | 119 | 1.5 | 11.6 | 2.8 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. Includes the garnishes and assumes ¼ cup sour cream.

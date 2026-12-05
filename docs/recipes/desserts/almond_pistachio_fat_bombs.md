@@ -5,6 +5,74 @@ tags:
   - By Sherry Beihl
 author: Sherry Beihl
 source:
+nutrition:
+  servings: 36
+  ingredients:
+    - ingredient: "1/2 cup cacao butter, finely chopped and melted"
+      calories: 963.6
+      protein_g: 0.0
+      fat_g: 109.0
+      carbs_g: 0.0
+    - ingredient: "1 cup all natural roasted almond butter, or make your own"
+      calories: 1571.8
+      protein_g: 53.7
+      fat_g: 142.1
+      carbs_g: 48.2
+    - ingredient: "1 cup creamy coconut butter, or make your own"
+      calories: 1584.0
+      protein_g: 16.8
+      fat_g: 156.0
+      carbs_g: 57.6
+    - ingredient: "1 cup coconut oil, firm"
+      calories: 1944.6
+      protein_g: 0.0
+      fat_g: 216.0
+      carbs_g: 0.0
+    - ingredient: "1/2 cup full fat coconut milk, chilled overnight"
+      calories: 236.4
+      protein_g: 2.4
+      fat_g: 25.6
+      carbs_g: 3.4
+    - ingredient: "1/4 cup ghee, or make your own"
+      calories: 490.6
+      protein_g: 0.2
+      fat_g: 55.7
+      carbs_g: 0.0
+    - ingredient: "1 Tbsp pure vanilla extract, or make your own"
+      calories: 37.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 1.6
+    - ingredient: "2 tsp chai spice"
+      calories: 11.2
+      protein_g: 0.2
+      fat_g: 0.3
+      carbs_g: 2.4
+    - ingredient: "1/4 tsp pure almond extract"
+      calories: 2.9
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.1
+    - ingredient: "1/4 tsp Himalayan salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/4 cup raw shelled pistachios, chopped"
+      calories: 173.6
+      protein_g: 6.2
+      fat_g: 14.0
+      carbs_g: 8.4
+  whole_dish:
+    calories: 7016.1
+    protein_g: 79.5
+    fat_g: 718.7
+    carbs_g: 121.7
+  per_serving:
+    calories: 194.8916666666666666666666667
+    protein_g: 2.208333333333333333333333333
+    fat_g: 19.96388888888888888888888889
+    carbs_g: 3.380555555555555555555555556
 ---
 
 # Almond Pistachio Fat Bombs
@@ -34,3 +102,31 @@ Servings: 36 squares
 5. Transfer to prepared pan, spread as evenly as possible and sprinkle with chopped pistachios.
 6. Refrigerate until completely set, at least 4 hours but preferably overnight.
 7. Cut into 36 squares and splurge!
+
+## Nutrition (estimated, 36 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 195 | 2.2 | 20 | 3.4 |
+| Whole dish | 7016 | 79.5 | 718.7 | 121.7 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 1/2 cup cacao butter, finely chopped and melted | 964 | 0 | 109 | 0 |
+| 1 cup all natural roasted almond butter, or make your own | 1572 | 53.7 | 142.1 | 48.2 |
+| 1 cup creamy coconut butter, or make your own | 1584 | 16.8 | 156 | 57.6 |
+| 1 cup coconut oil, firm | 1945 | 0 | 216 | 0 |
+| 1/2 cup full fat coconut milk, chilled overnight | 236 | 2.4 | 25.6 | 3.4 |
+| 1/4 cup ghee, or make your own | 491 | 0.2 | 55.7 | 0 |
+| 1 Tbsp pure vanilla extract, or make your own | 37 | 0 | 0 | 1.6 |
+| 2 tsp chai spice | 11 | 0.2 | 0.3 | 2.4 |
+| 1/4 tsp pure almond extract | 3 | 0 | 0 | 0.1 |
+| 1/4 tsp Himalayan salt | 0 | 0 | 0 | 0 |
+| 1/4 cup raw shelled pistachios, chopped | 174 | 6.2 | 14 | 8.4 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions.

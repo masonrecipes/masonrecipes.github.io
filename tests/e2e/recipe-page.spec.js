@@ -10,7 +10,9 @@ test("a family member can read a recipe page", async ({ page }) => {
     }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "Ingredients" })).toBeVisible();
-  await expect(page.getByText("10 large eggs, beaten", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: /^10 large eggs, beaten$/ }),
+  ).toBeVisible();
 });
 
 test("nutrition tables fit from phone to small tablet widths without wrapping values or styling later tables", async ({ page }) => {

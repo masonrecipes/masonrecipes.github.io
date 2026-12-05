@@ -5,6 +5,69 @@ tags:
   - By Janet Mason
 author: Janet Mason
 source: Margie Crisenberry
+nutrition:
+  servings: 24
+  ingredients:
+    - ingredient: "2 cups flour"
+      calories: 873.6
+      protein_g: 24.8
+      fat_g: 2.4
+      carbs_g: 183.1
+    - ingredient: "1/2 cup powdered sugar"
+      calories: 233.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 59.9
+    - ingredient: "1 cup butter"
+      calories: 1627.6
+      protein_g: 1.9
+      fat_g: 184.1
+      carbs_g: 0.1
+    - ingredient: "2 cups sugar"
+      calories: 1548.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 399.9
+    - ingredient: "4 Tbsp flour"
+      calories: 109.2
+      protein_g: 3.1
+      fat_g: 0.3
+      carbs_g: 22.9
+    - ingredient: "1/2 tsp baking powder"
+      calories: 1.1
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.6
+    - ingredient: "6 Tbsp lemon juice (use fresh)"
+      calories: 19.8
+      protein_g: 0.3
+      fat_g: 0.2
+      carbs_g: 6.2
+    - ingredient: "4 eggs"
+      calories: 286.0
+      protein_g: 25.1
+      fat_g: 19.0
+      carbs_g: 1.4
+    - ingredient: "1/2 tsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1/2 Tbsp lemon zest"
+      calories: 1.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.5
+  whole_dish:
+    calories: 4700.1
+    protein_g: 55.2
+    fat_g: 206.0
+    carbs_g: 674.6
+  per_serving:
+    calories: 195.8375
+    protein_g: 2.3
+    fat_g: 8.583333333333333333333333333
+    carbs_g: 28.10833333333333333333333333
 ---
 
 # Lemon Bars
@@ -31,6 +94,33 @@ source: Margie Crisenberry
 5. Pour on top of the layer just baked.
 6. Bake combined mixture for 25 mins.
 7. When done and slightly cool, sprinkle with powdered sugar.
+
+## Nutrition (estimated, 24 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 196 | 2.3 | 8.6 | 28.1 |
+| Whole dish | 4700 | 55.2 | 206 | 674.6 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 2 cups flour | 874 | 24.8 | 2.4 | 183.1 |
+| 1/2 cup powdered sugar | 233 | 0 | 0 | 59.9 |
+| 1 cup butter | 1628 | 1.9 | 184.1 | 0.1 |
+| 2 cups sugar | 1548 | 0 | 0 | 399.9 |
+| 4 Tbsp flour | 109 | 3.1 | 0.3 | 22.9 |
+| 1/2 tsp baking powder | 1 | 0 | 0 | 0.6 |
+| 6 Tbsp lemon juice (use fresh) | 20 | 0.3 | 0.2 | 6.2 |
+| 4 eggs | 286 | 25.1 | 19 | 1.4 |
+| 1/2 tsp salt | 0 | 0 | 0 | 0 |
+| 1/2 Tbsp lemon zest | 1 | 0 | 0 | 0.5 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size.
 
 ## Notes
 

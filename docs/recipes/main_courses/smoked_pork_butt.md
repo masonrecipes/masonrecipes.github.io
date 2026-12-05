@@ -5,6 +5,79 @@ tags:
   - By Mike Beihl
 author: Mike Beihl
 source:
+nutrition:
+  servings: 12
+  ingredients:
+    - ingredient: "2 Tbsp paprika"
+      calories: 38.9
+      protein_g: 2.0
+      fat_g: 1.8
+      carbs_g: 7.5
+    - ingredient: "2 Tbsp pepper"
+      calories: 34.6
+      protein_g: 1.4
+      fat_g: 0.4
+      carbs_g: 8.8
+    - ingredient: "2 Tbsp packed brown sugar"
+      calories: 106.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 27.5
+    - ingredient: "1 Tbsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "(4- to 5-pound) boneless pork butt roast, trimmed"
+      calories: 4306.5
+      protein_g: 347.0
+      fat_g: 326.6
+      carbs_g: 0.0
+    - ingredient: "1 cup water"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "1 cup cider vinegar"
+      calories: 50.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 2.2
+    - ingredient: "12 cups ketchup"
+      calories: 3296.6
+      protein_g: 33.9
+      fat_g: 3.3
+      carbs_g: 894.3
+    - ingredient: "1 Tbsp sugar"
+      calories: 48.4
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 12.5
+    - ingredient: "¾ tsp salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "½ tsp pepper"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
+    - ingredient: "½ tsp red pepper flakes"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.2
+      carbs_g: 0.5
+  whole_dish:
+    calories: 7887.6
+    protein_g: 384.5
+    fat_g: 332.3
+    carbs_g: 954.0
+  per_serving:
+    calories: 657.3
+    protein_g: 32.04166666666666666666666667
+    fat_g: 27.69166666666666666666666667
+    carbs_g: 79.5
 ---
 
 # Smoked Pork Butt
@@ -49,3 +122,32 @@ source:
 2. Using hands, pull pork into thin shreds, discarding fat if desired.
 3. Toss pork with ½ cup sauce.
 4. Serve, passing the remaining sauce at the table.
+
+## Nutrition (estimated, 12 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 657 | 32 | 27.7 | 79.5 |
+| Whole dish | 7888 | 384.5 | 332.3 | 954 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 2 Tbsp paprika | 39 | 2 | 1.8 | 7.5 |
+| 2 Tbsp pepper | 35 | 1.4 | 0.4 | 8.8 |
+| 2 Tbsp packed brown sugar | 106 | 0 | 0 | 27.5 |
+| 1 Tbsp salt | 0 | 0 | 0 | 0 |
+| (4- to 5-pound) boneless pork butt roast, trimmed | 4307 | 347 | 326.6 | 0 |
+| 1 cup water | 0 | 0 | 0 | 0 |
+| 1 cup cider vinegar | 50 | 0 | 0 | 2.2 |
+| 12 cups ketchup | 3297 | 33.9 | 3.3 | 894.3 |
+| 1 Tbsp sugar | 48 | 0 | 0 | 12.5 |
+| ¾ tsp salt | 0 | 0 | 0 | 0 |
+| ½ tsp pepper | 3 | 0.1 | 0 | 0.7 |
+| ½ tsp red pepper flakes | 3 | 0.1 | 0.2 | 0.5 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Includes the full listed sauce batch, including 12 cups of ketchup. Nutrition per plate will depend on how much sauce is served.

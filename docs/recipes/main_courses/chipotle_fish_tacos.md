@@ -5,6 +5,64 @@ tags:
   - By Sherry Beihl
 author: Sherry Beihl
 source:
+nutrition:
+  servings: 4
+  ingredients:
+    - ingredient: "1 lb oven-baked fish"
+      calories: 476.7
+      protein_g: 103.6
+      fat_g: 3.9
+      carbs_g: 0.0
+    - ingredient: "1 ½ cups shredded sharp cheese"
+      calories: 685.1
+      protein_g: 38.9
+      fat_g: 56.6
+      carbs_g: 5.7
+    - ingredient: "½ cup corn"
+      calories: 54.9
+      protein_g: 1.9
+      fat_g: 1.0
+      carbs_g: 11.8
+    - ingredient: "¼ cup fresh cilantro"
+      calories: 0.9
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.1
+    - ingredient: "lime wedges"
+      calories: 7.5
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 2.5
+    - ingredient: "8 six-inch corn tortillas"
+      calories: 453.4
+      protein_g: 11.9
+      fat_g: 5.9
+      carbs_g: 92.9
+    - ingredient: "½ cup plain yogurt"
+      calories: 75.0
+      protein_g: 4.3
+      fat_g: 4.0
+      carbs_g: 5.7
+    - ingredient: "2 Tbsp mayo"
+      calories: 190.4
+      protein_g: 0.3
+      fat_g: 21.0
+      carbs_g: 0.2
+    - ingredient: "2 tsp chipotle peppers in adobe sauce"
+      calories: 8.5
+      protein_g: 0.3
+      fat_g: 0.3
+      carbs_g: 1.2
+  whole_dish:
+    calories: 1952.4
+    protein_g: 161.4
+    fat_g: 92.7
+    carbs_g: 120.1
+  per_serving:
+    calories: 488.1
+    protein_g: 40.35
+    fat_g: 23.175
+    carbs_g: 30.025
 ---
 
 # Chipotle Fish Tacos
@@ -33,6 +91,32 @@ source:
 7. Top each tortilla with 1 Tbsp of chipotle sauce.
 8. Top with fish, cabbage, corn, and cilantro.
 9. Serve with lime wedges
+
+## Nutrition (estimated, 4 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 488 | 40.4 | 23.2 | 30 |
+| Whole dish | 1952 | 161.4 | 92.7 | 120.1 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 1 lb oven-baked fish | 477 | 103.6 | 3.9 | 0 |
+| 1 ½ cups shredded sharp cheese | 685 | 38.9 | 56.6 | 5.7 |
+| ½ cup corn | 55 | 1.9 | 1 | 11.8 |
+| ¼ cup fresh cilantro | 1 | 0.1 | 0 | 0.1 |
+| lime wedges | 8 | 0.1 | 0 | 2.5 |
+| 8 six-inch corn tortillas | 453 | 11.9 | 5.9 | 92.9 |
+| ½ cup plain yogurt | 75 | 4.3 | 4 | 5.7 |
+| 2 Tbsp mayo | 190 | 0.3 | 21 | 0.2 |
+| 2 tsp chipotle peppers in adobe sauce | 9 | 0.3 | 0.3 | 1.2 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. Uses cod and two tacos per serving.
 
 ## Tips
 

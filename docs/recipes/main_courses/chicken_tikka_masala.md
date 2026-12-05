@@ -5,6 +5,99 @@ tags:
   - By Scott Beihl
 author: Scott Beihl
 source:
+nutrition:
+  servings: 6
+  ingredients:
+    - ingredient: "1 tsp ground cumin"
+      calories: 7.9
+      protein_g: 0.4
+      fat_g: 0.5
+      carbs_g: 0.9
+    - ingredient: "1 tsp ground coriander"
+      calories: 5.4
+      protein_g: 0.2
+      fat_g: 0.3
+      carbs_g: 1.0
+    - ingredient: "½ tsp cayenne pepper"
+      calories: 2.9
+      protein_g: 0.1
+      fat_g: 0.2
+      carbs_g: 0.5
+    - ingredient: "1 salt"
+      calories: 0.0
+      protein_g: 0.0
+      fat_g: 0.0
+      carbs_g: 0.0
+    - ingredient: "2 lb boneless, skinless chicken breast."
+      calories: 1088.4
+      protein_g: 204.1
+      fat_g: 23.8
+      carbs_g: 0.0
+    - ingredient: "1 cup plain whole-milk yogurt"
+      calories: 149.5
+      protein_g: 8.5
+      fat_g: 8.0
+      carbs_g: 11.4
+    - ingredient: "2 Tbsp veg oil"
+      calories: 238.7
+      protein_g: 0.0
+      fat_g: 27.0
+      carbs_g: 0.0
+    - ingredient: "4 garlic cloves, minced"
+      calories: 17.9
+      protein_g: 0.8
+      fat_g: 0.1
+      carbs_g: 4.0
+    - ingredient: "2 Tbsp grated fresh ginger"
+      calories: 9.6
+      protein_g: 0.2
+      fat_g: 0.1
+      carbs_g: 2.1
+    - ingredient: "3 Tbsp veg oil"
+      calories: 362.4
+      protein_g: 0.0
+      fat_g: 41.0
+      carbs_g: 0.0
+    - ingredient: "1 onion, diced"
+      calories: 44.0
+      protein_g: 1.2
+      fat_g: 0.1
+      carbs_g: 10.3
+    - ingredient: "3 cloves garlic, minced"
+      calories: 13.4
+      protein_g: 0.6
+      fat_g: 0.0
+      carbs_g: 3.0
+    - ingredient: "2 tsp grated fresh ginger"
+      calories: 3.2
+      protein_g: 0.1
+      fat_g: 0.0
+      carbs_g: 0.7
+    - ingredient: "3 serrano chiles, seeded and diced"
+      calories: 5.8
+      protein_g: 0.3
+      fat_g: 0.1
+      carbs_g: 1.2
+    - ingredient: "2 Tbsp tomato paste"
+      calories: 26.2
+      protein_g: 1.4
+      fat_g: 0.2
+      carbs_g: 6.1
+    - ingredient: "2 tsp each cumin seed, must seed, fennel seed"
+      calories: 49.9
+      protein_g: 2.4
+      fat_g: 3.0
+      carbs_g: 5.1
+  whole_dish:
+    calories: 2025.2
+    protein_g: 220.3
+    fat_g: 104.4
+    carbs_g: 46.3
+  per_serving:
+    calories: 337.5333333333333333333333333
+    protein_g: 36.71666666666666666666666667
+    fat_g: 17.4
+    carbs_g: 7.716666666666666666666666667
 ---
 
 # Chicken Tikka Masala
@@ -50,3 +143,36 @@ source:
 15. Let chicken rest for 5 minutes, then cut into 1-inch chunks and stir into warm sauce.
 16. Stir in cilantro, adjust salt, Serve.
 17. Serve with Basmati rice.
+
+## Nutrition (estimated, 6 servings)
+
+| Serving | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| **Per serving** | 338 | 36.7 | 17.4 | 7.7 |
+| Whole dish | 2025 | 220.3 | 104.4 | 46.3 |
+
+<details markdown="1">
+<summary>Ingredient breakdown</summary>
+
+| Ingredient | Calories (kcal) | Protein (g) | Fat (g) | Carbs (g) |
+|---|---:|---:|---:|---:|
+| 1 tsp ground cumin | 8 | 0.4 | 0.5 | 0.9 |
+| 1 tsp ground coriander | 5 | 0.2 | 0.3 | 1 |
+| ½ tsp cayenne pepper | 3 | 0.1 | 0.2 | 0.5 |
+| 1 salt | 0 | 0 | 0 | 0 |
+| 2 lb boneless, skinless chicken breast. | 1088 | 204.1 | 23.8 | 0 |
+| 1 cup plain whole-milk yogurt | 150 | 8.5 | 8 | 11.4 |
+| 2 Tbsp veg oil | 239 | 0 | 27 | 0 |
+| 4 garlic cloves, minced | 18 | 0.8 | 0.1 | 4 |
+| 2 Tbsp grated fresh ginger | 10 | 0.2 | 0.1 | 2.1 |
+| 3 Tbsp veg oil | 362 | 0 | 41 | 0 |
+| 1 onion, diced | 44 | 1.2 | 0.1 | 10.3 |
+| 3 cloves garlic, minced | 13 | 0.6 | 0 | 3 |
+| 2 tsp grated fresh ginger | 3 | 0.1 | 0 | 0.7 |
+| 3 serrano chiles, seeded and diced | 6 | 0.3 | 0.1 | 1.2 |
+| 2 Tbsp tomato paste | 26 | 1.4 | 0.2 | 6.1 |
+| 2 tsp each cumin seed, must seed, fennel seed | 50 | 2.4 | 3 | 5.1 |
+
+</details>
+
+Nutrition values and servings are estimates based on typical ingredient values and portions. The serving count is estimated from the batch size. The figures cover the listed ingredients. Extra sauce ingredients and rice appear only in the directions.
