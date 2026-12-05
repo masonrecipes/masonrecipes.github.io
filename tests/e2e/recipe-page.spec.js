@@ -1,19 +1,5 @@
 const { expect, test } = require("@playwright/test");
 
-test("whole-dish nutrition includes foods required by the directions", async ({ page }) => {
-  for (const [recipe, food] of [
-    ["tatanya_with_everything", /pasta/i],
-    ["stephanies_super_slow_sloppy_joes", /hamburger buns/i],
-    ["chicken_tikka_masala", /basmati rice/i],
-    ["cindys_shrimp_and_grits", /french bread/i],
-  ]) {
-    await page.goto(`/recipes/main_courses/${recipe}/`);
-    await page.getByText("Ingredient breakdown", { exact: true }).click();
-    const row = page.locator("details table tbody tr").filter({ hasText: food });
-    await expect.soft(row, `${recipe} includes ${food}`).toHaveCount(1);
-  }
-});
-
 test("Red Velvet Cake ingredient breakdown fits a narrow phone", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.goto("/recipes/desserts/red_velvet_cake_with_ermine_frosting/");

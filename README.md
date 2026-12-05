@@ -57,7 +57,6 @@ We welcome contributions! To add a recipe:
 1. Navigate to the [mkdocs.yml](mkdocs.yml).
 1. Add the name of your file under the appropriate section, as if it were a pathway to it (see the structure in the file already)
 1. Run `scripts/format-recipes.sh docs/recipes/<category>/<file>.md` to apply the house style; CI fails on unformatted recipes (`scripts/format-recipes.sh --check`).
-1. Include the nutrition metadata and section described in [AI drafting for recipe submissions](#ai-drafting-for-recipe-submissions), using an existing recipe as the format reference.
 
 ## Development
 
